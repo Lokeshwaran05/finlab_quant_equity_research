@@ -17,11 +17,13 @@ from typing import Any
 import pytest
 from conftest import AS_OF, BuildEngine, Engine, LiveDesk, make_request
 
+from finlab_quant.config import Settings
 from finlab_quant.render import slack_message
 from finlab_quant.schemas import RiskCheck
 
 REPO = Path(__file__).parents[1]
 sys.path.insert(0, str(REPO / "Neo4J" / "scripts"))
+sys.path.insert(0, str(REPO / "Neo4J" / "equity" / "scripts"))
 
 import backup  # noqa: E402
 import common  # noqa: E402
@@ -389,6 +391,11 @@ def test_warnings_reach_the_approver_in_slack() -> None:
     report = request.risk_report.model_copy(update={"checks": (check,)})
     message = str(slack_message(request.model_copy(update={"risk_report": report})))
     assert "WARNING MAX_GROUP: group unknown" in message
+
+
+def test_the_risk_check_reads_the_file_that_export_writes() -> None:
+    default = Settings.model_fields["group_table"].default
+    assert REPO / default == common.COMPANIES.folder / "exports" / export.RISK_TABLE
 
 
 def test_the_graph_folder_is_not_a_python_package() -> None:

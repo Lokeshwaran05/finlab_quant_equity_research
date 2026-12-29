@@ -28,8 +28,9 @@ from finlab_quant.config import Settings
 GRAPH_DIR = Path(__file__).resolve().parents[1]
 REPO = GRAPH_DIR.parent
 MASTER_ENV = Path.home() / ".secrets" / "master.env"
-SOURCE = GRAPH_DIR / "source"
-EXPORTS = GRAPH_DIR / "exports"
+EQUITY_DIR = GRAPH_DIR / "equity"
+SOURCE = EQUITY_DIR / "source"
+EXPORTS = EQUITY_DIR / "exports"
 FUND_DIR = GRAPH_DIR / "mutual_funds"
 FUND_SOURCE = FUND_DIR / "source"
 FUND_RAW = FUND_DIR / "raw"
@@ -415,7 +416,7 @@ class Graph:
 COMPANIES = Graph(
     "companies",
     "neo4j_database",
-    GRAPH_DIR,
+    EQUITY_DIR,
     ("Company", "Group", "Sector", "Cap", "Index"),
     ("OWNS", "PART_OF", "IN_SECTOR", "HAS_CAP", "MEMBER_OF"),
 )

@@ -92,7 +92,7 @@ class Settings(BaseSettings):
     stop_volatility_multiple: float = Field(default=1.5, gt=0)
     min_confidence: float = Field(default=0.5, ge=0, le=1)
     max_group_exposure_pct: float = Field(default=20.0, gt=0, le=100)
-    group_table: Path = Path("Neo4J/exports/company_groups.csv")
+    group_table: Path = Path("Neo4J/equity/exports/company_groups.csv")
 
     # --- Company and mutual fund graphs. Used only by scripts in Neo4J/, never while trading. ---
     neo4j_uri: str = "neo4j://127.0.0.1:7687"
