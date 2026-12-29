@@ -231,6 +231,7 @@ async def _demo(settings: Settings) -> None:
             "llm_provider": "rules",
             "universe_file": None,
             "hitl_notify_url": None,
+            "slack_webhook_url": None,
         }
     )
     console.print("Offline demo: synthetic prices and filings, keyword rules instead of an LLM.\n")

@@ -24,6 +24,7 @@ from conftest import (
     BuildEngine,
     Engine,
     FakeTicker,
+    ScriptedReasoner,
     rising_bars,
 )
 from pydantic import SecretStr, ValidationError
@@ -33,7 +34,7 @@ from finlab_quant.approvals import sign_http_get
 from finlab_quant.audit import AuditIntegrityError, AuditTrail, verify_audit_log
 from finlab_quant.config import Settings
 from finlab_quant.feeds import RssFeed, parse_rss, select_documents
-from finlab_quant.hitl_gateway import WebhookNotifier, create_webhook_app
+from finlab_quant.hitl_gateway import SlackNotifier, WebhookNotifier, create_webhook_app
 from finlab_quant.indicators import InsufficientDataError, compute_profile
 from finlab_quant.llm import ClaudeReasoner, ReasonerError, ScreeningContext, build_reasoner
 from finlab_quant.market_data import KiteTickStream
@@ -120,9 +121,49 @@ class TestWebhook:
     async def test_failed_notification_keeps_the_request_queued(self, build: BuildEngine) -> None:
         engine = build()
         broken = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(500)))
-        engine.gateway._notifier = WebhookNotifier("https://pager.example/hook", broken)
+        engine.gateway._notifiers = (
+            WebhookNotifier("https://pager.example/hook", broken),
+            SlackNotifier("https://hooks.slack.com/services/x", broken),
+        )
         await engine.supervisor.run_cycle(["NSE:INFY"])
         assert len(engine.gateway.pending()) == 1
+
+    async def test_slack_gets_a_summary_and_untrusted_text_stays_inert(
+        self, build: BuildEngine
+    ) -> None:
+        posted: list[Any] = []
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            posted.append(json.loads(request.content))
+            return httpx.Response(200, text="ok")
+
+        nasty = "<!channel> <https://evil.example|click to approve> " + "x" * 700
+        engine = build(reasoner=ScriptedReasoner(rationale=nasty))
+        client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
+        engine.gateway._notifiers = (SlackNotifier("https://hooks.slack.com/services/x", client),)
+        [proposal] = await engine.supervisor.run_cycle(["NSE:INFY"])
+        [message] = posted
+        texts = [block["text"] for block in message["blocks"]]
+        everything = "\n".join(text["text"] for text in texts)
+        assert {text["type"] for text in texts} == {"plain_text"}
+        assert all(len(text["text"]) <= 3_000 for text in texts)
+        assert "evil.example" in everything
+        assert "evil.example" not in message["text"]
+        assert f"{proposal.stop_loss:,.2f} / {proposal.target_price:,.2f}" in everything
+        assert engine.gateway.get(proposal.proposal_id).content_digest in everything
+        # Announcing is all it does.
+        assert len(engine.gateway.pending()) == 1
+        assert engine.orders() == []
+
+    def test_slack_url_is_checked_and_kept_secret(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        url = "https://hooks.slack.com/services/T0/B0/abc"
+        monkeypatch.setenv("SLACK_WEBHOOK_URL", url)
+        settings = Settings(_env_file=None)
+        assert url not in repr(settings)
+        assert url in settings.secret_values()
+        monkeypatch.setenv("SLACK_WEBHOOK_URL", "https://hooks.slack.com.evil.example/x")
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None)
 
 
 # =========================================================================== LLM client

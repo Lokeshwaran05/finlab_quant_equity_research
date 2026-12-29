@@ -166,6 +166,15 @@ uv run finlab-quant run --mode PAPER --tickers NSE:INFY,NSE:TCS
 | `kill-switch status\|trip\|reset` | Inspect, trip or reset the global halt |
 | `audit-verify` | Check the audit log |
 
+### Slack alerts
+
+Create an [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)
+in Slack and set `SLACK_WEBHOOK_URL`. Each proposal is then posted with its prices, risk and
+rationale. The webhook only posts: to approve or reject, use `finlab-quant review` or the webhook
+below. If Slack is down, the proposal still waits in the queue.
+
+Treat the URL as a secret, and use a private channel, because messages contain your trade plans.
+
 ### Webhook
 
 | Endpoint | Purpose |

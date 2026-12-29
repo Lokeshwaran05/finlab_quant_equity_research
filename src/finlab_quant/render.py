@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from typing import Any
 
 from rich.console import Group, RenderableType
 from rich.panel import Panel
@@ -92,6 +93,53 @@ def approval_panel(request: ApprovalRequest) -> Panel:
         parts += [Text(), Text(" ".join(sanitize(warning).split()), style="bold yellow")]
     company = " ".join(sanitize(p.company_name).split())
     return Panel(Group(*parts), title=Text(f"Approval required: {company}"), title_align="left")
+
+
+def slack_message(request: ApprovalRequest) -> dict[str, Any]:
+    """Slack Block Kit summary of an approval request.
+
+    LLM and feed text goes only into ``plain_text`` objects, where Slack does not expand
+    mentions or links. The top-level ``text`` is parsed as markup, so it holds no such text.
+    """
+    p, bounds = request.proposal, request.bounds
+    low, high = bounds.entry_zone
+    worst_entry = high if p.decision == "BUY" else low
+    at_risk = bounds.quantity * abs(worst_entry - bounds.stop_loss)
+    title = f"[{p.execution_mode}] {p.decision} {bounds.quantity} x {p.ticker}"
+
+    def section(text: str) -> dict[str, Any]:
+        clean = sanitize(text)
+        if len(clean) > 2_900:  # Slack rejects a section over 3,000 characters
+            clean = clean[:2_900] + "... (cut; full text in the review command)"
+        return {"type": "section", "text": {"type": "plain_text", "text": clean, "emoji": False}}
+
+    checks = request.risk_report.checks
+    failed = [check.name for check in checks if not check.passed]
+    risk = f"FAILED: {', '.join(failed)}" if failed else f"all {len(checks)} passed"
+    blocks = [
+        {"type": "header", "text": {"type": "plain_text", "text": title, "emoji": False}},
+        section(
+            f"Entry zone: {low:,.2f} - {high:,.2f}\n"
+            f"Stop / target: {bounds.stop_loss:,.2f} / {bounds.target_price:,.2f}\n"
+            f"Capital: INR {bounds.quantity * high:,.2f}\n"
+            f"Loss at stop: INR {at_risk:,.2f} (a price gap can make it larger)\n"
+            f"Confidence: {p.confidence_score:.2f}\n"
+            f"Risk checks: {risk}"
+        ),
+        section(f"Fundamentals: {p.fundamental_summary}"),
+        section(f"Rationale: {request.rationale}"),
+    ]
+    if request.security_flags:
+        blocks.append(section("Security flags: " + "; ".join(request.security_flags)))
+    blocks.append(
+        section(
+            f"Expires: {request.expires_at:%Y-%m-%d %H:%M:%S %Z}\n"
+            f"Proposal: {p.proposal_id}\n"
+            f"Digest: {request.content_digest}\n"
+            "Replies here do nothing. To decide, run: finlab-quant review"
+        )
+    )
+    return {"text": f"Approval required: {title}", "blocks": blocks}
 
 
 def report_line(report: ExecutionReport) -> str:

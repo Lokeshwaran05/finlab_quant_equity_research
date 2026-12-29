@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     hitl_approver_keys: dict[str, SecretStr] = Field(default_factory=dict)
     approval_ttl_seconds: int = Field(default=900, ge=30, le=14_400)
     hitl_notify_url: str | None = None
+    slack_webhook_url: SecretStr | None = None  # anyone holding this URL can post
 
     # --- Audit and state ---
     audit_hmac_key: SecretStr | None = None
@@ -122,6 +123,15 @@ class Settings(BaseSettings):
                 raise ValueError(f"approver key for {approver!r} must be at least 24 characters")
         return value
 
+    @field_validator("slack_webhook_url")
+    @classmethod
+    def _slack_url_is_slack(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not value.get_secret_value().startswith(
+            ("https://hooks.slack.com/", "https://hooks.slack-gov.com/")
+        ):
+            raise ValueError("SLACK_WEBHOOK_URL must start with https://hooks.slack.com/")
+        return value
+
     @field_validator("audit_hmac_key")
     @classmethod
     def _audit_key_is_strong(cls, value: SecretStr | None) -> SecretStr | None:
@@ -147,6 +157,7 @@ class Settings(BaseSettings):
             self.kite_access_token,
             self.anthropic_api_key,
             self.audit_hmac_key,
+            self.slack_webhook_url,
             *self.hitl_approver_keys.values(),
         ]
         return [s.get_secret_value() for s in secrets if s is not None and s.get_secret_value()]

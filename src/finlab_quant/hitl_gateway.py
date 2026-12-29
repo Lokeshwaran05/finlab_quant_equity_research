@@ -10,7 +10,7 @@ import asyncio
 import logging
 import sys
 from collections import deque
-from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator
+from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from getpass import getpass
@@ -28,7 +28,7 @@ from .audit import AuditTrail
 from .config import Settings, assert_human_approval_lock
 from .market_calendar import now_ist
 from .market_data import MarketEvent
-from .render import approval_panel
+from .render import approval_panel, slack_message
 from .risk import RiskEngine
 from .schemas import (
     ApprovalDecision,
@@ -67,9 +67,12 @@ class WebhookNotifier:
         self._url = url
         self._client = client
 
+    def _body(self, request: ApprovalRequest) -> dict[str, Any]:
+        return {"content_digest": request.content_digest, "request": to_plain(request)}
+
     async def notify(self, request: ApprovalRequest) -> None:
         client = self._client or httpx.AsyncClient(timeout=10.0)
-        body = {"content_digest": request.content_digest, "request": to_plain(request)}
+        body = self._body(request)
         try:
             (await client.post(self._url, json=body)).raise_for_status()
         except httpx.HTTPError as exc:
@@ -78,6 +81,16 @@ class WebhookNotifier:
         finally:
             if self._client is None:
                 await client.aclose()
+
+
+class SlackNotifier(WebhookNotifier):
+    """Posts a readable summary to a Slack incoming webhook.
+
+    Announces only: an incoming webhook cannot receive replies, so nothing in Slack approves.
+    """
+
+    def _body(self, request: ApprovalRequest) -> dict[str, Any]:
+        return slack_message(request)
 
 
 class ApprovalGateway:
@@ -89,13 +102,13 @@ class ApprovalGateway:
         approvers: ApproverRegistry,
         audit: AuditTrail,
         *,
-        notifier: Notifier | None = None,
+        notifiers: Sequence[Notifier] = (),
         clock: Clock = now_ist,
     ) -> None:
         self._store = store
         self.approvers = approvers
         self._audit = audit
-        self._notifier = notifier
+        self._notifiers = tuple(notifiers)
         self.clock = clock
 
     async def submit(self, request: ApprovalRequest) -> None:
@@ -115,8 +128,7 @@ class ApprovalGateway:
             proposal.proposal_id,
             {"content_digest": request.content_digest, "request": to_plain(request)},
         )
-        if self._notifier is not None:
-            await self._notifier.notify(request)
+        await asyncio.gather(*(notifier.notify(request) for notifier in self._notifiers))
 
     def get(self, proposal_id: str) -> ApprovalRequest:
         return ApprovalRequest.model_validate_json(self._row(proposal_id)["request"])

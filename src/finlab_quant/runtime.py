@@ -16,7 +16,7 @@ from .approvals import ApproverRegistry
 from .audit import AuditTrail
 from .config import Settings
 from .feeds import CompositeFeed, DocumentFeed, JsonlFeed, RssFeed
-from .hitl_gateway import ApprovalGateway, WebhookNotifier
+from .hitl_gateway import ApprovalGateway, Notifier, SlackNotifier, WebhookNotifier
 from .kite_ticker import VerifiedKiteTicker
 from .llm import build_reasoner
 from .market_calendar import MarketCalendar
@@ -53,7 +53,11 @@ def open_core(settings: Settings) -> Core:
     audit = AuditTrail(settings.state_dir / "audit.jsonl", settings.audit_hmac_key)
     store = StateStore(settings.state_dir / "state.db")
     approvers = ApproverRegistry(settings.hitl_approver_keys)
-    notifier = WebhookNotifier(settings.hitl_notify_url) if settings.hitl_notify_url else None
+    notifiers: list[Notifier] = []
+    if settings.hitl_notify_url:
+        notifiers.append(WebhookNotifier(settings.hitl_notify_url))
+    if settings.slack_webhook_url:
+        notifiers.append(SlackNotifier(settings.slack_webhook_url.get_secret_value()))
     return Core(
         settings=settings,
         store=store,
@@ -61,7 +65,7 @@ def open_core(settings: Settings) -> Core:
         approvers=approvers,
         kill_switch=KillSwitch(store, audit),
         stages=StageController(store, audit),
-        gateway=ApprovalGateway(store, approvers, audit, notifier=notifier),
+        gateway=ApprovalGateway(store, approvers, audit, notifiers=notifiers),
     )
 
 
