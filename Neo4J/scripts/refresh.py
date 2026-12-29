@@ -127,7 +127,7 @@ def fetch(folder: Path | None) -> dict[str, list[Listing]]:
         except (httpx.HTTPError, OSError, ValueError) as exc:
             raise GraphError(
                 f"could not use {name} ({exc}). Nothing was changed.\n"
-                "If NSE really changed the number of companies, correct source/indices.csv. If not:\n"
+                "If NSE really changed the number of companies, correct source/indices.csv. Else:\n"
                 f"Save {BASE}{name} by hand, together with these files in one folder:\n  "
                 + "\n  ".join(wanted)
                 + "\nthen run: refresh.py --folder <that folder>"
