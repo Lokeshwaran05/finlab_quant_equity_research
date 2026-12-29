@@ -93,6 +93,8 @@ def source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     write(folder, "isins", *({"company_id": c, "isin": c, "first_seen": DAY} for c in (tcs, tech)))
     write(folder, "sectors", {"name": "IT", "app_sector": "NIFTY_IT"})
     write(folder, "groups", {"name": "Tata"})
+    fifty = {"name": "Nifty 50", "category": "Broad based", "file": "x.csv", "companies": 50}
+    write(folder, "indices", fifty, {"name": "No list", "category": "Strategy"})
     period = {"company_id": tcs, "from": DAY, "source": "file.csv"}
     write(folder, "in_sector", {**period, "sector": "IT"})
     write(folder, "caps", {**period, "cap": "Large"})
@@ -109,9 +111,13 @@ def source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_the_committed_source_files_are_valid() -> None:
-    counts = common.read_source().counts()
-    assert counts["Company"] > 1_000
-    assert counts["Index"] == 5
+    snap = common.read_source()
+    assert snap.counts()["Company"] > 2_600
+    assert {p["category"] for p in snap.items["Index"].values()} == set(common.Category.__args__)
+    assert set(refresh.INDEX_FILES) == {name for (name,) in snap.items["Index"]}
+    current = [key[1] for key, props in snap.items["MEMBER_OF"].items() if "to" not in props]
+    for name, (_, expected) in refresh.INDEX_FILES.items():
+        assert abs(current.count(name) - expected) <= max(2, expected // 10), name
 
 
 def test_loading_twice_changes_nothing(source: Path) -> None:
@@ -219,6 +225,29 @@ def test_an_isin_change_does_not_create_a_second_company(tmp_path: Path) -> None
     assert (company.company_id, company.isin) == ("INE000A01011", "INE000A01029")
     assert len(common.read_rows("isins", tmp_path)) == 2
     assert len(common.read_rows("index_members", tmp_path)) == 1
+
+
+def test_the_newest_file_decides_name_and_industry(tmp_path: Path) -> None:
+    old = {**listing("OLD", "INE000A01011", "Power"), "Company Name": "Old Ltd."}
+    new = listing("NEW", "INE000A01011", "Services")
+    files = nse_files(ind_nifty50list=[old], ind_nifty100list=[new])  # fetch() puts oldest first
+    apply(tmp_path, files, "2026-01-01")
+    (company,) = common.read_rows("companies", tmp_path)
+    assert (company.symbol, company.name) == ("NEW", "NEW Ltd.")
+    assert [r.sector for r in common.read_rows("in_sector", tmp_path)] == ["Services"]
+
+
+def test_companies_outside_every_index_are_added_without_a_sector(tmp_path: Path) -> None:
+    files = nse_files(ind_nifty50list=[listing("AAA", "INE000A01011")])
+    # AAA's new ISIN is in NSE's company list before it is in the index files.
+    equities = [listing("AAA", "INE000A01029"), listing("BBB", "INE000B01019")]
+    result = refresh.refresh(files, tmp_path, "2026-01-01", equities)
+    assert [(c.symbol, c.isin) for c in result["companies"]] == [
+        ("AAA", "INE000A01011"),
+        ("BBB", "INE000B01019"),
+    ]
+    assert [r.company_id for r in result["in_sector"]] == ["INE000A01011"]
+    assert {r.company_id: r.cap for r in result["caps"]}["INE000B01019"] == "Unclassified"
 
 
 def test_a_download_that_is_not_the_list_names_the_file_to_save(tmp_path: Path) -> None:

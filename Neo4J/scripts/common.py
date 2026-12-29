@@ -46,7 +46,7 @@ def _iso(value: str) -> str:
 IsoDate = Annotated[str, AfterValidator(_iso)]
 Text = Annotated[str, Field(min_length=1)]
 CapName = Literal["Large", "Mid", "Small", "Micro", "Unclassified"]
-IndexName = Literal["Nifty 50", "Nifty 100", "Nifty 200", "Nifty 500", "Nifty 1000"]
+Category = Literal["Broad based", "Sectoral", "Thematic", "Strategy"]
 
 
 class Row(BaseModel):
@@ -105,8 +105,24 @@ class CapRow(Period):
     cap: CapName
 
 
+class IndexRow(Row):
+    """One NSE equity index. Without a ``file`` NSE publishes no members, so it is not loaded."""
+
+    name: Text
+    category: Category
+    file: str | None = None
+    companies: int | None = Field(default=None, gt=0)
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _file_needs_a_size(self) -> IndexRow:
+        if (self.file is None) != (self.companies is None):
+            raise ValueError("file and companies must both be filled in, or both empty")
+        return self
+
+
 class MemberRow(Period):
-    index: IndexName
+    index: Text
 
 
 class Reviewed(Row):
@@ -141,6 +157,7 @@ FILES: dict[str, type[Row]] = {
     "isins": IsinRow,
     "sectors": SectorRow,
     "groups": GroupRow,
+    "indices": IndexRow,
     "in_sector": InSectorRow,
     "caps": CapRow,
     "index_members": MemberRow,
@@ -216,7 +233,7 @@ NODES = {
     "Group": NodeSpec("name"),
     "Sector": NodeSpec("name", ("app_sector",)),
     "Cap": NodeSpec("name"),
-    "Index": NodeSpec("name"),
+    "Index": NodeSpec("name", ("category",)),
 }
 _PERIOD = ("to", "source")
 LINKS = {
@@ -285,8 +302,9 @@ def read_source(folder: Path = SOURCE) -> Snapshot:
         snap.add("Group", (g.name,), {})
     for name in CapName.__args__:  # type: ignore[attr-defined]
         snap.add("Cap", (name,), {})
-    for name in IndexName.__args__:  # type: ignore[attr-defined]
-        snap.add("Index", (name,), {})
+    for i in read_rows("indices", folder):
+        if i.file:
+            snap.add("Index", (i.name,), {"category": i.category})
 
     def period(kind: str, end: str, row: Any) -> None:
         snap.add(kind, (row.company_id, end, row.start), {"to": row.end, "source": row.source})

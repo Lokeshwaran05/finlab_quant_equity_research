@@ -1,0 +1,165 @@
+name,category,file,companies,note
+Nifty 50,Broad based,ind_nifty50list.csv,50,
+Nifty Next 50,Broad based,ind_niftynext50list.csv,50,
+Nifty 100,Broad based,ind_nifty100list.csv,100,
+Nifty Next 100,Broad based,ind_niftyNext100_list.csv,100,May be out of date: NSE last updated the list on 2026-08-04. NSE's file still shows the old ISIN of BOSCHLTD
+Nifty 200,Broad based,ind_nifty200list.csv,200,
+Nifty Total Market,Broad based,ind_niftytotalmarket_list.csv,750,
+Nifty 500,Broad based,ind_nifty500list.csv,500,
+Nifty500 Multicap 50:25:25,Broad based,ind_nifty500Multicap502525_list.csv,500,
+Nifty500 LargeMidSmall Equal-Cap Weighted,Broad based,ind_nifty500LargeMidSmallEqualCapWeighted_list.csv,500,
+Nifty 1000,Broad based,ind_nifty1000_list.csv,1000,NSE last updated the list on 2026-11-12. NSE's file still shows the old ISIN of BOSCHLTD
+Nifty Midcap 150,Broad based,ind_niftymidcap150list.csv,150,
+Nifty Midcap 50,Broad based,ind_niftymidcap50list.csv,50,
+Nifty Full Midcap 100,Broad based,,,NSE's page links no list; an unlinked one dates from 2018
+Nifty Midcap Select,Broad based,ind_niftymidcapselect_list.csv,25,
+Nifty Midcap 100,Broad based,ind_niftymidcap100list.csv,100,
+Nifty Smallcap 500,Broad based,ind_NiftySmallcap500_list.csv,500,
+Nifty Smallcap 250,Broad based,ind_niftysmallcap250list.csv,250,
+Nifty Smallcap 50,Broad based,ind_niftysmallcap50list.csv,50,
+Nifty Full Small Cap 100,Broad based,,,NSE's page links no list; an unlinked one dates from 2018
+Nifty Smallcap 100,Broad based,ind_niftysmallcap100list.csv,100,
+Nifty Microcap 250,Broad based,ind_niftymicrocap250_list.csv,250,
+Nifty LargeMidcap 250,Broad based,ind_niftylargemidcap250list.csv,250,
+Nifty MidSmallcap 400,Broad based,ind_niftymidsmallcap400list.csv,400,
+Nifty MidSmallcap400 50:50,Broad based,ind_niftyMidSmallcap4005050_list.csv,400,
+Nifty India FPI 150,Broad based,ind_niftyIndiaFPI150_list.csv,150,
+India VIX,Broad based,,,"Volatility measure, not a list of companies"
+Nifty Auto,Sectoral,ind_niftyautolist.csv,15,
+Nifty Bank,Sectoral,ind_niftybanklist.csv,14,
+Nifty Capital Goods,Sectoral,ind_niftyCapitalGoods_list.csv,50,
+Nifty Cement,Sectoral,ind_NiftyCement_list.csv,12,
+Nifty Chemicals,Sectoral,ind_niftyChemicals_list.csv,20,
+Nifty Commercial & Transport Services,Sectoral,ind_niftyCommercialTransportServices_list.csv,24,
+Nifty Construction,Sectoral,ind_niftyConstruction_list.csv,23,
+Nifty Consumer Durables,Sectoral,ind_niftyconsumerdurableslist.csv,14,
+Nifty Consumer Services,Sectoral,ind_niftyConsumerServices_list.csv,43,
+Nifty Financial Services,Sectoral,ind_niftyfinancelist.csv,20,
+Nifty Financial Services 25/50,Sectoral,ind_niftyfinancialservices25-50list.csv,20,
+Nifty Financial Services Ex Bank,Sectoral,ind_niftyfinancialservicesexbank_list.csv,30,
+Nifty FMCG,Sectoral,ind_niftyfmcglist.csv,15,
+Nifty Healthcare,Sectoral,ind_niftyhealthcarelist.csv,20,
+Nifty Hospitals,Sectoral,ind_niftyHospitals_list.csv,11,
+Nifty Housing Finance,Sectoral,ind_niftyHousingFinance_list.csv,10,
+Nifty Insurance,Sectoral,ind_niftyInsurance_list.csv,11,
+Nifty IT,Sectoral,ind_niftyitlist.csv,10,
+Nifty Media,Sectoral,ind_niftymedialist.csv,10,
+Nifty Metal,Sectoral,ind_niftymetallist.csv,15,
+Nifty NBFC,Sectoral,ind_niftyNBFC_list.csv,21,
+Nifty Oil and Gas Index,Sectoral,ind_niftyoilgaslist.csv,15,
+Nifty Pharma,Sectoral,ind_niftypharmalist.csv,20,
+Nifty Power,Sectoral,ind_niftyPower_list.csv,23,
+Nifty Private Bank,Sectoral,ind_nifty_privatebanklist.csv,10,
+Nifty PSU Bank,Sectoral,ind_niftypsubanklist.csv,12,
+Nifty Realty,Sectoral,ind_niftyrealtylist.csv,10,
+Nifty REITs & Realty,Sectoral,ind_niftyREITsRealty_list.csv,15,
+Nifty Retail,Sectoral,ind_niftyRetail_list.csv,24,
+Nifty Telecommunications,Sectoral,ind_niftyTelecommunications_list.csv,12,
+Nifty500 Healthcare,Sectoral,ind_nifty500Healthcare_list.csv,44,
+Nifty MidSmall Financial Services,Sectoral,ind_niftymidsmallfinancailservice_list.csv,30,
+Nifty MidSmall Healthcare,Sectoral,ind_niftymidsmallhealthcare_list.csv,30,
+Nifty MidSmall IT & Telecom,Sectoral,ind_niftymidsmallitAndtelecom_list.csv,20,
+Nifty AI Catalysts,Thematic,ind_niftyAICatalystslist.csv,48,
+Nifty India Corporate Group Index - Aditya Birla Group,Thematic,ind_nifty_adityabirlalist.csv,13,
+Nifty Capital Markets,Thematic,ind_niftyCapitalMarkets_list.csv,17,
+Nifty Commodities,Thematic,ind_niftycommoditieslist.csv,30,
+Nifty Conglomerate 50,Thematic,ind_niftyConglomerate50_list.csv,50,
+Nifty Core Housing,Thematic,ind_niftyCoreHousing_list.csv,30,
+Nifty CPSE,Thematic,ind_niftycpselist.csv,11,
+Nifty Energy,Thematic,ind_niftyenergylist.csv,40,
+Nifty EV & New Age Automotive,Thematic,ind_niftyEv_NewAgeAutomotive_list.csv,37,
+Nifty Housing,Thematic,,,Not loaded: NSE last updated its list on 2022-02-15
+Nifty100 ESG,Thematic,,,NSE's page links no list of companies
+Nifty100 Enhanced ESG,Thematic,,,NSE's page links no list of companies
+Nifty100 ESG Sector Leaders,Thematic,,,NSE's page links no list of companies
+Nifty India Consumption,Thematic,ind_niftyconsumptionlist.csv,30,
+Nifty India Defence,Thematic,ind_niftyindiadefence_list.csv,22,
+Nifty India Defence Equal Weight,Thematic,ind_niftyIndiaDefenceEqualWeight_list.csv,22,
+Nifty India Digital,Thematic,ind_niftyindiadigital_list.csv,50,
+Nifty India Infrastructure & Logistics,Thematic,ind_niftyIndiaInfrastructure_Logistics_list.csv,100,
+Nifty India Internet,Thematic,ind_niftyIndiaInternet_list.csv,23,
+Nifty India Manufacturing,Thematic,ind_niftyindiamanufacturing_list.csv,77,
+Nifty India New Age Consumption,Thematic,ind_niftyIndiaNewAgeConsumption_list.csv,75,
+Nifty India Railways PSU,Thematic,ind_niftyIndiaRailwaysPSU_list.csv,17,
+Nifty India Tourism,Thematic,ind_niftyindiatourism_list.csv,11,
+Nifty India Select 5 Corporate Groups (MAATR),Thematic,ind_niftyIndiaSelect5CorporateGroupsMAATR_list.csv,40,
+Nifty Infrastructure,Thematic,ind_niftyinfralist.csv,30,
+Nifty India Corporate Group Index - Mahindra Group,Thematic,ind_nifty_mahindralist.csv,9,
+Nifty IPO,Thematic,ind_niftyIPO_list.csv,145,
+Nifty MNC,Thematic,ind_niftymnclist.csv,30,
+Nifty Midcap Liquid 15,Thematic,ind_Nifty_Midcap_Liquid15.csv,15,
+Nifty MidSmall India Consumption,Thematic,,,Not loaded: NSE last updated its list on 2022-10-11
+Nifty Mobility,Thematic,ind_niftymobility_list.csv,30,
+Nifty PSE,Thematic,ind_niftypselist.csv,20,
+Nifty REITs & InvITs,Thematic,ind_niftyREITs_InvITs_list.csv,15,
+Nifty Non-Cyclical Consumer Index,Thematic,ind_niftynon-cyclicalconsumer_list.csv,30,
+Nifty REITs & InvITs 90:10,Thematic,ind_niftyREITsInvITs9010list.csv,15,
+Nifty Rural,Thematic,ind_niftyRural_list.csv,75,
+Nifty Services Sector,Thematic,ind_niftyservicelist.csv,30,
+Nifty Shariah 25,Thematic,,,NSE's page links no list of companies
+Nifty Small Finance Banks & Microfinance Institutions,Thematic,ind_niftySFBsMfis_list.csv,13,
+Nifty Sugar & Ethanol,Thematic,ind_niftySugarEthanol_list.csv,15,
+Nifty India Corporate Group Index - Tata Group,Thematic,ind_nifty_tatalist.csv,23,
+Nifty India Corporate Group Index - Tata Group 25% Cap,Thematic,ind_nifty_tata25caplist.csv,10,
+Nifty Transportation & Logistics,Thematic,ind_niftytransportationandlogistics_list.csv,30,File found by name; the index page does not link it
+Nifty Tata Group,Thematic,,,NSE's page links no list of companies
+Nifty Tata Group 25% Cap,Thematic,,,NSE's page links no list of companies
+Nifty100 Liquid 15,Thematic,ind_Nifty100_Liquid15.csv,15,
+Nifty50 Shariah,Thematic,,,NSE's page links no list of companies
+Nifty500 Shariah,Thematic,,,NSE's page links no list of companies
+Nifty500 Multicap India Manufacturing 50:30:20,Thematic,ind_nifty500MulticapIndiaManufacturing503020_list.csv,75,
+Nifty500 Multicap Infrastructure 50:30:20,Thematic,ind_nifty500MulticapInfrastructure503020_list.csv,75,
+Nifty500 Ahimsa Select,Thematic,ind_nifty500AhimsaSelect_list.csv,326,File found by name; the index page does not link it. May be out of date: NSE last updated the list on 2026-07-10. NSE's file still shows the old ISIN of BOSCHLTD and JSWDULUX
+Nifty SME Emerge,Thematic,ind_niftysmelist.csv,532,
+Nifty Waves,Thematic,ind_niftyWaves_list.csv,43,
+Nifty 100 Equal Weight,Strategy,ind_nifty100list.csv,100,
+Nifty 100 Low Volatility 30,Strategy,ind_Nifty100LowVolatility30list.csv,30,
+Nifty 50 Arbitrage,Strategy,,,NSE's page links no list of companies
+Nifty 50 Futures PR,Strategy,,,NSE's page links no list of companies
+Nifty 50 Futures TR,Strategy,,,NSE's page links no list of companies
+Nifty200 Momentum 30,Strategy,ind_nifty200Momentum30_list.csv,30,
+Nifty200 Alpha 30,Strategy,ind_nifty200alpha30_list.csv,30,
+Nifty100 Alpha 30,Strategy,ind_nifty100Alpha30list.csv,30,
+Nifty Alpha 50,Strategy,ind_nifty_Alpha_Index.csv,50,
+Nifty Alpha Low Volatility 30,Strategy,ind_nifty_alpha_lowvol30list.csv,30,
+Nifty Alpha Quality Low Volatility 30,Strategy,ind_nifty_alpha_quality_lowvol30list.csv,30,
+Nifty Alpha Quality Value Low Volatility 30,Strategy,ind_nifty_alpha_quality_value_lowvol30list.csv,30,
+Nifty Dividend Opportunities 50,Strategy,ind_niftydivopp50list.csv,50,
+Nifty High Dividend Yield 15,Strategy,ind_niftyhighdividendyield15list.csv,15,
+Nifty Growth Sectors 15,Strategy,ind_NiftyGrowth_Sectors15_Index.csv,15,
+Nifty High Beta 50,Strategy,nifty_High_Beta50_Index.csv,50,
+Nifty Low Volatility 50,Strategy,nifty_low_Volatility50_Index.csv,50,
+Nifty Top 10 Equal Weight,Strategy,ind_niftytop10EqualWeight_list.csv,10,
+Nifty Top 15 Equal Weight,Strategy,ind_niftytop15EqualWeight_list.csv,15,
+Nifty Top 20 Equal Weight,Strategy,ind_niftyTop20EqualWeight_list.csv,20,
+Nifty100 Quality 30,Strategy,ind_nifty100Quality30list.csv,30,
+Nifty Midcap150 Momentum 50,Strategy,ind_niftymidcap150momentum50_list.csv,50,
+Nifty500 Flexicap Quality 30,Strategy,ind_nifty500FlexicapQuality30_list.csv,30,
+Nifty500 Growth 50,Strategy,ind_nifty500Growth50list.csv,50,May be out of date: NSE last updated the list on 2026-08-24
+Nifty500 Low Volatility 50,Strategy,ind_nifty500LowVolatility50_list.csv,50,
+Nifty500 Momentum 50,Strategy,ind_nifty500Momentum50_list.csv,50,
+Nifty500 Quality 50,Strategy,ind_nifty500Quality50_list.csv,50,
+Nifty500 Multifactor MQVLv 50,Strategy,ind_nifty500MultifactorMQVLv50_list.csv,50,
+Nifty Midcap150 Quality 50,Strategy,ind_niftymidcap150quality50list.csv,50,
+Nifty Smallcap250 Quality 50,Strategy,ind_niftySmallcap250_Quality50_list.csv,50,
+Nifty Total Market Momentum Quality 50,Strategy,ind_niftyTotalMarketMomentumQuality50_list.csv,50,
+Nifty500 Multicap Momentum Quality 50,Strategy,ind_nifty500MulticapMomentumQuality50_list.csv,50,
+Nifty MidSmallcap400 Momentum Quality 100,Strategy,ind_niftyMidSmallcap400MomentumQuality100_list.csv,100,
+Nifty Smallcap250 Momentum Quality 100,Strategy,ind_niftySmallcap250MomentumQuality100_list.csv,100,
+Nifty Quality Low Volatility 30,Strategy,ind_nifty_quality_lowvol30list.csv,30,
+Nifty50 Dividend Points,Strategy,,,NSE's page links no list of companies
+Nifty50 Equal Weight,Strategy,ind_Nifty50EqualWeight.csv,50,
+Nifty50 USD,Strategy,,,NSE's page links no list of companies
+Nifty50 PR 1X Inverse,Strategy,,,NSE's page links no list of companies
+Nifty50 PR 2X Leverage,Strategy,,,NSE's page links no list of companies
+Nifty50 TR 1X Inverse,Strategy,,,NSE's page links no list of companies
+Nifty50 TR 2X Leverage,Strategy,,,NSE's page links no list of companies
+Nifty50 Value 20,Strategy,ind_Nifty50_Value20.csv,20,
+Nifty200 Value 30,Strategy,ind_nifty200Value30_list.csv,30,
+Nifty500 Value 50,Strategy,ind_nifty500Value50_list.csv,50,
+Nifty500 Equal Weight,Strategy,ind_nifty500EqualWeight_list.csv,500,
+Nifty1000 Equal Weight,Strategy,ind_nifty1000EqualWeight_list.csv,1000,NSE last updated the list on 2026-11-12. NSE's file still shows the old ISIN of BOSCHLTD
+Nifty200 Quality 30,Strategy,ind_nifty200Quality30_list.csv,30,
+Nifty50 & Short Duration Debt - Dynamic P/B,Strategy,,,NSE's page links no list of companies
+Nifty50 & Short Duration Debt - Dynamic P/E,Strategy,,,NSE's page links no list of companies
+Nifty Equity Savings,Strategy,,,NSE's page links no list of companies

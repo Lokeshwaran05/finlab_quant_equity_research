@@ -44,16 +44,17 @@ already contains data, it has changed nothing: use `load.py` below, or create an
 | `uv run --extra graph python Neo4J/scripts/load.py` | Copies changes from `source/` into Neo4j. Running it twice changes nothing |
 | `uv run --extra graph python Neo4J/scripts/verify.py` | Compares the two, and lists anything that exists only in Neo4j |
 | `uv run --extra graph python Neo4J/scripts/export.py` | Writes dated CSVs and `exports/company_groups.csv`, the table the risk check reads |
+| `uv run --extra graph python Neo4J/scripts/excel.py` | Checks every index against Neo4j and writes `NSE_index_list.xlsx` |
 | `uv run --extra graph python Neo4J/scripts/backup.py` | Exports, verifies and copies everything to `BACKUP_DIR` |
 | `uv run --extra graph python Neo4J/scripts/refresh.py` | Downloads NSE's lists and shows what changed. Add `--apply` to update `source/` |
 
 Ready-made questions are in `queries/`. Paste one into the Query tab in Desktop.
 
-**Changing something:** edit the CSV, run `load.py`, `verify.py` and `export.py`, then commit the
-CSV. Never edit data inside Neo4j.
+**Changing something:** edit the CSV, run `load.py`, `verify.py`, `export.py` and `excel.py`, then commit
+the CSV and the workbook. Never edit data inside Neo4j.
 
 **After an NSE index review:** run `refresh.py`, read the changes, run it again with `--apply`, then
-`load.py`, `verify.py` and `export.py`. If a download fails, it names the files to save by hand.
+`load.py`, `verify.py`, `export.py` and `excel.py`. If a download fails, it names the files to save by hand.
 
 ## Is a rebuild really the same?
 
@@ -81,8 +82,20 @@ CSV. Never edit data inside Neo4j.
   members without joining dates. Earlier days are unknown, not "no".
 - **Links are never deleted.** When something ends, `to` is filled in: the first day it no longer
   applies. A company that rejoins an index gets a second link.
-- **Each index comes from its own NSE file.** Cap: Nifty 100 = Large, Midcap 150 = Mid,
-  Smallcap 250 = Small, Microcap 250 = Micro, anything else = Unclassified.
+- **Each index comes from its own NSE file.** `source/indices.csv` lists NSE's broad-based,
+  sectoral, thematic and strategy indices. One without a `file` is not loaded; its `note` says why
+  (futures and leveraged indices have no companies, and two of NSE's lists date from 2022).
+- **Links carry no weights.** Indices such as Nifty500 Multicap 50:25:25 have the same members as
+  Nifty 500 and differ only in weights.
+- **Some NSE files are out of date.** `refresh.py` warns when one is over 30 days old, and the `note`
+  in `indices.csv` names them.
+- **Companies in no index** come from NSE's main-board list, `src/finlab_quant/data/EQUITY_L.csv`.
+  It has no industries, so they have no sector. SME-board companies are there only if they are in
+  Nifty SME Emerge.
+- **Cap:** Nifty 100 = Large, Midcap 150 = Mid, Smallcap 250 = Small, Microcap 250 = Micro, anything
+  else = Unclassified.
+- **Sectors use the industry names of the broad-based lists.** Some thematic files use other names;
+  those are ignored.
 - **NSE placeholders are skipped.** During a demerger NSE may list a "Dummy" company with an invented
   ISIN.
 - **Group and ownership rows load only when `reviewed` is `yes`.** Each needs a source and a date.
