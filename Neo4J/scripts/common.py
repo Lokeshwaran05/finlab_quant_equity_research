@@ -281,6 +281,75 @@ class SchemeHistoryRow(Row):
     source: Text
 
 
+AssetType = Literal[
+    "Equity",
+    "Unlisted equity",
+    "Foreign security",
+    "REIT",
+    "InvIT",
+    "Preference share",
+    "Corporate bond",
+    "Securitised debt",
+    "Government bond",
+    "Treasury bill",
+    "Commercial paper",
+    "Certificate of deposit",
+    "Mutual fund unit",
+    "AIF unit",
+    "Future",
+    "Option",
+    "Deposit",
+    "TREPS",
+    "Cash",
+]
+# Kept in holdings.csv only: they are not something that two funds can both hold.
+CSV_ONLY = ("Future", "Option", "Deposit", "TREPS", "Cash")
+
+
+class PortfolioSheetRow(Row):
+    """Where one scheme is in a fund house's monthly file. Written by hand, checked on reading."""
+
+    scheme_id: Text
+    layout: Text
+    sheet: Text
+    fund_name: Text  # exactly as the sheet writes it
+
+
+class PortfolioRow(Row):
+    """One scheme's portfolio on one month-end. ``aum_lakh`` is the file's own grand total."""
+
+    scheme_id: Text
+    as_of: IsoDate
+    aum_lakh: float = Field(gt=0)
+    rows: int = Field(gt=0)
+    source: Text
+
+
+class HoldingRow(Row):
+    """One line of a portfolio. Money is in lakh rupees and percent is of net assets."""
+
+    scheme_id: Text
+    as_of: IsoDate
+    line: int = Field(gt=0)  # the row number in the sheet
+    name: Text
+    isin: str | None = Field(default=None, pattern=r"^[A-Z]{2}[A-Z0-9]{9}\d$")
+    asset_type: AssetType
+    section: Text  # the file's own headings
+    industry: str | None = None
+    credit_rating: str | None = None
+    quantity: int | float | None = None
+    market_value: float
+    percent: float | None = None  # empty if the file only says "less than 0.005%"
+    in_total: bool  # false for futures that the file lists below its grand total
+    source: Text
+
+    @model_validator(mode="after")
+    def _securities_have_an_isin(self) -> HoldingRow:
+        if self.asset_type not in CSV_ONLY and not (self.isin and self.quantity):
+            raise ValueError(f"{self.name!r} needs an ISIN and a quantity")
+        return self
+
+
 FILES: dict[str, type[Row]] = {
     "companies": CompanyRow,
     "isins": IsinRow,
@@ -302,6 +371,9 @@ FILES: dict[str, type[Row]] = {
     "scheme_categories": InCategoryRow,
     "scheme_plan_links": HasPlanRow,
     "scheme_history": SchemeHistoryRow,
+    "portfolio_sheets": PortfolioSheetRow,
+    "portfolios": PortfolioRow,
+    "holdings": HoldingRow,
 }
 
 
@@ -376,9 +448,14 @@ NODES = {
     "Cap": NodeSpec("name"),
     "Index": NodeSpec("name", ("category",)),
     "FundHouse": NodeSpec("name", ("company",)),
-    "Scheme": NodeSpec("scheme_id", ("name", "inception_date"), ("inception_date",)),
+    "Scheme": NodeSpec(
+        "scheme_id",
+        ("name", "inception_date", "aum_cr", "aum_as_of"),
+        ("inception_date", "aum_as_of"),
+    ),
     "FundCategory": NodeSpec("name", ("asset_class", "mandate_rule")),
     "Plan": NodeSpec("amfi_code", ("name", "plan", "option", "isin", "isin_reinvestment")),
+    "Security": NodeSpec("isin", ("name", "asset_type")),
 }
 _PERIOD = ("to", "source")
 LINKS = {
@@ -392,6 +469,14 @@ LINKS = {
         "Scheme", "FundCategory", "from", (*_PERIOD, "amfi_label"), ("from", "to"), "start"
     ),
     "HAS_PLAN": LinkSpec("Scheme", "Plan", "from", _PERIOD, ("from", "to"), "end"),
+    "HOLDS": LinkSpec(
+        "Scheme",
+        "Security",
+        "as_of",
+        ("percent", "quantity", "market_value", "credit_rating", "source"),
+        ("as_of",),
+    ),
+    "ISSUED_BY": LinkSpec("Security", "Company", "from", ("source",), ("from",), "start"),
 }
 
 
@@ -424,8 +509,8 @@ FUNDS = Graph(
     "funds",
     "neo4j_fund_database",
     FUND_DIR,
-    ("FundHouse", "Scheme", "FundCategory", "Plan"),
-    ("OFFERS", "IN_CATEGORY", "HAS_PLAN"),
+    ("FundHouse", "Scheme", "FundCategory", "Plan", "Security", "Company", "Group"),
+    ("OFFERS", "IN_CATEGORY", "HAS_PLAN", "HOLDS", "ISSUED_BY", "PART_OF"),
 )
 GRAPHS = {graph.name: graph for graph in (COMPANIES, FUNDS)}
 
@@ -521,6 +606,9 @@ def _read_companies(folder: Path) -> Snapshot:
 
 def _read_funds(folder: Path) -> Snapshot:
     snap = Snapshot(FUNDS)
+    sizes: dict[str, Props] = {}
+    for f in sorted(read_rows("portfolios", folder), key=lambda f: f.as_of):  # the newest wins
+        sizes[f.scheme_id] = {"aum_cr": round(f.aum_lakh / 100, 4), "aum_as_of": f.as_of}
     for h in read_rows("fund_houses", folder):
         snap.add("FundHouse", (h.name,), {"company": h.company})
     for c in read_rows("fund_categories", folder):
@@ -528,7 +616,7 @@ def _read_funds(folder: Path) -> Snapshot:
         snap.add("FundCategory", (c.name,), props)
     for s in read_rows("schemes", folder):
         props = {"name": s.name, "inception_date": s.inception_date}
-        snap.add("Scheme", (s.scheme_id,), props)
+        snap.add("Scheme", (s.scheme_id,), props | sizes.get(s.scheme_id, {}))
     waiting = set()
     for p in read_rows("scheme_plans", folder):
         if p.reviewed == "no":
@@ -552,9 +640,59 @@ def _read_funds(folder: Path) -> Snapshot:
         if row.amfi_code not in waiting:
             props = {"to": row.end, "source": row.source}
             snap.add("HAS_PLAN", (row.scheme_id, row.amfi_code, row.start), props)
+    _add_holdings(snap, read_rows("holdings", folder))
     _check_links(snap)
     _check_funds(snap, {row.file for row in read_rows("raw_manifest", folder)})
     return snap
+
+
+def _add_holdings(snap: Snapshot, holdings: list[HoldingRow]) -> None:
+    """Securities, and the company behind each one, found by ISIN only.
+
+    Neo4j cannot link two databases, so the companies that funds hold, and their reviewed groups,
+    are copied from the company graph's source files.
+    """
+    rows = [row for row in holdings if row.asset_type not in CSV_ONLY]
+    if not rows:
+        return
+    folder = COMPANIES.folder / "source"
+    companies = {c.company_id: c for c in read_rows("companies", folder)}
+    company_of: dict[str, IsinRow] = {}
+    for i in read_rows("isins", folder):
+        if company_of.setdefault(i.isin, i).company_id != i.company_id:
+            raise GraphError(f"ISIN {i.isin} belongs to two companies")
+    held: set[str] = set()
+    for row in sorted(rows, key=lambda r: (r.as_of, r.scheme_id, r.line)):
+        isin = str(row.isin)
+        known = snap.items["Security"].get((isin,))
+        if known is None:
+            match = company_of.get(isin)
+            name = companies[match.company_id].name if match else row.name
+            snap.add("Security", (isin,), {"name": name, "asset_type": row.asset_type})
+            if match:
+                held.add(match.company_id)
+                key = (isin, match.company_id, match.first_seen)
+                snap.add("ISSUED_BY", key, {"source": "isins.csv"})
+        else:
+            known["asset_type"] = row.asset_type  # the newest month counts: a share can list later
+        props = {name: getattr(row, name) for name in LINKS["HOLDS"].props}
+        same = snap.items["HOLDS"].get((row.scheme_id, isin, row.as_of))
+        if same is None:
+            snap.add("HOLDS", (row.scheme_id, isin, row.as_of), props)
+            continue
+        # One share on two lines, such as a locked-in part: one link with the sum of both.
+        for name in ("percent", "quantity", "market_value"):
+            if props[name] is not None:
+                same[name] = round(same.get(name, 0) + props[name], 6)
+    for company in sorted(held):
+        props = companies[company].model_dump(exclude={"company_id"})
+        snap.add("Company", (company,), props)
+    for row in read_rows("group_members", folder):
+        if row.reviewed == "yes" and row.company_id in held:
+            if (row.group,) not in snap.items["Group"]:
+                snap.add("Group", (row.group,), {})
+            key = (row.company_id, row.group, row.start)
+            snap.add("PART_OF", key, {"to": row.end, "source": row.source})
 
 
 def _check_funds(snap: Snapshot, raw_files: set[str]) -> None:
@@ -567,7 +705,7 @@ def _check_funds(snap: Snapshot, raw_files: set[str]) -> None:
         for (identity,) in snap.items[label]:
             if identity not in linked:
                 raise GraphError(f"{label} {identity} has no {kind} link")
-    for kind in FUNDS.links:
+    for kind in ("OFFERS", "IN_CATEGORY", "HAS_PLAN", "HOLDS"):
         for key, props in snap.items[kind].items():
             if props["source"] not in raw_files:
                 raise GraphError(f"{kind} {key}: {props['source']} is not in raw_manifest.csv")
@@ -586,7 +724,7 @@ def _check_links(snap: Snapshot) -> None:
             for label, identity in ((spec.start, key[0]), (spec.end, key[1])):
                 if (identity,) not in snap.items[label]:
                     raise GraphError(f"{kind} mentions unknown {label} {identity!r}")
-            if kind != "OWNS":
+            if spec.key == "from":
                 # A company has one sector and one cap at a time, but many indices and groups.
                 scope = "" if spec.single else f" {key[1]}"
                 one = key[1] if spec.single == "end" else key[0]

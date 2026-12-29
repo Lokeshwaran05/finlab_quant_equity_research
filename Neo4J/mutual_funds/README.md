@@ -1,16 +1,19 @@
 # Mutual funds (Phase 0C)
 
 Everything about the mutual fund graph is in this folder: `source/` (the master copy), `raw/`, `schema/`,
-`queries/`, `exports/` and its two own scripts. The shared scripts in `Neo4J/scripts/` load, verify,
+`queries/`, `exports/` and its own scripts. The shared scripts in `Neo4J/scripts/` load, verify,
 export, rebuild and back up both graphs. [Neo4J/README.md](../README.md) explains the setup.
 
 ```
 (FundHouse)-[:OFFERS {from, to, source}]->(Scheme)
 (Scheme)-[:IN_CATEGORY {from, to, source, amfi_label}]->(FundCategory)
 (Scheme)-[:HAS_PLAN {from, to, source}]->(Plan)
+(Scheme)-[:HOLDS {as_of, percent, quantity, market_value, credit_rating, source}]->(Security)
+(Security)-[:ISSUED_BY {from, source}]->(Company)-[:PART_OF {from, to, source}]->(Group)
 ```
 
-Stage 1 holds every open-ended equity scheme, ELSS included. Holdings come in stage 2.
+It holds every open-ended equity scheme, ELSS included. [Holdings](#holdings) are a pilot: the Small Cap
+funds of quant, HDFC, SBI and Axis on 30 November 2026.
 
 - **Official files only.** AMFI's NAV and scheme files, and SEBI's category circular. They are kept
   unchanged in `raw/<date>/`, which git ignores. `source/raw_manifest.csv` has each file's address,
@@ -39,14 +42,39 @@ Stage 1 holds every open-ended equity scheme, ELSS included. Holdings come in st
 are missing, with addresses), run `refresh_funds.py --raw <date>`, read the changes, run it again with
 `--apply`, then `load.py`, `verify.py`, `export.py` and `reconcile.py`.
 
+## Holdings
+
+- **`holdings.csv` has every line of a portfolio,** with its row number in the fund house's sheet. The type
+  comes from the heading above the line. Cash, TREPS, deposits, futures and options stay in the CSV only,
+  because they are not something two funds can both hold.
+- **Units:** `market_value` is in lakh rupees, as in the files. `percent` is of net assets. A scheme's
+  `aum_cr` is its newest portfolio's grand total in crore rupees.
+- **A stock is matched to its company by ISIN only,** old ISINs included. A share without a match is loaded
+  without a company and listed by `refresh_holdings.py`. Neo4j cannot link two databases, so the
+  companies that funds hold, and their reviewed groups, are copied here from the company graph's CSVs.
+- **SBI lists futures below its grand total,** the others inside it. `in_total=false` marks such lines.
+- **`reconcile.py` ends as FAILED for November 2026, on purpose.** SBI prints its "Net Receivable /
+  Payable" line as -0.58%, but its value is -0.56% of the fund. The CSV copies SBI's figure. The check
+  stays strict, so read the Differences sheet: any other line there is a new problem.
+- **Each fund house has its own layout,** described in `refresh_holdings.py`. A new heading, a missing
+  column, or a total or percent that does not add up stops the run, and nothing is written.
+
+**Each month:** save each file as `raw/<date>/<layout>_portfolio_<month-end>.xlsx`, such as
+`axis_portfolio_2026-11-30.xlsx`, and add its address to `raw/<date>/portfolio_urls.csv` (columns `file`,
+`url`, `publisher`, `note`). HDFC blocks scripted downloads, so save that file by hand from its
+[portfolio page](https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio). Run `refresh_holdings.py --raw <date>`, then again with `--apply`, then `load.py`.
+To add a scheme of a known fund house, add its sheet to `source/portfolio_sheets.csv`.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `uv run --extra graph python Neo4J/mutual_funds/scripts/refresh_funds.py --raw 2026-12-30` | Reads the AMFI and SEBI files in `raw/2026-12-30/`. Add `--apply` to update `source/` |
+| `uv run --extra graph python Neo4J/mutual_funds/scripts/refresh_holdings.py --raw 2026-12-30` | Reads the portfolio files in `raw/2026-12-30/`. Add `--apply` to update `source/` |
 | `uv run --extra graph python Neo4J/mutual_funds/scripts/reconcile.py` | Checks raw file, CSV and Neo4j against each other and writes `exports/reconciliation_<date>.xlsx` |
 | `uv run --extra graph python Neo4J/scripts/load.py --graph funds` | Writes what changed in `source/` to Neo4j |
 | `uv run --extra graph python Neo4J/scripts/verify.py --graph funds` | Compares `source/` with Neo4j |
 
-Run the queries in the `indiamutualfunds` database. `fund_queries_later.cypher` needs holdings and expense
-ratios, which are not loaded yet.
+Run the queries in the `indiamutualfunds` database: `fund_queries.cypher` (houses, categories, plans),
+`holding_queries.cypher` (who holds what) and `fund_queries_later.cypher`, which mostly needs data that is
+not loaded yet; each query there says what.

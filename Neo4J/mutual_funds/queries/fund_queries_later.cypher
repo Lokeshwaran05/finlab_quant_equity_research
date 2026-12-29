@@ -1,5 +1,6 @@
-// Queries for later stages. Run them in the mutual fund database. They were tested on made-up data:
-// the graph does not have holdings (HOLDS, Security) or expense ratios (ter) yet.
+// Bigger questions. Run them in the mutual fund database. Each one says what data it needs.
+// 1 works for the funds whose holdings are loaded. 2 and 3 need more funds or months, and the savings
+// in 4 need expense ratios (ter). 2, 3 and 4 were tested on made-up data only.
 // If one returns nothing, first check that its data has been loaded.
 
 // 1. How much two funds overlap, by number of stocks and by weight.

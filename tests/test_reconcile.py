@@ -6,7 +6,7 @@ import csv
 import hashlib
 import sys
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +41,58 @@ PLANS = [
     (103, "Alpha", FUND, FLEXI, "", "Growth", f"{FUND} - Eco Plan", False),
     (201, "Beta", TAX, ELSS, "Direct Plan", "GROWTH", f"{TAX} - Direct Growth", False),
 ]
+
+
+# Two made-up portfolios: ISINs of two companies, a bill that both funds hold, and a future.
+ONE, TWO, BILL = "INE001A01011", "INE002A01012", "IN0020260013"
+AS_OF = "2026-11-30"
+QUANT = [
+    ["", "", FUND],
+    ["", "", "MONTHLY PORTFOLIO STATEMENT AS ON 30 Nov 2026"],
+    "SR|ISIN|NAME OF THE INSTRUMENT|RATING|INDUSTRY|QUANTITY|MARKET VALUE(Rs.in Lakhs)|% to NAV",
+    ["", "", "EQUITY & EQUITY RELATED"],
+    ["", "", "(a) Listed / awaiting listing on Stock Exchanges"],
+    [1, ONE, "One Ltd", "N.A.", "Banks", 100, 600.5, 60.05],
+    ["", "", "Sub Total", "", "", "", 600.5, 60.05],
+    ["", "", "(b) Unlisted"],
+    ["", "", "Sub Total", "", "", "", "", ""],
+    ["", "", "Total", "", "", "", 600.5, 60.05],
+    ["", "", "DERIVATIVES"],
+    ["", "", "(a) Index / Stock Futures"],
+    [2, ONE, "One Ltd", "N.A.", "Banks", -5, -10, -1],
+    ["", "", "Total", "", "", "", -10, -1],
+    ["", "", "MONEY MARKET INSTRUMENTS"],
+    ["", "", "c) Treasury Bills"],
+    [3, BILL, "91 Days Bill", "SOV", "N.A.", 40, 409.5, 40.95],
+    ["", "", "Total", "", "", "", 409.5, 40.95],
+    ["", "", "Grand Total", "", "", "", 1000, 100],
+    ["", "Notes that are not holdings"],
+]
+SBI = [
+    ["", "", "SCHEME NAME :", TAX],
+    ["", "", "PORTFOLIO STATEMENT AS ON :", datetime(2026, 11, 30)],  # noqa: DTZ001
+    "|| Name of the Instrument / Issuer|ISIN|Rating / Industry^|Quantity|Market value|% to AUM",
+    ["", "", "EQUITY & EQUITY RELATED"],
+    ["", "", "Equity Shares"],
+    ["", 1, "Two Limited", TWO, "Finance", 10, 1500, 75],
+    ["", "", "Total", "", "", "", 1500, 75],
+    ["", "", "b) Unlisted", "", "", "", "NIL", "NIL"],
+    ["", "", "MONEY MARKET INSTRUMENTS"],
+    ["", "", "Treasury Bills"],
+    ["", 2, "91 DAY T-BILL", BILL, "Sovereign", 50, 500, 25],
+    ["", "", "Total", "", "", "", 500, 25],
+    ["", "", "GRAND TOTAL (AUM)", "", "", "", 2000, 100],
+    ["", "", "DERIVATIVES"],
+    ["", "", "Name of the Instrument", "Long / Short", "Industry ^", "Quantity"],
+    ["", "", "Index Futures"],
+    ["", 3, "Nifty Index", "Long", "Index", 7, 200, 10],
+    ["", "", "Derivatives Total", "", "", "", 200, 10],
+    ["", "", "A note", "", "", "", 5, 5],
+]
+
+
+def cells(rows: list[Any]) -> list[tuple[Any, ...]]:
+    return [tuple(row.split("|") if isinstance(row, str) else row) for row in rows]
 
 
 def pdf(texts: list[tuple[int, int, str]]) -> bytes:
@@ -99,6 +151,12 @@ def write_raw(folder: Path) -> None:
     table += [(80, 630, "2"), (99, 630, "ELSS - Tax"), (168, 630, "80% in equity")]
     table += [(103, 615, "Saver Fund"), (79, 590, "2.6.3.1"), (115, 590, "Other text")]
     (folder / rec.SEBI).write_bytes(pdf(table))
+    for layout, rows in (("quant", QUANT), ("sbi", SBI)):
+        book = openpyxl.Workbook()
+        book.active.title = "S"
+        for row in cells(rows):
+            book.active.append([None if cell == "" else cell for cell in row])
+        book.save(folder / f"{layout}_portfolio_{AS_OF}.xlsx")
 
 
 def write_csv(folder: Path, name: str, rows: list[list[Any]]) -> None:
@@ -110,9 +168,11 @@ def write_source(folder: Path, raw: Path) -> None:
     folder.mkdir()
     nav, schemes, sebi = (f"{DAY}/{name}" for name in (rec.NAV, rec.SCHEMES, rec.SEBI))
     listed = []
-    for source, rows in ((nav, 6), (schemes, 8), (sebi, 2)):
+    quant, sbi = (f"{DAY}/{name}_portfolio_{AS_OF}.xlsx" for name in ("quant", "sbi"))
+    for source, rows in ((nav, 6), (schemes, 8), (sebi, 2), (quant, 3), (sbi, 3)):
         digest = hashlib.sha256((raw / source).read_bytes()).hexdigest()
-        listed.append([source, "", "", DAY, "", digest, rows, ""])
+        day = AS_OF if source in (quant, sbi) else DAY
+        listed.append([source, "", "", day, "", digest, rows, ""])
     write_csv(folder, "raw_manifest", listed)
     houses = [[f"{name} Mutual Fund", f"{name} AMC", DAY, schemes] for name in ("Alpha", "Beta")]
     write_csv(folder, "fund_houses", houses)
@@ -136,31 +196,81 @@ def write_source(folder: Path, raw: Path) -> None:
     kinds = [["MF-101", *labels[0][::-1]], ["MF-201", *labels[1][::-1]]]
     write_csv(folder, "scheme_categories", [[*row, DAY, "", schemes] for row in kinds])
     write_csv(folder, "scheme_history", [])
+    sheets = [["MF-101", "quant", "S", FUND], ["MF-201", "sbi", "S", TAX]]
+    write_csv(folder, "portfolio_sheets", sheets)
+    folios = [["MF-101", AS_OF, "1000.0", 3, quant], ["MF-201", AS_OF, "2000", 3, sbi]]
+    write_csv(folder, "portfolios", folios)
+    equity, money = "EQUITY & EQUITY RELATED > ", "MONEY MARKET INSTRUMENTS > "
+    listing, bill = f"{equity}(a) Listed / awaiting listing on Stock Exchanges", "Treasury bill"
+    futures = "DERIVATIVES > (a) Index / Stock Futures"
+    lines = [
+        ["MF-101", 6, "One Ltd", ONE, "Equity", listing, "Banks", "", 100, 600.5, 60.05],
+        ["MF-101", 13, "One Ltd", ONE, "Future", futures, "Banks", "", -5, "-10.0", -1],
+        ["MF-101", 17, "91 Days Bill", BILL, bill, f"{money}c) Treasury Bills"],
+        ["MF-201", 6, "Two Limited", TWO, "Equity", f"{equity}Equity Shares", "Finance", ""],
+        ["MF-201", 11, "91 DAY T-BILL", BILL, bill, f"{money}Treasury Bills"],
+        ["MF-201", 17, "Nifty Index", "", "Future", "DERIVATIVES > Index Futures", "Index", ""],
+    ]
+    lines[2] += ["", "SOV", 40, 409.5, 40.95]
+    lines[3] += [10, 1500, 75]
+    lines[4] += ["", "Sovereign", 50, 500, 25]
+    lines[5] += [7, 200, 10]
+    rows = [[r[0], AS_OF, *r[1:], "true", quant if r[0] == "MF-101" else sbi] for r in lines]
+    rows[-1][-2] = "false"
+    write_csv(folder, "holdings", rows)
+
+
+# The company files. The second company has a reviewed group, the first an unreviewed one.
+COMPANIES: rec.Csvs = {
+    "companies": [
+        {"company_id": "C1", "name": "One", "symbol": "ONE", "isin": ONE, "listed": "true"},
+        {"company_id": "C2", "name": "Two", "symbol": "", "isin": TWO, "listed": "false"},
+    ],
+    "isins": [
+        {"company_id": "C1", "isin": ONE, "first_seen": "2026-12-29"},
+        {"company_id": "C2", "isin": TWO, "first_seen": "2026-12-29"},
+    ],
+    "groups": [{"name": "Good"}, {"name": "Maybe"}],
+    "group_members": [
+        dict(zip(rec.COMPANY_HEADERS["group_members"].split(","), row.split("|"), strict=True))
+        for row in ("C1|Maybe|2026-12-29||x.csv|no|", "C2|Good|2026-12-29||x.csv|yes|")
+    ],
+}
 
 
 class Graph:
     """The Neo4j side as the driver would return it, built from the CSVs."""
 
     def __init__(self, folder: Path) -> None:
-        tables = rec.csv_tables(rec.read_csvs(folder / "source"))
+        csvs = rec.read_csvs(folder / "source")
+        tables = rec.csv_tables(csvs)
+        tables = rec.add_holdings(tables, csvs["portfolios"], csvs["holdings"], COMPANIES)
         self.nodes: list[tuple[list[str], dict[str, Any]]] = []
         self.links: list[tuple[Any, ...]] = []
-        for kind, (_, name, _) in rec.NODES.items():
+        for kind, name in rec.KEYS.items():
             for key, fields in tables[kind]:
                 kept = {k: self.value(k, v) for k, v in fields.items() if k not in rec.WORDING}
                 self.nodes.append(([kind], {name: key[0]} | kept))
-        for kind, (_, start, end, *_) in rec.LINKS.items():
+        for kind, (start, end) in rec.JOINS.items():
+            since = "as_of" if kind == "HOLDS" else "from"
             for key, fields in tables[kind]:
-                link = {k: self.value(k, v) for k, v in ({"from": key[2]} | fields).items()}
-                ends = {rec.NODES[start][1]: key[0]}, {rec.NODES[end][1]: key[1]}
+                link = {k: self.value(k, v) for k, v in ({since: key[2]} | fields).items()}
+                ends = {rec.KEYS[start]: key[0]}, {rec.KEYS[end]: key[1]}
                 self.links.append(([start], ends[0], kind, link, [end], ends[1]))
 
     @staticmethod
     def value(name: str, text: str) -> Any:
+        if name in rec.DIGITS:
+            return float(text)
+        if name == "listed":
+            return text == "true"
         return date.fromisoformat(text) if name in rec.DATES else text
 
     def props(self, value: str) -> dict[str, Any]:
         return next(props for _, props in self.nodes if value in props.values())
+
+    def link(self, kind: str, end: str) -> dict[str, Any]:
+        return next(link[3] for link in self.links if link[2] == kind and end in link[5].values())
 
 
 World = tuple[Path, Graph]
@@ -176,8 +286,10 @@ def world(tmp_path: Path) -> World:
 def run(world: World, verify: tuple[int, str] = VERIFIED) -> rec.Result:
     folder, graph = world
     raw = rec.read_raw(folder / "raw" / DAY, DAY)
+    csvs = rec.read_csvs(folder / "source")
+    rec.read_portfolios(folder / "raw", csvs, raw)
     tables = rec.graph_tables(graph.nodes, graph.links)
-    return rec.reconcile(raw, rec.read_csvs(folder / "source"), tables, verify)
+    return rec.reconcile(raw, csvs, COMPANIES, tables, verify)
 
 
 def edit(folder: Path, table: str, change: Callable[[list[str]], list[str]]) -> None:
@@ -203,14 +315,19 @@ def test_everything_agrees(world: World) -> None:
     assert reasons[:3] == ["not an equity scheme", "old NAV (2026-12-01)", "no NAV published"]
     assert reasons[3:] == ["not open-ended"]
     assert [row[0] for row in result.waiting] == ["103"]
-    holdings = next(line for line in result.summary if line[0] == "5")
-    assert holdings[6] == "NOT APPLICABLE (stage 2)"
+    counts = {line[0]: line[2:5] for line in result.summary}
+    assert counts["2b"] == [6, 6, 4]
+    assert [counts[rec.CHECK_OF[kind]] for kind in ("Security", "HOLDS")] == [[3] * 3, [4] * 3]
+    assert [counts[rec.CHECK_OF[kind]] for kind in ("ISSUED_BY", "PART_OF")] == [[2] * 3, [1] * 3]
+    assert result.unmatched == [
+        [BILL, "91 Days Bill", "Treasury bill", "MF-101, MF-201", "in Neo4j"]
+    ]
 
 
 def test_wrong_value_in_a_csv(world: World) -> None:
     edit(world[0], "scheme_plans", lambda rows: [r.replace(isin(201), isin(999)) for r in rows])
     result = run(world)
-    assert {"4e", "7"} <= failed(result)
+    assert {"4e", "7a"} <= failed(result)
     assert has(result, "raw vs CSV", "changed", "Plan: 201", "isin")
     assert has(result, "CSV vs Neo4j", "changed", "Plan: 201", "isin")
 
@@ -245,7 +362,7 @@ def test_things_only_in_neo4j(world: World) -> None:
     assert has(result, "CSV vs Neo4j", "extra", "Robot", "whole row")
     assert has(result, "CSV vs Neo4j", "extra", "Scheme-LIKES->Robot", "whole row")
     assert has(result, "CSV vs Neo4j", "changed", "FundHouse: Beta Mutual Fund", "phone")
-    assert {"4a", "4d", "4k", "6"} <= failed(result)
+    assert {"4a", "4d", rec.OTHER, "6"} <= failed(result)
 
 
 def test_missing_link_in_neo4j(world: World) -> None:
@@ -384,3 +501,143 @@ def test_report_keeps_text_as_text(world: World) -> None:
     assert book["Skipped"].freeze_panes == "A2"
     assert book["Summary"]["A1"].font.bold
     assert rec.EXACT in [row[0].value for row in book["Summary"].iter_rows()]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "field", "checks"),
+    [
+        ("600.5,60.05", "600.6,60.05", "market_value", {"4l", "4n", "5d", "7b"}),
+        ("1500,75", "1500,76", "percent", {"4l", "4n", "5a MF-201", "5d", "7b"}),
+        (f"One Ltd,{ONE},Equity", f"One Ltd,{ONE},Future", "asset_type", {"2b", "4l", "4n"}),
+        (",Sovereign,", ",AAA,", "credit_rating", {"4l", "4n", "7b"}),
+    ],
+)
+def test_wrong_holding_in_a_csv(
+    world: World, old: str, new: str, field: str, checks: set[str]
+) -> None:
+    edit(world[0], "holdings", lambda rows: [row.replace(old, new) for row in rows])
+    result = run(world)
+    assert checks <= failed(result)
+    assert has(result, "raw vs CSV", "changed", "Portfolio line: MF-", field)
+
+
+@pytest.mark.parametrize(
+    ("kind", "end", "name", "value"),
+    [
+        ("HOLDS", ONE, "percent", 60.06),
+        ("HOLDS", ONE, "quantity", "100"),
+        ("HOLDS", BILL, "credit_rating", "AAA"),
+        ("ISSUED_BY", "C1", "source", "guess"),
+        ("PART_OF", "Good", "source", "guess"),
+    ],
+)
+def test_wrong_holding_only_in_neo4j(
+    world: World, kind: str, end: str, name: str, value: object
+) -> None:
+    world[1].link(kind, end)[name] = value
+    result = run(world)
+    assert has(result, "CSV vs Neo4j", "changed", kind, name)
+    assert not any(d.where == "raw vs CSV" for d in result.differences)
+
+
+def test_wrong_company_scheme_and_missing_group_in_neo4j(world: World) -> None:
+    graph = world[1]
+    graph.props("C1")["listed"] = False
+    graph.props("MF-101")["aum_cr"] = 11.0
+    graph.nodes = [node for node in graph.nodes if node[0] != ["Group"]]
+    result = run(world)
+    assert has(result, "CSV vs Neo4j", "changed", "Company: C1", "listed")
+    assert has(result, "CSV vs Neo4j", "changed", "Scheme: MF-101", "aum_cr")
+    assert has(result, "CSV vs Neo4j", "missing", "Group: Good", "whole row")
+
+
+def test_missing_holding_in_a_csv(world: World) -> None:
+    edit(world[0], "holdings", lambda rows: rows[1:])
+    assert {"2b", "4l", "4m", "4n", "5a MF-101", "5b MF-101"} <= failed(run(world))
+
+
+def test_wrong_number_in_a_raw_portfolio(world: World) -> None:
+    path = world[0] / "raw" / DAY / f"quant_portfolio_{AS_OF}.xlsx"
+    book = openpyxl.load_workbook(path)
+    book["S"]["G6"] = 601.5
+    book.save(path)
+    result = run(world)
+    assert {"1", "4l", "4n", "5b MF-101", "5c", "5d"} <= failed(result)
+    assert has(result, "raw", "subtotal", "line 7, Sub Total", "market_value")
+
+
+def test_unlisted_and_missing_portfolio_files(world: World) -> None:
+    folder = world[0] / "raw" / DAY
+    (folder / f"sbi_portfolio_{AS_OF}.xlsx").rename(folder / "sbi_portfolio_other.xlsx")
+    result = run(world)
+    assert has(result, "raw vs manifest", "changed", "sbi_portfolio_other", "file")
+    assert has(result, "raw vs manifest", "missing", f"sbi_portfolio_{AS_OF}", "file")
+
+
+def test_axis_and_hdfc_layouts() -> None:
+    axis = [
+        ["", "Axis Fund"],
+        ["", "Monthly Portfolio Statement as on November 30, 2026"],
+        "|Name of the Instrument|ISIN|Industry|Quantity|Market/Fair Value\n Rs|% to Net\n Assets",
+        ["", "Equity & Equity related"],
+        ["", "(a) Listed / awaiting listing on Stock Exchanges"],
+        ["", "One Ltd", ONE, "Banks", 5, 70.1234, 0.7012],
+        ["", "Total", "", "", "", 70.1234, 0.7012],
+        ["", "Money Market Instruments"],
+        ["", "Treasury Bill"],
+        ["", "Bill", BILL, "Sovereign", 5, 20, 0.2],
+        ["", "Total", "", "", "", 20, 0.2],
+        ["", "Reverse Repo / TREPS"],
+        ["", "Clearing House", "", "", "", 10, 0.1],
+        ["", "Total", "", "", "", 10, 0.1],
+        ["", "Net Receivables / (Payables)", "", "", "", -0.1234, -0.0012],
+        ["", "GRAND TOTAL", "", "", "", 100, 1],
+        ["", "A note", "", "", "", 1, 1],
+    ]
+    hdfc = [
+        ["HDFC Fund (An open ended scheme)", "HDFC Fund (An open ended scheme)"],
+        ["Portfolio as on 30-Nov-2026"],
+        "|ISIN|Coupon (%)|Name Of the Instrument|Industry+ /Rating|Quantity|Market/ Fair|% to NAV",
+        ["", "EQUITY & EQUITY RELATED"],
+        ["", "(a) Listed / awaiting listing on Stock Exchanges"],
+        ["", "Equity"],
+        ["", ONE, "", "One Ltd", "Banks", 5, 90, 90],
+        ["", "Sub Total", "", "", "", "", 90.00000000001, 90],
+        ["", "OTHERS"],
+        ["", "Net Current Assets"],
+        ["", "", "", "Net Current Assets", "", "", 10, 10],
+        ["", "Grand Total", "", "", "", "", 100.00000000001, 99.9999999999],
+        ["|", "Top Ten Holdings"],
+    ]
+    found = {}
+    for layout, name, rows in (("axis", "Axis Fund", axis), ("hdfc", "HDFC Fund", hdfc)):
+        sheet = {"scheme_id": "MF-1", "layout": layout, "sheet": "S", "fund_name": name}
+        folio = rec.read_sheet(cells(rows), sheet, "file")
+        assert (folio.row["as_of"], folio.row["aum_lakh"]) == (AS_OF, "100.0")
+        found[layout] = [(r["asset_type"], r["percent"], r["credit_rating"]) for r in folio.lines]
+        raw = rec.Raw(DAY, [], {}, portfolios={("MF-1", AS_OF): folio})
+        assert rec.check_totals(raw, {"holdings": folio.lines})[1] == []
+    assert found["axis"][:2] == [("Equity", "70.12", ""), ("Treasury bill", "20.0", "Sovereign")]
+    assert found["axis"][2:] == [("TREPS", "10.0", ""), ("Cash", "-0.12", "")]
+    assert found["hdfc"] == [("Equity", "90.0", ""), ("Cash", "10.0", "")]
+
+
+@pytest.mark.parametrize(
+    ("place", "row", "message"),
+    [
+        (2, "SR|ISIN|NAME OF THE INSTRUMENT|INDUSTRY|QUANTITY|% to NAV", "columns have changed"),
+        (0, ["", "", "Another Fund"], "this is not"),
+        (18, ["", "", "The End"], "no grand total"),
+        (5, [1, ONE, "One Ltd", "", "Banks", 100, "", ""], "without a value"),
+    ],
+)
+def test_changed_portfolio_sheet_stops(place: int, row: Any, message: str) -> None:
+    rows = [*QUANT[:place], row, *QUANT[place + 1 :]]
+    sheet = {"scheme_id": "MF-101", "layout": "quant", "sheet": "S", "fund_name": FUND}
+    with pytest.raises(GraphError, match=message):
+        rec.read_sheet(cells(rows), sheet, "file")
+
+
+def test_unknown_heading_is_not_guessed() -> None:
+    assert rec.type_of("EQUITY & EQUITY RELATED > (c) REIT") == "unknown heading"
+    assert rec.type_of("DEBT INSTRUMENTS > (b) Unlisted / Privately Placed") == "unknown heading"

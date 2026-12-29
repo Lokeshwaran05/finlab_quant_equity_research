@@ -643,11 +643,15 @@ def fund_categories(
     return result
 
 
-def manifest_rows(folder: Path, facts: dict[str, tuple[str, int, str | None]]) -> list[RawFileRow]:
+def manifest_rows(
+    folder: Path,
+    facts: dict[str, tuple[str, int, str | None]],
+    official: dict[str, tuple[str, str]] = OFFICIAL,
+) -> list[RawFileRow]:
     result = []
     for name, (as_of, rows, note) in facts.items():
         path = folder / name
-        url, publisher = OFFICIAL[name]
+        url, publisher = official[name]
         saved = datetime.fromtimestamp(path.stat().st_mtime).astimezone()
         result.append(
             RawFileRow(
@@ -669,7 +673,9 @@ def add_to_manifest(old: list[RawFileRow], new: list[RawFileRow]) -> list[RawFil
     for row in new:
         if row.file in rows and rows[row.file].sha256 != row.sha256:
             raise GraphError(f"raw/{row.file} is no longer the file described in raw_manifest.csv")
-        rows.setdefault(row.file, row)
+        # The file is the same, but it may be used for more schemes than before.
+        kept = rows.get(row.file, row)
+        rows[row.file] = kept.model_copy(update={"rows": row.rows, "note": row.note})
     return sorted(rows.values(), key=lambda row: row.file)
 
 
@@ -677,7 +683,7 @@ def check_together(result: dict[str, list[Any]], folder: Path) -> None:
     """Reads the new files as load.py would, before any of them replaces an old one."""
     with tempfile.TemporaryDirectory() as temporary:
         trial = Path(temporary)
-        shutil.copy(folder / "fund_category_labels.csv", trial)
+        shutil.copytree(folder, trial, dirs_exist_ok=True)
         for name, rows in result.items():
             write_rows(name, rows, trial)
         read_source(trial, FUNDS)
