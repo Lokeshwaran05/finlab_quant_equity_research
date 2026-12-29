@@ -1,0 +1,949 @@
+{
+  "version": 2,
+  "title": "Indian mutual funds",
+  "description": "Equity schemes, fund houses and the holdings pilot. Database: indiamutualfunds.",
+  "pages": [
+    {
+      "version": 1,
+      "title": "Overview",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Fund houses",
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (h:FundHouse)-[o:OFFERS]->() WHERE o.`to` IS NULL\nRETURN count(DISTINCT h) AS fund_houses",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Equity schemes",
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:FundHouse)-[o:OFFERS]->(s:Scheme) WHERE o.`to` IS NULL\nRETURN count(DISTINCT s) AS schemes",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Plans",
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[l:HAS_PLAN]->(p:Plan) WHERE l.`to` IS NULL\nRETURN count(DISTINCT p) AS plans",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Categories",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[c:IN_CATEGORY]->(k:FundCategory) WHERE c.`to` IS NULL\nRETURN count(DISTINCT k) AS categories",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Schemes in each category",
+          "x": 0,
+          "y": 2,
+          "w": 6,
+          "h": 6,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (s:Scheme)-[c:IN_CATEGORY]->(k:FundCategory) WHERE c.`to` IS NULL\nRETURN replace(k.name, ' Fund', '') AS category, count(s) AS schemes\nORDER BY schemes, category DESC",
+            "dimensionKey": "category",
+            "valueKeys": [
+              "schemes"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Schemes",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "The 15 fund houses with the most equity schemes",
+          "x": 6,
+          "y": 2,
+          "w": 6,
+          "h": 6,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (h:FundHouse)-[o:OFFERS]->(s:Scheme) WHERE o.`to` IS NULL\nWITH replace(h.name, ' Mutual Fund', '') AS fund_house, count(s) AS schemes\nORDER BY schemes DESC, fund_house LIMIT 15\nRETURN fund_house, schemes\nORDER BY schemes, fund_house DESC",
+            "dimensionKey": "fund_house",
+            "valueKeys": [
+              "schemes"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Schemes",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Current schemes by launch year",
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:FundHouse)-[o:OFFERS]->(s:Scheme)\nWHERE o.`to` IS NULL AND s.inception_date IS NOT NULL\nWITH s.inception_date.year AS y, count(s) AS n\nWITH collect({y: y, n: n}) AS launches, min(y) AS first, max(y) AS last\nUNWIND range(first, last) AS year\nRETURN toString(year) AS year, coalesce(head([l IN launches WHERE l.y = year | l.n]), 0) AS schemes\nORDER BY year",
+            "dimensionKey": "year",
+            "valueKeys": [
+              "schemes"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Schemes",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "What each category must invest in (SEBI)",
+          "x": 0,
+          "y": 12,
+          "w": 12,
+          "h": 5,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (s:Scheme)-[c:IN_CATEGORY]->(k:FundCategory) WHERE c.`to` IS NULL\nRETURN k.name AS Category, count(s) AS Schemes, k.mandate_rule AS Rule\nORDER BY Category",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "Fund house",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Fund house",
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamutualfunds",
+            "entityType": "custom",
+            "parameterName": "house",
+            "customQuery": "MATCH (h:FundHouse)-[o:OFFERS]->() WHERE o.`to` IS NULL AND toLower(h.name) CONTAINS toLower($input)\nRETURN DISTINCT h.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its equity schemes",
+          "x": 0,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:FundHouse {name: $house})-[o:OFFERS]->(s:Scheme) WHERE o.`to` IS NULL\nRETURN count(s) AS schemes",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its schemes by category",
+          "x": 0,
+          "y": 3,
+          "w": 4,
+          "h": 6,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:FundHouse {name: $house})-[o:OFFERS]->(s:Scheme)-[c:IN_CATEGORY]->(k:FundCategory)\nWHERE o.`to` IS NULL AND c.`to` IS NULL\nRETURN replace(k.name, ' Fund', '') AS category, count(s) AS schemes\nORDER BY schemes, category DESC",
+            "dimensionKey": "category",
+            "valueKeys": [
+              "schemes"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Schemes",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "All its schemes",
+          "x": 4,
+          "y": 0,
+          "w": 8,
+          "h": 9,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:FundHouse {name: $house})-[o:OFFERS]->(s:Scheme)-[c:IN_CATEGORY]->(k:FundCategory)\nWHERE o.`to` IS NULL AND c.`to` IS NULL\nOPTIONAL MATCH (s)-[l:HAS_PLAN]->(p:Plan) WHERE l.`to` IS NULL\nRETURN s.name AS Scheme, k.name AS Category, toString(s.inception_date) AS Launched, count(p) AS Plans\nORDER BY Category, Scheme",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "Holdings",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "About these holdings",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "text",
+            "markdown": "**Pilot:** only the Small Cap funds of quant, HDFC, SBI and Axis have holdings so far, taken from the fund houses' monthly files. Shares and treasury bills are here. Cash, TREPS and futures are only in `holdings.csv`, so a fund's holdings here do not add up to 100%."
+          }
+        },
+        {
+          "version": 1,
+          "title": "Fund size (Rs crore)",
+          "x": 0,
+          "y": 2,
+          "w": 6,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (f:Scheme) WHERE f.aum_cr IS NOT NULL\nRETURN f.name AS fund, round(f.aum_cr) AS aum_cr\nORDER BY aum_cr DESC",
+            "dimensionKey": "fund",
+            "valueKeys": [
+              "aum_cr"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Rs crore",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Percent of the fund in its 10 biggest stocks",
+          "x": 6,
+          "y": 2,
+          "w": 6,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme)-[h:HOLDS {as_of: day}]->(:Security {asset_type: 'Equity'})\nWITH f, h ORDER BY h.percent DESC\nWITH f, collect(h.percent)[..10] AS biggest\nRETURN f.name AS fund, round(reduce(t = 0.0, p IN biggest | t + p), 2) AS percent\nORDER BY percent DESC",
+            "dimensionKey": "fund",
+            "valueKeys": [
+              "percent"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "% of fund",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "The funds side by side",
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 3,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme)-[h:HOLDS {as_of: day}]->(s:Security)\nWITH f, day, sum(CASE s.asset_type WHEN 'Equity' THEN 1 ELSE 0 END) AS stocks,\n     sum(CASE s.asset_type WHEN 'Equity' THEN h.percent ELSE 0.0 END) AS shares,\n     sum(CASE s.asset_type WHEN 'Equity' THEN 0.0 ELSE h.percent END) AS other\nRETURN f.name AS Fund, toString(day) AS `As of`, round(f.aum_cr, 2) AS `Size (Rs crore)`, stocks AS Stocks,\n       round(shares, 2) AS `% in shares`, round(other, 2) AS `% in T-bills and fund units`\nORDER BY `Size (Rs crore)` DESC",
+            "compact": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "How much two funds overlap",
+          "x": 0,
+          "y": 9,
+          "w": 5,
+          "h": 5,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (a:Scheme)-[x:HOLDS {as_of: day}]->(s:Security {asset_type: 'Equity'})<-[y:HOLDS {as_of: day}]-(b:Scheme)\nWHERE a.scheme_id < b.scheme_id\nRETURN a.name AS Fund, b.name AS `Other fund`, count(s) AS `Shared stocks`,\n       round(sum(CASE WHEN x.percent < y.percent THEN x.percent ELSE y.percent END), 2) AS `Overlap %`\nORDER BY `Overlap %` DESC",
+            "compact": true
+          },
+          "description": "Overlap adds up, for every shared stock, the smaller of the two funds' percentages."
+        },
+        {
+          "version": 1,
+          "title": "Stocks held by more than one fund",
+          "x": 5,
+          "y": 9,
+          "w": 7,
+          "h": 5,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme)-[h:HOLDS {as_of: day}]->(s:Security {asset_type: 'Equity'})\nWITH s, count(f) AS funds, round(sum(h.market_value) / 100, 1) AS value_cr, collect(f.name) AS held_by\nWHERE funds > 1\nRETURN s.name AS Stock, funds AS Funds, value_cr AS `Value (Rs crore)`,\n       reduce(t = head(held_by), n IN tail(held_by) | t + ', ' + n) AS `Held by`\nORDER BY Funds DESC, `Value (Rs crore)` DESC",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "One fund",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Fund",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamutualfunds",
+            "entityType": "custom",
+            "parameterName": "fund",
+            "customQuery": "MATCH (f:Scheme)-[:HOLDS]->() WHERE toLower(f.name) CONTAINS toLower($input)\nRETURN DISTINCT f.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Size (Rs crore)",
+          "x": 0,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (f:Scheme {name: $fund})\nRETURN toInteger(round(f.aum_cr)) AS aum_cr",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Stocks held",
+          "x": 4,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme {name: $fund})-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme {name: $fund})-[h:HOLDS {as_of: day}]->(s:Security)\nWHERE s.asset_type = 'Equity'\nRETURN count(s) AS stocks",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Percent in its 10 biggest stocks",
+          "x": 8,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme {name: $fund})-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme {name: $fund})-[h:HOLDS {as_of: day}]->(s:Security)\nWHERE s.asset_type = 'Equity'\nWITH h ORDER BY h.percent DESC LIMIT 10\nRETURN round(sum(h.percent), 2) AS percent",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its 15 biggest stocks",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 7,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme {name: $fund})-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme {name: $fund})-[h:HOLDS {as_of: day}]->(s:Security)\nWHERE s.asset_type = 'Equity'\nWITH s.name AS stock, round(h.percent, 2) AS percent\nORDER BY percent DESC LIMIT 15\nRETURN stock, percent\nORDER BY percent",
+            "dimensionKey": "stock",
+            "valueKeys": [
+              "percent"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "% of fund",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Everything it holds",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 7,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme {name: $fund})-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (f:Scheme {name: $fund})-[h:HOLDS {as_of: day}]->(s:Security)\nRETURN s.name AS Holding, s.asset_type AS Type, round(h.percent, 2) AS `% of fund`,\n       round(h.market_value / 100, 2) AS `Value (Rs crore)`, h.quantity AS Quantity\nORDER BY h.percent DESC",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "One stock",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Stocks ranked by how many funds hold them",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 9,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Scheme)-[any:HOLDS]->()\nWITH max(any.as_of) AS day\nMATCH (x:Scheme) WHERE EXISTS { (x)-[:HOLDS {as_of: day}]->() }\nWITH day, count(x) AS total\nMATCH (f:Scheme)-[h:HOLDS {as_of: day}]->(:Security {asset_type: 'Equity'})-[:ISSUED_BY]->(c:Company)\nWITH total, c.name AS stock, count(DISTINCT f) AS funds, sum(h.market_value) / 100 AS value\nORDER BY funds DESC, value DESC, stock\nWITH total, collect({stock: stock, funds: funds, value: value}) AS ranked\nUNWIND range(1, size(ranked)) AS place\nWITH total, place, ranked[place - 1] AS r\nRETURN place AS Rank, r.stock AS Stock, toString(r.funds) + ' of ' + toString(total) AS `Held by`,\n       round(100.0 * r.funds / total, 1) AS `% of funds`, round(r.value, 1) AS `Value (Rs crore)`\nORDER BY Rank",
+            "compact": true,
+            "dataGridStyleRules": [
+              {
+                "column": "Held by",
+                "priority": 0,
+                "metaData": {
+                  "id": "heat-0-0"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        20
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#1757ac"
+                  },
+                  "textColor": {
+                    "value": "#ffffff"
+                  }
+                }
+              },
+              {
+                "column": "% of funds",
+                "priority": 1,
+                "metaData": {
+                  "id": "heat-0-1"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        0
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        20
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#1757ac"
+                  },
+                  "textColor": {
+                    "value": "#ffffff"
+                  }
+                }
+              },
+              {
+                "column": "Held by",
+                "priority": 2,
+                "metaData": {
+                  "id": "heat-20-2"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        20
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        40
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#2370cd"
+                  },
+                  "textColor": {
+                    "value": "#ffffff"
+                  }
+                }
+              },
+              {
+                "column": "% of funds",
+                "priority": 3,
+                "metaData": {
+                  "id": "heat-20-3"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        20
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        40
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#2370cd"
+                  },
+                  "textColor": {
+                    "value": "#ffffff"
+                  }
+                }
+              },
+              {
+                "column": "Held by",
+                "priority": 4,
+                "metaData": {
+                  "id": "heat-40-4"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        40
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        60
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#338ced"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              },
+              {
+                "column": "% of funds",
+                "priority": 5,
+                "metaData": {
+                  "id": "heat-40-5"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        40
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        60
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#338ced"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              },
+              {
+                "column": "Held by",
+                "priority": 6,
+                "metaData": {
+                  "id": "heat-60-6"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        60
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        80
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#6aabf1"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              },
+              {
+                "column": "% of funds",
+                "priority": 7,
+                "metaData": {
+                  "id": "heat-60-7"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        60
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        80
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#6aabf1"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              },
+              {
+                "column": "Held by",
+                "priority": 8,
+                "metaData": {
+                  "id": "heat-80-8"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        80
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        101
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#cce3fd"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              },
+              {
+                "column": "% of funds",
+                "priority": 9,
+                "metaData": {
+                  "id": "heat-80-9"
+                },
+                "where": {
+                  "and": [
+                    {
+                      "greaterThanOrEqual": [
+                        {
+                          "column": "% of funds"
+                        },
+                        80
+                      ]
+                    },
+                    {
+                      "lessThan": [
+                        {
+                          "column": "% of funds"
+                        },
+                        101
+                      ]
+                    }
+                  ]
+                },
+                "apply": {
+                  "color": {
+                    "value": "#cce3fd"
+                  },
+                  "textColor": {
+                    "value": "#0b0b0b"
+                  }
+                }
+              }
+            ],
+            "actions": [
+              {
+                "id": "pick-stock",
+                "triggerType": "ON_CELL_CLICK",
+                "columnName": "Stock",
+                "actions": [
+                  {
+                    "id": "pick-stock-set",
+                    "type": "SET_PARAMETER",
+                    "config": {
+                      "parameterName": "company",
+                      "source": {
+                        "mode": "COLUMN_VALUE",
+                        "columnName": "Stock"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "Out of the funds with holdings loaded. The brighter the cell, the more funds hold the stock. Ties: larger combined value first. Click the funnel beside a stock to see its details."
+        },
+        {
+          "version": 1,
+          "title": "Company",
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamutualfunds",
+            "entityType": "custom",
+            "parameterName": "company",
+            "customQuery": "MATCH (c:Company)<-[:ISSUED_BY]-(:Security)<-[:HOLDS]-(:Scheme)\nWHERE toLower(c.name) CONTAINS toLower($input)\nRETURN DISTINCT c.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "How much of each fund it is",
+          "x": 7,
+          "y": 1,
+          "w": 5,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Company {name: $company})<-[:ISSUED_BY]-(:Security)<-[any:HOLDS]-(:Scheme)\nWITH max(any.as_of) AS day\nMATCH (c:Company {name: $company})<-[:ISSUED_BY]-(s:Security)<-[h:HOLDS {as_of: day}]-(f:Scheme)\nRETURN f.name AS fund, round(h.percent, 2) AS percent\nORDER BY percent DESC",
+            "dimensionKey": "fund",
+            "valueKeys": [
+              "percent"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "% of fund",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Funds that hold it",
+          "x": 7,
+          "y": 5,
+          "w": 5,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Company {name: $company})<-[:ISSUED_BY]-(:Security)<-[any:HOLDS]-(:Scheme)\nWITH max(any.as_of) AS day\nMATCH (c:Company {name: $company})<-[:ISSUED_BY]-(s:Security)<-[h:HOLDS {as_of: day}]-(f:Scheme)\nRETURN f.name AS Fund, toString(h.as_of) AS `As of`, round(h.percent, 2) AS `% of fund`,\n       round(h.market_value / 100, 2) AS `Value (Rs crore)`, h.quantity AS Shares\nORDER BY h.percent DESC",
+            "compact": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its funds and fund houses",
+          "x": 0,
+          "y": 9,
+          "w": 12,
+          "h": 6,
+          "settings": {
+            "version": 2,
+            "type": "graph",
+            "databaseName": "indiamutualfunds",
+            "query": "MATCH (:Company {name: $company})<-[:ISSUED_BY]-(:Security)<-[any:HOLDS]-(:Scheme)\nWITH max(any.as_of) AS day\nMATCH (c:Company {name: $company})<-[:ISSUED_BY]-(s:Security)<-[h:HOLDS {as_of: day}]-(f:Scheme)\nMATCH path = (c)<-[:ISSUED_BY]-(s)<-[h]-(f)<-[o:OFFERS]-(:FundHouse) WHERE o.`to` IS NULL\nRETURN path",
+            "layout": {
+              "type": "d3Force"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "params": [
+    {
+      "version": 1,
+      "key": "house",
+      "type": "string",
+      "initialValue": "HDFC Mutual Fund"
+    },
+    {
+      "version": 1,
+      "key": "fund",
+      "type": "string",
+      "initialValue": "HDFC Small Cap Fund"
+    },
+    {
+      "version": 1,
+      "key": "company",
+      "type": "string",
+      "initialValue": "RBL Bank Ltd."
+    }
+  ]
+}

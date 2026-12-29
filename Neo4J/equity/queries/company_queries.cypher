@@ -1,7 +1,9 @@
 // How many nodes of each kind the graph holds.
+USE indiamarket
 MATCH (n) RETURN labels(n)[0] AS kind, count(n) AS how_many ORDER BY kind;
 
 // Every company in one group today. Change the group name on the first line.
+USE indiamarket
 WITH 'Tata' AS wanted
 MATCH (c:Company)-[p:PART_OF]->(g:`Group` {name: wanted})
 WHERE p.`to` IS NULL
@@ -11,6 +13,7 @@ RETURN c.symbol AS symbol, c.name AS company, cap.name AS cap, sector.name AS se
 ORDER BY symbol;
 
 // Who owns a company, directly or through others, using only the newest filing for each pair.
+USE indiamarket
 WITH 'TATATECH' AS wanted
 MATCH path = (owner:Company)-[:OWNS*1..5]->(c:Company {symbol: wanted})
 WHERE all(r IN relationships(path) WHERE NOT EXISTS {
@@ -24,6 +27,7 @@ ORDER BY size(chain);
 
 // Mid-cap IT companies in the Nifty 500 that are not in a group you already hold.
 // "group unknown" means nobody has checked, not that the company has no group.
+USE indiamarket
 WITH ['Tata'] AS held
 MATCH (c:Company)-[k:HAS_CAP]->(:Cap {name: 'Mid'}) WHERE k.`to` IS NULL
 MATCH (c)-[s:IN_SECTOR]->(:Sector {name: 'Information Technology'}) WHERE s.`to` IS NULL
