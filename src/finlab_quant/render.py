@@ -92,7 +92,8 @@ def approval_panel(request: ApprovalRequest) -> Panel:
         facts.add_row(label, value)
     checks = Table(title="Risk checks", title_justify="left", show_header=False, box=None)
     for check in request.risk_report.checks:
-        checks.add_row("pass" if check.passed else "FAIL", check.name, _plain(check.detail))
+        verdict = "FAIL" if not check.passed else "WARN" if check.warning else "pass"
+        checks.add_row(verdict, check.name, _plain(check.detail))
     parts: list[RenderableType] = [facts, Text(), checks]
     if request.security_flags:
         warning = "Security flags: " + "; ".join(request.security_flags)
@@ -122,6 +123,7 @@ def slack_message(request: ApprovalRequest) -> dict[str, Any]:
     checks = request.risk_report.checks
     failed = [check.name for check in checks if not check.passed]
     risk = f"FAILED: {', '.join(failed)}" if failed else f"all {len(checks)} passed"
+    risk += "".join(f"\nWARNING {c.name}: {c.detail}" for c in checks if c.passed and c.warning)
     blocks = [
         {"type": "header", "text": {"type": "plain_text", "text": title, "emoji": False}},
         section(

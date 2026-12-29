@@ -12,7 +12,7 @@ import sys
 from collections import deque
 from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator, Sequence
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from getpass import getpass
 from typing import Any, Literal, Protocol
 
@@ -204,6 +204,26 @@ class ApprovalGateway:
             "ORDER BY rowid"
         )
         return [self.proposal(row["proposal_id"]) for row in rows]
+
+    def committed(self, mode: ExecutionMode, day: date, *, excluding: str = "") -> dict[str, float]:
+        """Capital in approved trades of ``day`` that are, or may still be, open, by ticker."""
+        totals: dict[str, float] = {}
+        for row in self._store.all(
+            "SELECT request, report FROM approvals "
+            "WHERE status = 'APPROVED' AND mode = ? AND proposal_id != ?",
+            mode,
+            excluding,
+        ):
+            request = ApprovalRequest.model_validate_json(row["request"])
+            if row["report"]:
+                outcome = ExecutionReport.model_validate_json(row["report"]).outcome
+                if outcome not in ("ENTRY_STATE_UNKNOWN", "UNPROTECTED_POSITION"):
+                    continue
+            if request.trade_date == day:  # positions are intraday and closed the same day
+                value = request.bounds.quantity * request.bounds.entry_zone[1]
+                ticker = request.proposal.ticker
+                totals[ticker] = totals.get(ticker, 0.0) + value
+        return totals
 
     @contextmanager
     def exclusive(self, proposal_id: str) -> Iterator[None]:
