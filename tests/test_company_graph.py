@@ -102,8 +102,8 @@ def source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     write(folder, "group_members", {**period, "group": "Tata", "reviewed": "yes"})
     write(folder, "ownership")
     # read_source() binds its default folder when defined, so point the callers at this one.
-    monkeypatch.setattr(load, "read_source", lambda: common.read_source(folder))
-    monkeypatch.setattr(rebuild, "read_source", lambda: common.read_source(folder))
+    monkeypatch.setattr(load, "read_source", lambda graph: common.read_source(folder, graph))
+    monkeypatch.setattr(rebuild, "read_source", lambda graph: common.read_source(folder, graph))
     return folder
 
 

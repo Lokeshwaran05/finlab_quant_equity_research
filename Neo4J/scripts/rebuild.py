@@ -1,25 +1,47 @@
-"""One command: empty instance -> schema -> load -> verify. Refuses if there is any data."""
+"""One command: empty databases -> schema -> load -> verify. Refuses if there is any data."""
 
-from common import GraphError, cli, connect, read_graph, read_source, report, settings
+from common import (
+    COMPANIES,
+    Graph,
+    GraphError,
+    chosen_graphs,
+    cli,
+    connect,
+    read_graph,
+    read_source,
+    report,
+    settings,
+)
 from load import load
 
 
-def rebuild(session: object) -> bool:
+def refuse_unless_empty(session: object, graph: Graph) -> None:
     nodes = session.run("MATCH (n) RETURN count(n) AS n").single()["n"]  # type: ignore[attr-defined]
     if nodes:
         raise GraphError(
-            f"this instance already contains {nodes} nodes. rebuild.py only fills an empty one; "
-            "use load.py to update an existing graph."
+            f"the {graph.name} database already contains {nodes} nodes. rebuild.py only fills an "
+            "empty one; use load.py to update an existing graph."
         )
-    load(session)
-    return report(read_source(), read_graph(session))
+
+
+def rebuild(session: object, graph: Graph = COMPANIES) -> bool:
+    refuse_unless_empty(session, graph)
+    load(session, graph)
+    return report(read_source(graph=graph), read_graph(session, graph))
 
 
 def main() -> int:
-    read_source()  # find mistakes in the files before touching Neo4j
+    graphs = chosen_graphs(__doc__)
+    for graph in graphs:  # find every problem before writing anything
+        read_source(graph=graph)
+        with connect(graph) as session:
+            refuse_unless_empty(session, graph)
     print(f"Rebuilding into {settings().neo4j_uri}")
-    with connect() as session:
-        return 0 if rebuild(session) else 1
+    same = []
+    for graph in graphs:
+        with connect(graph) as session:
+            same.append(rebuild(session, graph))
+    return 0 if all(same) else 1
 
 
 if __name__ == "__main__":

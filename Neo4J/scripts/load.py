@@ -1,16 +1,28 @@
 """Source CSVs -> Neo4j. Writes only what differs, so loading twice changes nothing."""
 
-from common import apply_schema, cli, compare, connect, read_graph, read_source, write_graph
+from common import (
+    COMPANIES,
+    Graph,
+    apply_schema,
+    chosen_graphs,
+    cli,
+    compare,
+    connect,
+    read_graph,
+    read_source,
+    write_graph,
+)
 
 
-def load(session: object) -> int:
-    source = read_source()
-    apply_schema(session)
-    difference = compare(source, read_graph(session))
+def load(session: object, graph: Graph = COMPANIES) -> int:
+    source = read_source(graph=graph)
+    before = read_graph(session, graph)  # refuses a database that holds another graph
+    apply_schema(session, graph)
+    difference = compare(source, before)
     changes = difference.missing + difference.changed
     if changes:
         session.execute_write(write_graph, changes)  # type: ignore[attr-defined]
-    print(f"Wrote {len(changes)} nodes and links.")
+    print(f"{graph.name}: wrote {len(changes)} nodes and links.")
     if difference.only_in_graph:
         print(
             f"{len(difference.only_in_graph)} exist only in Neo4j and were left alone. "
@@ -20,8 +32,9 @@ def load(session: object) -> int:
 
 
 def main() -> int:
-    with connect() as session:
-        load(session)
+    for graph in chosen_graphs(__doc__):
+        with connect(graph) as session:
+            load(session, graph)
     return 0
 
 

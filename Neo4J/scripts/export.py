@@ -5,11 +5,13 @@ from datetime import date
 from pathlib import Path
 
 from common import (
+    COMPANIES,
     EXPORTS,
     LINKS,
     NODES,
     GraphError,
     Snapshot,
+    chosen_graphs,
     cli,
     compare,
     connect,
@@ -38,6 +40,9 @@ def export(graph: Snapshot, folder: Path, today: str) -> Path:
             keys, props = ["start", "end", LINKS[kind].key], LINKS[kind].props
         rows = [[*key, *(p.get(name, "") for name in props)] for key, p in sorted(items.items())]
         write_csv(folder / today / f"{kind}.csv", [*keys, *props], rows)
+    if graph.graph is not COMPANIES:
+        print(f"Exported {graph.graph.name} to {folder / today}.")
+        return folder / today
     current = [
         [graph.items["Company"][(company,)]["symbol"], group, start, today]
         for (company, group, start), props in sorted(graph.items["PART_OF"].items())
@@ -50,12 +55,14 @@ def export(graph: Snapshot, folder: Path, today: str) -> Path:
 
 
 def main() -> int:
-    source = read_source()
-    with connect() as session:
-        graph = read_graph(session)
-    if not compare(source, graph).same:
-        raise GraphError("Neo4j differs from the source files. Run verify.py, then load.py.")
-    export(graph, EXPORTS, date.today().isoformat())  # noqa: DTZ011 - the user's own calendar day
+    snapshots = []
+    for graph in chosen_graphs(__doc__):
+        with connect(graph) as session:
+            snapshots.append(read_graph(session, graph))
+        if not compare(read_source(graph=graph), snapshots[-1]).same:
+            raise GraphError("Neo4j differs from the source files. Run verify.py, then load.py.")
+    for snapshot in snapshots:
+        export(snapshot, EXPORTS, date.today().isoformat())  # noqa: DTZ011 - the user's own day
     return 0
 
 

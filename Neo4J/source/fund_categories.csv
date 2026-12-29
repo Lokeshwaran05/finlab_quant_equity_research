@@ -1,0 +1,15 @@
+name,asset_class,mandate_rule,as_of,source,note
+Contra Fund,Equity,Scheme should follow a contrarian investment strategy. Minimum investment in equity & equity related instruments - 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Dividend Yield Fund,Equity,Scheme should predominantly invest in dividend yielding stocks. Minimum investment in equity & equity related instruments - 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+ELSS - Tax Saver Fund,Equity,Minimum investment in equity & equity related instruments - 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Flexi Cap Fund,Equity,Minimum Investment in equity & equity related instruments – 65% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Focused Fund,Equity,A scheme focused on the number of stocks (maximum 30) Minimum investment in equity & equity related instruments - 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Large & Mid Cap Fund,Equity,Minimum investment in equity & equity related instruments of large cap companies- 35% of total assets Minimum investment in equity & equity related instruments of mid cap stocks- 35% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Large Cap Fund,Equity,Minimum investment in equity & equity related instruments of large cap companies- 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Mid Cap Fund,Equity,Minimum investment in equity & equity related instruments of mid cap companies - 65% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Multi Cap Fund,Equity,Minimum investment in equity & equity related instruments - 75% of total assets in the following manner: a) Minimum investment in equity & equity related instruments of large cap companies - 25% of total assets; b) Minimum investment in equity & equity related instruments of mid cap companies - 25% of total assets; c) Minimum investment in equity & equity related instruments of small cap companies - 25% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Sectoral Fund,Equity,Minimum investment in equity & equity related instruments of a particular sector - 80% of total assets.,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Sectoral/ Thematic,Equity,,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,An older AMFI category that is not in SEBI's circular: no rule here.
+Small Cap Fund,Equity,Minimum investment in equity & equity related instruments of small cap companies- 65% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Thematic Fund,Equity,Minimum investment in equity & equity related instruments of a particular theme- 80% of total assets. A theme may be a combination of two or more sectors.,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,
+Value Fund,Equity,Scheme should follow a value investment strategy. Minimum investment in equity & equity related instruments - 80% of total assets,2026-02-26,2026-12-30/sebi_scheme_categories.pdf,

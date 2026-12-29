@@ -1,4 +1,6 @@
-"""Shared by every graph script: the source CSVs, the graph, and the comparison between them.
+"""Shared by every graph script: the source CSVs, the graphs, and the comparison between them.
+
+There are two graphs, each in its own Neo4j database: companies and mutual funds.
 
 Both sides are read into the same ``Snapshot`` shape, so loading, verifying and exporting all
 rest on one comparison. No LLM is involved anywhere.
@@ -6,6 +8,7 @@ rest on one comparison. No LLM is involved anywhere.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import itertools
@@ -24,7 +27,9 @@ from finlab_quant.config import Settings
 
 GRAPH_DIR = Path(__file__).resolve().parents[1]
 REPO = GRAPH_DIR.parent
+MASTER_ENV = Path.home() / ".secrets" / "master.env"
 SOURCE = GRAPH_DIR / "source"
+RAW = GRAPH_DIR / "raw"
 SCHEMA = GRAPH_DIR / "schema"
 EXPORTS = GRAPH_DIR / "exports"
 BATCH = 1_000
@@ -84,17 +89,20 @@ class GroupRow(Row):
     name: Text
 
 
-class Period(Row):
-    company_id: Text
+class Span(Row):
     start: IsoDate = Field(alias="from")
     end: IsoDate | None = Field(default=None, alias="to")
     source: Text
 
     @model_validator(mode="after")
-    def _ends_after_start(self) -> Period:
+    def _ends_after_start(self) -> Span:
         if self.end is not None and self.end < self.start:
             raise ValueError("'to' is before 'from'")
         return self
+
+
+class Period(Span):
+    company_id: Text
 
 
 class InSectorRow(Period):
@@ -152,6 +160,124 @@ class OwnsRow(Reviewed):
         return self
 
 
+# Mutual funds. ``source`` names the raw file, which source/raw_manifest.csv describes.
+
+FundIsin = Annotated[str, Field(pattern=r"^INF[A-Z0-9]{8}\d$")]
+AmfiCode = Annotated[str, Field(pattern=r"^\d+$")]
+
+
+class RawFileRow(Row):
+    """One official file, exactly as downloaded into raw/."""
+
+    file: Text
+    url: Text
+    publisher: Text
+    as_of: IsoDate
+    downloaded_at: Text
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    rows: int = Field(gt=0)
+    note: str | None = None
+
+
+class FundHouseRow(Row):
+    name: Text
+    company: Text
+    first_seen: IsoDate
+    source: Text
+
+
+class FundCategoryRow(Row):
+    """A SEBI scheme category. "Small Cap Fund" is not the company size "Small"."""
+
+    name: Text
+    asset_class: Literal["Equity"]
+    mandate_rule: str | None = None
+    as_of: IsoDate
+    source: Text
+    note: str | None = None
+
+
+class CategoryLabelRow(Row):
+    """AMFI's wording of a category, old or new, and the category it stands for."""
+
+    amfi_label: Text
+    category: Text
+
+
+class SchemeRow(Row):
+    """``scheme_id`` never changes. It starts as the lowest AMFI code first seen."""
+
+    scheme_id: str = Field(pattern=r"^MF-\d+(-\d+)?$")
+    name: Text
+    inception_date: IsoDate | None = None
+    first_seen: IsoDate
+    source: Text
+
+
+class PlanRow(Reviewed):
+    """What an investor buys. AMFI's own words are kept in the two ``_label`` columns."""
+
+    amfi_code: AmfiCode
+    name: Text
+    plan: Literal["Direct", "Regular"] | None = None
+    option: Literal["Growth", "IDCW", "Bonus"] | None = None
+    plan_label: str | None = None
+    option_label: str | None = None
+    isin: FundIsin | None = None
+    isin_reinvestment: FundIsin | None = None
+    first_seen: IsoDate
+    source: Text
+
+    @model_validator(mode="after")
+    def _reviewed_rows_are_complete(self) -> PlanRow:
+        # A reinvestment-only plan has just the second ISIN.
+        if self.reviewed == "yes" and not (
+            self.plan and self.option and (self.isin or self.isin_reinvestment)
+        ):
+            raise ValueError("a reviewed plan needs plan, option and an ISIN")
+        return self
+
+
+class OffersRow(Span):
+    fund_house: Text
+    scheme_id: Text
+
+
+class InCategoryRow(Span):
+    scheme_id: Text
+    category: Text
+    amfi_label: Text
+
+
+class HasPlanRow(Span):
+    scheme_id: Text
+    amfi_code: AmfiCode
+
+
+class SchemeHistoryRow(Row):
+    """What changed: old names, codes and labels, and which scheme took over a merged one."""
+
+    scheme_id: Text
+    what: Literal[
+        "name",
+        "plan name",
+        "plan",
+        "option",
+        "isin",
+        "isin_reinvestment",
+        "launch date",
+        "category label",
+        "code moved",
+        "merged",  # old = the scheme that ended, new = the scheme that continues
+        "split",  # old = the scheme that keeps its ID, new = the name of the new scheme
+        "unclear",  # new = why a loaded plan is no longer clear; its last clear values stay
+    ]
+    old: str | None = None
+    new: str | None = None
+    date: IsoDate
+    source: Text
+
+
 FILES: dict[str, type[Row]] = {
     "companies": CompanyRow,
     "isins": IsinRow,
@@ -163,6 +289,16 @@ FILES: dict[str, type[Row]] = {
     "index_members": MemberRow,
     "group_members": PartOfRow,
     "ownership": OwnsRow,
+    "raw_manifest": RawFileRow,
+    "fund_houses": FundHouseRow,
+    "fund_categories": FundCategoryRow,
+    "fund_category_labels": CategoryLabelRow,
+    "schemes": SchemeRow,
+    "scheme_plans": PlanRow,
+    "scheme_houses": OffersRow,
+    "scheme_categories": InCategoryRow,
+    "scheme_plan_links": HasPlanRow,
+    "scheme_history": SchemeHistoryRow,
 }
 
 
@@ -217,6 +353,7 @@ Props = dict[str, Any]
 class NodeSpec:
     key: str
     props: tuple[str, ...] = ()
+    dates: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -226,6 +363,7 @@ class LinkSpec:
     key: str  # the relationship property that tells two periods of one link apart
     props: tuple[str, ...]
     dates: tuple[str, ...]
+    single: Literal["", "start", "end"] = ""  # the end that has one such link at a time
 
 
 NODES = {
@@ -234,24 +372,67 @@ NODES = {
     "Sector": NodeSpec("name", ("app_sector",)),
     "Cap": NodeSpec("name"),
     "Index": NodeSpec("name", ("category",)),
+    "FundHouse": NodeSpec("name", ("company",)),
+    "Scheme": NodeSpec("scheme_id", ("name", "inception_date"), ("inception_date",)),
+    "FundCategory": NodeSpec("name", ("asset_class", "mandate_rule")),
+    "Plan": NodeSpec("amfi_code", ("name", "plan", "option", "isin", "isin_reinvestment")),
 }
 _PERIOD = ("to", "source")
 LINKS = {
     "OWNS": LinkSpec("Company", "Company", "as_of", ("percent", "source"), ("as_of",)),
     "PART_OF": LinkSpec("Company", "Group", "from", _PERIOD, ("from", "to")),
-    "IN_SECTOR": LinkSpec("Company", "Sector", "from", _PERIOD, ("from", "to")),
-    "HAS_CAP": LinkSpec("Company", "Cap", "from", _PERIOD, ("from", "to")),
+    "IN_SECTOR": LinkSpec("Company", "Sector", "from", _PERIOD, ("from", "to"), "start"),
+    "HAS_CAP": LinkSpec("Company", "Cap", "from", _PERIOD, ("from", "to"), "start"),
     "MEMBER_OF": LinkSpec("Company", "Index", "from", _PERIOD, ("from", "to")),
+    "OFFERS": LinkSpec("FundHouse", "Scheme", "from", _PERIOD, ("from", "to"), "end"),
+    "IN_CATEGORY": LinkSpec(
+        "Scheme", "FundCategory", "from", (*_PERIOD, "amfi_label"), ("from", "to"), "start"
+    ),
+    "HAS_PLAN": LinkSpec("Scheme", "Plan", "from", _PERIOD, ("from", "to"), "end"),
 }
+
+
+@dataclass(frozen=True)
+class Graph:
+    """One Neo4j database: which setting names it, and which kinds of NODES and LINKS it holds."""
+
+    name: str
+    setting: str
+    schema: Path
+    nodes: tuple[str, ...]
+    links: tuple[str, ...]
+
+    @property
+    def kinds(self) -> tuple[str, ...]:
+        return (*self.nodes, *self.links)
+
+
+COMPANIES = Graph(
+    "companies",
+    "neo4j_database",
+    SCHEMA,
+    ("Company", "Group", "Sector", "Cap", "Index"),
+    ("OWNS", "PART_OF", "IN_SECTOR", "HAS_CAP", "MEMBER_OF"),
+)
+FUNDS = Graph(
+    "funds",
+    "neo4j_fund_database",
+    SCHEMA / "funds",
+    ("FundHouse", "Scheme", "FundCategory", "Plan"),
+    ("OFFERS", "IN_CATEGORY", "HAS_PLAN"),
+)
+GRAPHS = {graph.name: graph for graph in (COMPANIES, FUNDS)}
 
 
 @dataclass
 class Snapshot:
-    """Everything in the graph: ``kind -> key -> properties`` (empty values left out)."""
+    """Everything in one graph: ``kind -> key -> properties`` (empty values left out)."""
 
-    items: dict[str, dict[Key, Props]] = field(
-        default_factory=lambda: {kind: {} for kind in (*NODES, *LINKS)}
-    )
+    graph: Graph = COMPANIES
+    items: dict[str, dict[Key, Props]] = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.items = {kind: {} for kind in self.graph.kinds}
 
     def add(self, kind: str, key: Key, props: Props) -> None:
         if key in self.items[kind]:
@@ -280,7 +461,7 @@ class Difference:
 
 def compare(source: Snapshot, graph: Snapshot) -> Difference:
     result = Difference()
-    for kind in (*NODES, *LINKS):
+    for kind in source.graph.kinds:
         wanted, found = source.items[kind], graph.items[kind]
         for key, props in wanted.items():
             if key not in found:
@@ -291,8 +472,12 @@ def compare(source: Snapshot, graph: Snapshot) -> Difference:
     return result
 
 
-def read_source(folder: Path = SOURCE) -> Snapshot:
+def read_source(folder: Path = SOURCE, graph: Graph = COMPANIES) -> Snapshot:
     """The master copy. Rows that are not reviewed are left out."""
+    return _read_companies(folder) if graph is COMPANIES else _read_funds(folder)
+
+
+def _read_companies(folder: Path) -> Snapshot:
     snap = Snapshot()
     for c in read_rows("companies", folder):
         snap.add("Company", (c.company_id,), c.model_dump(exclude={"company_id"}))
@@ -327,22 +512,83 @@ def read_source(folder: Path = SOURCE) -> Snapshot:
     return snap
 
 
+def _read_funds(folder: Path) -> Snapshot:
+    snap = Snapshot(FUNDS)
+    for h in read_rows("fund_houses", folder):
+        snap.add("FundHouse", (h.name,), {"company": h.company})
+    for c in read_rows("fund_categories", folder):
+        props = {"asset_class": c.asset_class, "mandate_rule": c.mandate_rule}
+        snap.add("FundCategory", (c.name,), props)
+    for s in read_rows("schemes", folder):
+        props = {"name": s.name, "inception_date": s.inception_date}
+        snap.add("Scheme", (s.scheme_id,), props)
+    waiting = set()
+    for p in read_rows("scheme_plans", folder):
+        if p.reviewed == "no":
+            waiting.add(p.amfi_code)
+            continue
+        snap.add("Plan", (p.amfi_code,), {name: getattr(p, name) for name in NODES["Plan"].props})
+    labels = {row.amfi_label: row.category for row in read_rows("fund_category_labels", folder)}
+    for row in read_rows("scheme_houses", folder):
+        props = {"to": row.end, "source": row.source}
+        snap.add("OFFERS", (row.fund_house, row.scheme_id, row.start), props)
+    for row in read_rows("scheme_categories", folder):
+        # An ended link keeps the category it had, even if the wording was corrected later.
+        if row.end is None and labels.get(row.amfi_label) != row.category:
+            raise GraphError(
+                f"{row.scheme_id}: {row.amfi_label!r} does not stand for {row.category!r} "
+                "in fund_category_labels.csv"
+            )
+        props = {"to": row.end, "source": row.source, "amfi_label": row.amfi_label}
+        snap.add("IN_CATEGORY", (row.scheme_id, row.category, row.start), props)
+    for row in read_rows("scheme_plan_links", folder):
+        if row.amfi_code not in waiting:
+            props = {"to": row.end, "source": row.source}
+            snap.add("HAS_PLAN", (row.scheme_id, row.amfi_code, row.start), props)
+    _check_links(snap)
+    _check_funds(snap, {row.file for row in read_rows("raw_manifest", folder)})
+    return snap
+
+
+def _check_funds(snap: Snapshot, raw_files: set[str]) -> None:
+    for label, kind, at in (
+        ("Scheme", "OFFERS", 1),
+        ("Scheme", "IN_CATEGORY", 0),
+        ("Plan", "HAS_PLAN", 1),
+    ):
+        linked = {key[at] for key in snap.items[kind]}
+        for (identity,) in snap.items[label]:
+            if identity not in linked:
+                raise GraphError(f"{label} {identity} has no {kind} link")
+    for kind in FUNDS.links:
+        for key, props in snap.items[kind].items():
+            if props["source"] not in raw_files:
+                raise GraphError(f"{kind} {key}: {props['source']} is not in raw_manifest.csv")
+    owner: dict[str, str] = {}
+    for (code,), props in snap.items["Plan"].items():
+        for isin in filter(None, (props.get("isin"), props.get("isin_reinvestment"))):
+            if owner.setdefault(isin, code) != code:
+                raise GraphError(f"ISIN {isin} belongs to plans {owner[isin]} and {code}")
+
+
 def _check_links(snap: Snapshot) -> None:
     periods: dict[tuple[str, str], list[tuple[str, str]]] = {}
-    for kind, spec in LINKS.items():
+    for kind in snap.graph.links:
+        spec = LINKS[kind]
         for key, props in snap.items[kind].items():
             for label, identity in ((spec.start, key[0]), (spec.end, key[1])):
                 if (identity,) not in snap.items[label]:
                     raise GraphError(f"{kind} mentions unknown {label} {identity!r}")
             if kind != "OWNS":
                 # A company has one sector and one cap at a time, but many indices and groups.
-                scope = "" if kind in ("IN_SECTOR", "HAS_CAP") else f" {key[1]}"
+                scope = "" if spec.single else f" {key[1]}"
+                one = key[1] if spec.single == "end" else key[0]
                 span = (key[2], props.get("to", "9999-12-31"))
-                periods.setdefault((f"{kind}{scope}", key[0]), []).append(span)
-    for (kind, company), spans in periods.items():
+                periods.setdefault((f"{kind}{scope}", one), []).append(span)
+    for (kind, identity), spans in periods.items():
         spans.sort()
         if any(later[0] < earlier[1] for earlier, later in itertools.pairwise(spans)):
-            raise GraphError(f"{company} has overlapping {kind} periods")
+            raise GraphError(f"{identity} has overlapping {kind} periods")
 
 
 def _check_isins(snap: Snapshot, history: list[IsinRow]) -> None:
@@ -359,12 +605,12 @@ def _check_isins(snap: Snapshot, history: list[IsinRow]) -> None:
 
 
 def settings() -> Settings:
-    """Reads the repository's own .env, whatever folder the script is started from."""
-    return Settings(_env_file=REPO / ".env")  # type: ignore[call-arg]
+    """The PC's master.env, then the repository's own .env if there is one, which wins."""
+    return Settings(_env_file=(MASTER_ENV, REPO / ".env"))  # type: ignore[call-arg]
 
 
 @contextmanager
-def connect() -> Iterator[Any]:
+def connect(graph: Graph = COMPANIES) -> Iterator[Any]:
     try:
         from neo4j import GraphDatabase
         from neo4j.exceptions import AuthError, DriverError, Neo4jError
@@ -372,12 +618,15 @@ def connect() -> Iterator[Any]:
         raise GraphError("the neo4j driver is not installed; run: uv sync --extra graph") from None
     config = settings()
     if config.neo4j_password is None:
-        raise GraphError("NEO4J_PASSWORD is not set in .env")
+        raise GraphError(f"NEO4J_PASSWORD is not set in {MASTER_ENV} or .env")
+    if config.neo4j_database == config.neo4j_fund_database:
+        raise GraphError("NEO4J_DATABASE and NEO4J_FUND_DATABASE must be two different databases")
+    database = getattr(config, graph.setting)
     auth = (config.neo4j_user, config.neo4j_password.get_secret_value())
     try:
         with (
             GraphDatabase.driver(config.neo4j_uri, auth=auth) as driver,
-            driver.session(database=config.neo4j_database) as session,
+            driver.session(database=database) as session,
         ):
             driver.verify_connectivity()
             yield session
@@ -386,37 +635,40 @@ def connect() -> Iterator[Any]:
     except (DriverError, Neo4jError) as exc:
         detail = getattr(exc, "code", None) or type(exc).__name__
         raise GraphError(
-            f"Neo4j problem at {config.neo4j_uri}: {detail}. Is the instance started in Desktop?"
+            f"Neo4j problem at {config.neo4j_uri}: {detail}. Is the instance started in Desktop, "
+            f"and does the database {database!r} exist?"
         ) from exc
 
 
-def apply_schema(session: Any) -> None:
-    for path in sorted(SCHEMA.glob("*.cypher")):
+def apply_schema(session: Any, graph: Graph = COMPANIES) -> None:
+    for path in sorted(graph.schema.glob("*.cypher")):
         lines = path.read_text("utf-8").splitlines()
         text = "\n".join(line for line in lines if not line.strip().startswith("//"))
         for statement in filter(None, (part.strip() for part in text.split(";"))):
             session.run(statement).consume()
 
 
-def read_graph(session: Any) -> Snapshot:
-    snap = Snapshot()
-    known = [*NODES]
+def read_graph(session: Any, graph: Graph = COMPANIES) -> Snapshot:
+    snap = Snapshot(graph)
+    known = [*graph.nodes]
     odd = session.run(
         "MATCH (n) WHERE size(labels(n)) <> 1 OR NOT labels(n)[0] IN $known RETURN count(n) AS n",
         known=known,
     ).single()["n"]
     strange = session.run(
-        "MATCH ()-[r]->() WHERE NOT type(r) IN $known RETURN count(r) AS n", known=[*LINKS]
+        "MATCH ()-[r]->() WHERE NOT type(r) IN $known RETURN count(r) AS n", known=[*graph.links]
     ).single()["n"]
     if odd or strange:
         raise GraphError(
             f"Neo4j holds {odd} nodes and {strange} links of kinds that are not in the source"
         )
-    for label, node in NODES.items():
+    for label in graph.nodes:
+        node = NODES[label]
         for row in session.run(f"MATCH (n:`{label}`) RETURN properties(n) AS p"):
-            props = dict(row["p"])
+            props = {k: str(v) if k in node.dates else v for k, v in dict(row["p"]).items()}
             snap.add(label, (str(props.pop(node.key, None)),), props)
-    for kind, link in LINKS.items():
+    for kind in graph.links:
+        link = LINKS[kind]
         query = (
             f"MATCH (a)-[r:{kind}]->(b) RETURN labels(a)[0] AS la, labels(b)[0] AS lb, "
             f"a.{NODES[link.start].key} AS a, b.{NODES[link.end].key} AS b, properties(r) AS p"
@@ -443,7 +695,10 @@ def write_graph(tx: Any, changes: list[tuple[str, Key, Props]]) -> None:
 def _write_query(kind: str) -> str:
     if kind in NODES:
         node = NODES[kind]
-        sets = ", ".join(f"n.{p} = row.props.{p}" for p in node.props)
+        sets = ", ".join(
+            f"n.{p} = date(row.props.{p})" if p in node.dates else f"n.{p} = row.props.{p}"
+            for p in node.props
+        )
         return f"UNWIND $rows AS row MERGE (n:`{kind}` {{{node.key}: row.key[0]}})" + (
             f" SET {sets}" if sets else ""
         )
@@ -463,8 +718,17 @@ def _write_query(kind: str) -> str:
 # ----------------------------------------------------------------------------- reporting
 
 
+def chosen_graphs(description: str | None) -> list[Graph]:
+    """Every script works on both graphs unless --graph names one."""
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--graph", choices=[*GRAPHS, "all"], default="all")
+    wanted = parser.parse_args().graph
+    return list(GRAPHS.values()) if wanted == "all" else [GRAPHS[wanted]]
+
+
 def report(source: Snapshot, graph: Snapshot) -> bool:
     difference = compare(source, graph)
+    print(f"--- {source.graph.name}")
     print(f"{'':12}{'source':>8}{'Neo4j':>8}")
     in_graph = graph.counts()
     for kind, count in source.counts().items():
