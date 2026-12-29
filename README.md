@@ -1,0 +1,246 @@
+# FinLab Quant
+
+A multi-agent system that analyses Indian equities (NSE/BSE), proposes intraday trades, and
+executes them through Zerodha Kite Connect **only after a human approves each one**.
+
+> Not investment advice. The strategies here have not been shown to be profitable. Trading can
+> lose money, including more than the planned loss when a price gaps through a stop.
+
+## Try it offline
+
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), and Linux or macOS. No broker account, API
+key or market data.
+
+```bash
+uv sync
+```
+
+```bash
+uv run finlab-quant init-env
+```
+
+```bash
+uv run finlab-quant demo
+```
+
+`init-env` writes `.env` and prints an approver key. The demo analyses three synthetic stocks, one
+of which has a filing containing a prompt injection, then asks you to approve or reject each trade.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Supervisor<br/>kill switch and stage check] --> B[Fundamental agent<br/>one isolated LLM call per company]
+    A --> C[Technical agent<br/>sector indicators, no LLM]
+    B --> D[Strategy agents<br/>LLM gives direction and rationale]
+    C --> D
+    D --> E[Risk engine<br/>sets prices and quantity, no LLM]
+    E --> F{{Human approval<br/>workflow is paused}}
+    F -- reject or expire --> X[Closed, no order]
+    F -- signed APPROVE --> G[Pre-trade risk checks again]
+    G --> H[Tick watcher, no LLM]
+    H --> I[Backtest, paper or Kite adapter]
+```
+
+The LLM returns only a catalyst score, a direction, a confidence and a rationale. It has no tools
+and no way to express a price, a quantity or an approval. Those come from code and from people.
+
+| Module | Role |
+| --- | --- |
+| `schemas.py` | Strict Pydantic models for every state, order and record |
+| `sectors.py`, `indicators.py` | Company universe, sector profiles, indicator maths |
+| `agents.py`, `llm.py`, `feeds.py` | Screening, technical and strategy agents; Claude client; RSS and archives |
+| `risk.py`, `market_calendar.py` | Position sizing, risk checks, kill switch, NSE holidays |
+| `orchestrator.py` | LangGraph workflows, pause and resume, stage ladder |
+| `hitl_gateway.py`, `approvals.py` | Approval queue, CLI and webhook, signatures, tick watcher |
+| `adapters.py`, `market_data.py`, `kite_ticker.py` | Order placement for each mode; bars and live ticks |
+| `security.py`, `audit.py`, `store.py` | Injection defence, masking, log redaction, audit log, state |
+
+### Sector profiles
+
+| Sector | Indicators |
+| --- | --- |
+| Bank | VWAP, Bollinger Bands, ATR, OBV |
+| IT | EMA, MACD, RSI, ADX |
+| Pharma | RSI, Supertrend, Ichimoku |
+| FMCG | RSI, Supertrend, Donchian |
+| Energy (this project's choice) | Donchian, ADX, OBV |
+| Auto (this project's choice) | EMA, ADX, Supertrend |
+
+Indicators are implemented here because neither `ta` nor `pandas-ta` had a current stable release.
+
+## Safety model
+
+**Approval**
+- `REQUIRE_HUMAN_APPROVAL` is a constant, not an option. Changing it stops the engine.
+- An approver signs a digest of the exact proposal with their own key. The gateway, the workflow
+  and the broker adapter each verify it, so an edited, forged, expired or reused approval fails.
+- An unanswered proposal expires as `REJECTED` after 15 minutes.
+- Stages unlock in order: `BACKTEST`, `PAPER`, `LIVE_HITL`. Each needs a completed ticket and an
+  approver at a terminal.
+
+**Orders**
+- The idempotency key is `sha256(ticker|date|strategy|decision)`. It is saved before the order is
+  sent, and its prefix is the Kite order tag. After a timeout the order book is searched for the tag
+  before anything is resent.
+- Entry is a limit order that fills immediately inside the approved zone or is cancelled.
+- A stop-loss order then rests at the exchange, so the position stays covered if this program dies.
+  Target and end-of-day exits modify that same order, so a position cannot be sold twice.
+- Entry is abandoned after a flash move (3% in 60 seconds) or any trade beyond the stop.
+
+**Kill switch**
+- Trips at `MAX_DAILY_DRAWDOWN_PCT`, or when an order's state cannot be confirmed. It blocks
+  new proposals and entries but never exits, and stays tripped until an approver resets it.
+
+**Untrusted text**
+- Filings and news are normalised, scanned, and wrapped in `<untrusted_market_data>` with their
+  angle brackets escaped. Text that looks like an instruction is withheld from the LLM and shown to
+  the approver as a security flag. Scanning can miss new attacks, which is why the LLM has no power
+  to act on one.
+
+**Backtests**
+- Company names, tickers and dates are masked before the LLM sees them. Only documents already
+  published and bars already closed at the decision time are used. When one bar spans both the stop
+  and the target, the stop is assumed to have come first.
+
+**Audit**
+- `var/audit.jsonl` is a hash chain keyed with `AUDIT_HMAC_KEY`. It records input hashes, agent
+  reasoning, risk checks, approver and time, and every order. Removing records from the *end* is
+  detectable only if you keep the head hash somewhere else: `audit-verify --expected-head <hash>`.
+
+## Real use
+
+### 1. Configure
+
+Every setting is listed in [`.env.example`](.env.example). Set `LLM_MODEL`
+([model IDs](https://platform.claude.com/docs/en/about-claude/models)) and sign in:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+For PAPER and LIVE_HITL, set `KITE_API_KEY` and `KITE_API_SECRET`, then run this each trading day:
+
+```bash
+uv run finlab-quant kite-login
+```
+
+### 2. Backtest a decision
+
+Put these files in `DATA_DIR` (default `var/data`). Times without an offset are read as IST.
+
+| File | Contents |
+| --- | --- |
+| `NSE_INFY.csv` | `timestamp,open,high,low,close,volume`, one row per bar, stamped with the bar's start |
+| `NSE_INFY.ticks.csv` | Optional: `timestamp,last_price` for a tick-level replay |
+| `documents.jsonl` | One filing per line: `source`, `title`, `body`, `published_at` (with offset), `url` |
+
+```bash
+uv run finlab-quant run --mode BACKTEST --tickers NSE:INFY,NSE:TCS --as-of 2026-12-28T11:00 --review
+```
+
+### 3. Paper, then live
+
+```bash
+uv run finlab-quant stage promote
+```
+
+```bash
+uv run finlab-quant serve --mode PAPER
+```
+
+In a second terminal:
+
+```bash
+uv run finlab-quant run --mode PAPER --tickers NSE:INFY,NSE:TCS
+```
+
+`serve` accepts approvals and runs approved trades. To approve in the terminal instead, use
+`finlab-quant review`. Whichever one accepted the approval must keep running until the trade closes.
+
+### Other commands
+
+| Command | Purpose |
+| --- | --- |
+| `recover [ID]` | List approved trades cut off by a crash, or resume one. Run it promptly: a position may be open |
+| `kill-switch status\|trip\|reset` | Inspect, trip or reset the global halt |
+| `audit-verify` | Check the audit log |
+
+### Webhook
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /v1/approvals` | Pending requests with their digests |
+| `GET /v1/approvals/{id}` | Current status and final report |
+| `POST /v1/approvals/{id}/decision` | Submit a signed decision |
+
+```python
+from datetime import UTC, datetime
+
+import httpx
+from pydantic import SecretStr
+
+from finlab_quant.approvals import sign_decision, sign_http_get
+from finlab_quant.schemas import ApprovalRequest, from_plain, to_plain
+
+approver, key, base = "owner", SecretStr("your approver key"), "http://127.0.0.1:8080"
+stamp = datetime.now(UTC).isoformat()
+headers = {
+    "X-Approver-Id": approver,
+    "X-Timestamp": stamp,
+    "X-Signature": sign_http_get("/v1/approvals", stamp, key),
+}
+pending = httpx.get(f"{base}/v1/approvals", headers=headers).json()
+request = from_plain(ApprovalRequest, pending[0]["request"])
+# Show the whole request to a person here. Never sign automatically.
+decision = sign_decision(
+    request, "REJECT", approver_id=approver, key=key, decided_at=datetime.now(UTC)
+)
+url = f"{base}/v1/approvals/{request.proposal.proposal_id}/decision"
+print(httpx.post(url, json=to_plain(decision)).json()["approval_status"])
+```
+
+The server listens on localhost. Put it behind HTTPS before exposing it.
+
+## Before going live
+
+Check these yourself. They could not be confirmed against a live account or the exchange's sites.
+
+- **Static IP.** Kite order requests must come from an IP address registered with Zerodha
+  ([forum post](https://kite.trade/forum/discussion/15912/preparing-to-comply-with-sebis-retail-algo-rules)).
+- **Session times.** New entries stop at 14:45 and positions close at 15:05. Exchange closing times
+  changed twice in 2026, so confirm them, along with Zerodha's own MIS square-off time.
+- **Feeds.** The NSE results and SEBI feeds are configured but have not been fetched. For
+  corporate announcements, copy the URL from [NSE's RSS page](https://www.nseindia.com/static/rss-feed)
+  into `FEED_URLS`.
+- **Holidays.** `src/finlab_quant/data/nse_holidays.json` covers 2026 and 2027 and must be extended
+  each year. PAPER and LIVE_HITL refuse to trade in a year it does not cover. Muhurat sessions are
+  not included.
+
+## Limitations
+
+- Intraday (MIS) equity trades only. One entry, one stop and one target per trade.
+- A backtest replays one decision time on one day. There is no multi-day portfolio simulator.
+- Masking reduces, but cannot rule out, the LLM recognising a company from its figures.
+- Feeds supply titles and descriptions. PDF attachments are not read.
+- Limits apply per trade and per day. There is no cap on total or per-sector exposure.
+- Simulated P&L uses assumed costs and slippage, and paper positions are lost on restart. The P&L
+  in a trade report is before charges.
+- Live daily P&L covers open and closed positions in the account, including manual trades, but not
+  long-term holdings.
+- `kiteconnect` does not check TLS certificates on its price socket and pins an old `autobahn`.
+  `kite_ticker.py` adds the check. The version fix applies when you install with `uv sync`, not `pip`.
+
+## Development
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run ruff check . && uv run mypy
+```
+
+`tests/test_scenarios.py` covers flash crashes, prompt injection, look-ahead bias, circuit breakers
+and approvals. `tests/test_live_path.py` runs the Kite adapter against a fake broker with timeouts,
+lost replies and crashes. No test contacts a real service.
