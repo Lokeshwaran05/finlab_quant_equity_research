@@ -22,7 +22,7 @@ from typing import Any, NamedTuple
 SHARED = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SHARED))
 
-from common import FUND_EXPORTS, FUND_RAW, FUND_SOURCE, GraphError, cli, settings
+from common import COMPANIES, FUND_EXPORTS, FUND_RAW, FUND_SOURCE, GraphError, cli, settings
 
 NAV, SCHEMES, SEBI = "amfi_nav_all.txt", "amfi_scheme_data.csv", "sebi_scheme_categories.pdf"
 NAV_HEADER = """Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;\
@@ -41,6 +41,16 @@ CSV_HEADERS = {
     "scheme_categories": "scheme_id,category,amfi_label,from,to,source",
     "scheme_plan_links": "scheme_id,amfi_code,from,to,source",
     "scheme_history": "scheme_id,what,old,new,date,source",
+    "portfolio_sheets": "scheme_id,layout,sheet,fund_name",
+    "portfolios": "scheme_id,as_of,aum_lakh,rows,source",
+    "holdings": "scheme_id,as_of,line,name,isin,asset_type,section,industry,credit_rating,"
+    "quantity,market_value,percent,in_total,source",
+}
+COMPANY_HEADERS = {
+    "companies": "company_id,name,symbol,isin,listed",
+    "isins": "company_id,isin,first_seen",
+    "groups": "name",
+    "group_members": "company_id,group,from,to,source,reviewed,note",
 }
 # Neo4j label -> CSV, key, other properties. Link type -> CSV, both ends, their columns.
 WORDING = ["plan_label", "option_label"]  # in the raw file and the CSV, not in Neo4j
@@ -56,19 +66,58 @@ LINKS = {
     "IN_CATEGORY": ("scheme_categories", "Scheme", "FundCategory", "scheme_id", "category"),
     "HAS_PLAN": ("scheme_plan_links", "Scheme", "Plan", "scheme_id", "amfi_code"),
 }
+KEYS = {kind: spec[1] for kind, spec in NODES.items()}  # and the nodes made from the holdings
+KEYS |= {"Security": "isin", "Company": "company_id", "Group": "name"}
+JOINS = {kind: spec[1:3] for kind, spec in LINKS.items()} | {
+    "HOLDS": ("Scheme", "Security"),
+    "ISSUED_BY": ("Security", "Company"),
+    "PART_OF": ("Company", "Group"),
+}
 WAITING, WAITING_LINK, LABEL = "Waiting plan", "Waiting plan link", "Category label"
 ENDS = {kind: spec[1:3] for kind, spec in LINKS.items()} | {WAITING_LINK: ("Scheme", WAITING)}
-ONLY_CSV = {WAITING, WAITING_LINK, LABEL}  # never in Neo4j
+FOLIO, LINE = "Portfolio", "Portfolio line"
+ONLY_CSV = {WAITING, WAITING_LINK, LABEL, FOLIO, LINE}  # never in Neo4j
 KINDS = ["FundHouse", "FundCategory", LABEL, "Scheme", "Plan", WAITING, *LINKS, WAITING_LINK]
-CHECK_OF = {kind: f"4{letter}" for kind, letter in zip(KINDS, "abcdefghij", strict=True)}
-OTHER = "4k"
-DATES = {"from", "to", "inception_date"}
+KINDS += [FOLIO, LINE, "Security", "HOLDS", "ISSUED_BY", "Company", "Group", "PART_OF"]
+CHECK_OF = {kind: f"4{letter}" for kind, letter in zip(KINDS, "abcdefghijklmnopqr", strict=True)}
+OTHER = "4s"
+DATES = {"from", "to", "inception_date", "as_of", "aum_as_of"}
+DIGITS = {"aum_lakh": 4, "aum_cr": 4, "market_value": 4, "quantity": 6, "percent": 6}
 PLANS = {"Direct Plan": "Direct", "Regular Plan": "Regular"}
 OPTIONS = ["Growth", "IDCW", "Bonus"]
 IDCW_WORDS = ["idcw", "idwc", "income distribution", "payout", "reinvest", "dividend"]
 FRESH_DAYS, SAMPLE_SIZE, SEED = 7, 20, 20260101
 OURS = "(not in the raw file)"
-EXACT = "Text and dates are compared exactly, no tolerance. Spaces around a raw cell are cut."
+EXACT = """Text and dates are compared exactly, no tolerance; money at 4 decimals, percents at 6. \
+Spaces around a raw cell are cut."""
+# A portfolio's column titles, and half of the last digit each fund house prints: value, percent.
+COLUMNS = {
+    "name": r"name of the instrument",
+    "isin": r"isin$",
+    "credit_rating": r"rating$",
+    "industry": r"industry|rating / industry",
+    "quantity": r"quantity",
+    "market_value": r"market",
+    "percent": r"% to",
+}
+HALF_DIGIT = {
+    "quant": (0.005, 0.0000005),
+    "sbi": (0.005, 0.005),
+    "axis": (0.00005, 0.005),
+    "hdfc": (0.005, 0.005),
+}
+TYPES = {  # words in the heading -> type. Equity is decided apart; anything else is unknown.
+    "treasury bill": "Treasury bill",
+    "repo": "TREPS",
+    "future": "Future",
+    "option": "Option",
+    "mutual fund unit": "Mutual fund unit",
+    "receivable": "Cash",
+    "current assets": "Cash",
+    "none": "Cash",
+}
+STAYS_IN_CSV = ("future", "option", "deposit", "treps", "cash")
+HOLDS_FIELDS = ["quantity", "market_value", "percent", "credit_rating", "source"]
 
 Row = dict[str, str]
 Csvs = dict[str, list[Row]]
@@ -101,14 +150,25 @@ class RawPlan:
 
 
 @dataclass
+class Portfolio:
+    """One scheme's sheet, in the shape of portfolios.csv and holdings.csv."""
+
+    layout: str
+    row: Row
+    lines: list[Row]
+    totals: list[tuple[str, float, float, list[Row]]]  # its own totals, and the lines above them
+
+
+@dataclass
 class Raw:
     day: str
-    files: list[tuple[str, str, int]]  # name, sha256, rows
+    files: list[tuple[str, str, int]]  # day/name, sha256, rows
     rules: dict[str, str]
     rows: int = 0
     plans: dict[str, RawPlan] = field(default_factory=dict)
     skipped: list[list[str]] = field(default_factory=list)
     differences: list[Difference] = field(default_factory=list)
+    portfolios: dict[tuple[str, str], Portfolio] = field(default_factory=dict)
 
 
 class Result(NamedTuple):
@@ -117,6 +177,7 @@ class Result(NamedTuple):
     skipped: list[list[str]]
     sample: list[list[str]]
     waiting: list[list[str]]
+    unmatched: list[list[str]]
 
     @property
     def passed(self) -> bool:
@@ -240,7 +301,8 @@ def read_raw(folder: Path, day: str) -> Raw:
         raise GraphError(f"{SCHEMES}: a row does not have {len(header)} columns")
     sizes = {NAV: len(nav_rows), SCHEMES: len(lines), SEBI: len(rules)}
     digests = {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in sizes}
-    raw = Raw(day, [(name, digests[name], rows) for name, rows in sizes.items()], rules, len(lines))
+    files = [(f"{day}/{name}", digests[name], rows) for name, rows in sizes.items()]
+    raw = Raw(day, files, rules, len(lines))
     nav = {cells[0]: (section, house, cells) for section, house, cells in nav_rows}
     codes = Counter([row[2][0] for row in nav_rows]), Counter([line[1] for line in lines])
     for name, count in zip((NAV, SCHEMES), codes, strict=True):
@@ -278,12 +340,155 @@ def read_raw(folder: Path, day: str) -> Raw:
     return raw
 
 
+def number(name: str, value: Any) -> str:
+    """A number as text, the same for 5, 5.0 and "5.00"."""
+    try:
+        return repr(round(float(value), DIGITS[name]) + 0.0)
+    except (TypeError, ValueError):
+        return f"{value!r} (not a number)" if value != "" else ""
+
+
+def amount(text: str) -> float:
+    try:
+        return float(text)
+    except ValueError:
+        return float("nan")  # never equal to anything, never within a tolerance
+
+
+def is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def day_in(cells: list[Any]) -> str:
+    """The date in the lines above the table."""
+    for cell in cells:
+        if isinstance(cell, datetime):
+            return cell.date().isoformat()
+        found = re.search(r"as on\s+(\S.*)", str(cell), re.I)
+        for form in ("%B %d, %Y", "%d %b %Y", "%d-%b-%Y") if found else ():
+            try:
+                return datetime.strptime(found[1].strip(), form).date().isoformat()  # noqa: DTZ007
+            except ValueError:
+                continue
+    raise GraphError("a portfolio sheet does not say its date")
+
+
+def type_of(section: str) -> str:
+    text = section.casefold()
+    for words, kind in TYPES.items():
+        if words in text:
+            return kind
+    ends = ("stock exchanges", "unlisted", "equity shares", "> equity")
+    return "Equity" if text.startswith("equity") and text.endswith(ends) else "unknown heading"
+
+
+def read_sheet(rows: list[tuple[Any, ...]], sheet: Row, source: str) -> Portfolio:
+    """Every line from the column titles to the grand total, and futures listed right below it."""
+    layout, where, columns = sheet["layout"], f"{source}, {sheet['sheet']}", {}
+    top: list[Any] = []
+    lines: list[Row] = []
+    totals: list[tuple[str, float, float, list[Row]]] = []
+    main = sub = grand = ""
+    after_sub = after_total = 0
+    for place, cells in enumerate(rows, start=1):
+        if not columns:
+            titles = [" ".join(str(cell or "").split()).casefold() for cell in cells]
+            if "isin" not in titles:
+                top += [cell for cell in cells if cell not in (None, "")]
+                continue
+            for name, words in COLUMNS.items():
+                found = [at for at, title in enumerate(titles) if re.match(words, title)]
+                if not found and name != "credit_rating":
+                    raise GraphError(f"{where}: the columns have changed, no {name}")
+                columns |= {name: found[0]} if found else {}
+            continue
+        raw = {name: cells[at] if at < len(cells) else None for name, at in columns.items()}
+        text = {name: str("" if cell is None else cell).strip() for name, cell in raw.items()}
+        text = {name: "" if cell in ("N.A.", "-", "NIL") else cell for name, cell in text.items()}
+        title, value, percent = text["name"] or text["isin"], raw["market_value"], raw["percent"]
+        low, isin = title.casefold(), text["isin"]
+        if grand and not main and title and title != "DERIVATIVES":
+            break
+        if re.match(r"(sub |derivatives |grand )?total\b", low) and not text["quantity"]:
+            block = lines[after_sub if low.startswith("sub") else after_total :]
+            if low.startswith("grand"):
+                block, grand, main, sub = lines[:], number("aum_lakh", value), "", ""
+            printed = [float(cell) if is_number(cell) else 0.0 for cell in (value, percent)]
+            printed[1] *= 100 if layout == "axis" else 1
+            totals.append((f"line {place}, {title}", printed[0], printed[1], block))
+            after_sub = len(lines)
+            if not low.startswith("sub"):
+                after_total = len(lines)
+                if layout == "axis":  # a new heading follows, or cash without one
+                    main = sub = ""
+            if low.startswith("derivatives"):
+                break
+        elif is_number(value):
+            if not is_number(percent) or not text["name"]:
+                raise GraphError(f"{where}, line {place}: a holding without a name or percent")
+            section = " > ".join(filter(None, (main, sub))) or "none"
+            if "credit_rating" not in columns:
+                text["credit_rating"] = ""
+                if re.search("money market|debt", section, re.I):
+                    text["credit_rating"], text["industry"] = text["industry"], ""
+            share = percent * 100 if layout == "axis" else percent
+            lines.append(
+                text
+                | {"isin": isin if re.fullmatch("IN[A-Z0-9]{10}", isin) else ""}
+                | {"quantity": number("quantity", text["quantity"])}
+                | {"market_value": number("market_value", value)}
+                | {"percent": number("percent", share), "in_total": "false" if grand else "true"}
+                | {"line": str(place), "section": section, "asset_type": type_of(section)}
+            )
+        elif title and isin in ("", title) and not text["quantity"]:
+            if "NIL" in (value, percent):
+                continue
+            if title.isupper() or (layout == "axis" and not main):
+                main, sub = title, ""
+            else:
+                sub = title
+        elif title and not grand:
+            raise GraphError(f"{where}, line {place}: a holding without a value")
+    if not grand:
+        raise GraphError(f"{where}: the columns have changed, or there is no grand total")
+    if sheet["fund_name"] not in [str(cell).split(" (")[0].strip() for cell in top]:
+        raise GraphError(f"{where}: this is not {sheet['fund_name']}")
+    about = {"scheme_id": sheet["scheme_id"], "as_of": day_in(top), "source": source}
+    row = about | {"aum_lakh": grand, "rows": str(len(lines))}
+    return Portfolio(layout, row, [line | about for line in lines], totals)
+
+
+def read_portfolios(root: Path, csvs: Csvs, raw: Raw) -> None:
+    """Every portfolio file in the raw folders. A newer file for the same day wins."""
+    from openpyxl import load_workbook
+
+    names = {row["scheme_id"]: row["name"] for row in csvs["schemes"]}
+    for path in sorted(root.glob("*/*_portfolio_*.xlsx")):
+        source, size = f"{path.parent.name}/{path.name}", 0
+        book = load_workbook(path, read_only=True, data_only=True)
+        for sheet in csvs["portfolio_sheets"]:
+            if sheet["layout"] != path.name.split("_")[0]:
+                continue
+            if sheet["sheet"] not in book.sheetnames:
+                raise GraphError(f"{source}: there is no sheet {sheet['sheet']}")
+            rows = list(book[sheet["sheet"]].iter_rows(values_only=True))
+            folio = read_sheet(rows, sheet, source)
+            raw.portfolios[sheet["scheme_id"], folio.row["as_of"]] = folio
+            size += len(folio.lines)
+            fund, scheme = sheet["fund_name"], names.get(sheet["scheme_id"], "")
+            if fund.replace(" ", "").casefold() != scheme.replace(" ", "").casefold():
+                values = ("raw vs CSV", "changed", sheet["scheme_id"], "fund_name", fund, scheme)
+                raw.differences.append(Difference(CHECK_OF[FOLIO], *values))
+        book.close()
+        raw.files.append((source, hashlib.sha256(path.read_bytes()).hexdigest(), size))
+
+
 # ------------------------------------------------------------------- reading the CSVs and Neo4j
 
 
-def read_csvs(folder: Path) -> Csvs:
+def read_csvs(folder: Path, headers: Row = CSV_HEADERS) -> Csvs:
     tables = {}
-    for name, header in CSV_HEADERS.items():
+    for name, header in headers.items():
         path = folder / f"{name}.csv"
         if not path.is_file():
             raise GraphError(f"{path} does not exist")
@@ -301,7 +506,11 @@ def graph_text(name: str, value: Any) -> str:
     """A property as text. A wrong type or an empty text is made visible, not hidden."""
     if name in DATES and type(value).__name__.lower() == "date":  # neo4j.time.Date
         return str(value.isoformat() if isinstance(value, date) else value.iso_format())
-    if name not in DATES and isinstance(value, str) and value:
+    if name in DIGITS and is_number(value):
+        return number(name, value)
+    if name == "listed" and isinstance(value, bool):
+        return str(value).lower()
+    if name not in {*DATES, *DIGITS, "listed"} and isinstance(value, str) and value:
         return value
     return f"{value!r} ({type(value).__name__})"
 
@@ -311,8 +520,7 @@ def graph_tables(nodes: Iterable[Any], links: Iterable[Any]) -> Tables:
 
     def split(labels: list[str], props: dict[str, Any]) -> tuple[str, str, Row]:
         label, fields = ":".join(sorted(labels)), {k: graph_text(k, v) for k, v in props.items()}
-        key = NODES[label][1] if label in NODES else ""
-        return label, fields.pop(key, f"no key: {props}"), fields
+        return label, fields.pop(KEYS.get(label, ""), f"no key: {props}"), fields
 
     tables: Tables = defaultdict(list)
     for labels, props in nodes:
@@ -321,9 +529,9 @@ def graph_tables(nodes: Iterable[Any], links: Iterable[Any]) -> Tables:
     for labels, props, kind, link, end_labels, end_props in links:
         (start, one, _), (end, two, _) = split(labels, props), split(end_labels, end_props)
         fields = {name: graph_text(name, value) for name, value in link.items()}
-        known = kind in LINKS and LINKS[kind][1:3] == (start, end)
-        name = kind if known else f"{start}-{kind}->{end}"
-        tables[name].append(((one, two, fields.pop("from", "")), fields))
+        name = kind if JOINS.get(kind) == (start, end) else f"{start}-{kind}->{end}"
+        since = fields.pop("as_of" if kind == "HOLDS" else "from", "")
+        tables[name].append(((one, two, since), fields))
     return dict(tables)
 
 
@@ -375,6 +583,50 @@ def csv_tables(csvs: Csvs) -> Tables:
     for row in csvs["fund_category_labels"]:
         tables[LABEL].append(((row["amfi_label"],), {"category": row["category"]}))
     return tables
+
+
+def add_holdings(tables: Tables, folios: list[Row], lines: list[Row], companies: Csvs) -> Tables:
+    """The same tables with the portfolios, and what Neo4j should make of them."""
+
+    def some(row: Row, names: Iterable[str]) -> Row:
+        texts = {name: number(name, row[name]) if name in DIGITS else row[name] for name in names}
+        return {name: text for name, text in texts.items() if text}
+
+    kept = [row for row in lines if not row["asset_type"].casefold().startswith(STAYS_IN_CSV)]
+    aum = {}
+    for row in sorted(folios, key=lambda row: row["as_of"]):  # the newest wins
+        crore = number("aum_cr", amount(row["aum_lakh"]) / 100)
+        aum[row["scheme_id"]] = {"aum_cr": crore, "aum_as_of": row["as_of"]}
+    issued = {row["isin"] for row in kept}
+    links = [row for row in companies["isins"] if row["isin"] in issued]
+    known = {row["company_id"]: row for row in companies["companies"]}
+    found = {row["company_id"]: known.get(row["company_id"], {}) for row in links}
+    named = {row["isin"]: found[row["company_id"]].get("name", "") for row in links}
+    members = [row for row in companies["group_members"] if row["reviewed"] == "yes"]
+    members = [row for row in members if row["company_id"] in found]
+    securities: dict[str, Row] = {}
+    for row in kept:  # the first fund that holds it names it, unless a company does
+        about = {"name": named.get(row["isin"]) or row["name"], "asset_type": row["asset_type"]}
+        securities.setdefault(row["isin"], about)
+    folio_rest = ["aum_lakh", "rows", "source"]
+    line_rest = CSV_HEADERS["holdings"].split(",")[3:]
+    result = dict(tables)
+    result["Scheme"] = [(key, row | aum.get(key[0], {})) for key, row in tables["Scheme"]]
+    result[FOLIO] = [((r["scheme_id"], r["as_of"]), some(r, folio_rest)) for r in folios]
+    result[LINE] = [((r["scheme_id"], r["as_of"], r["line"]), some(r, line_rest)) for r in lines]
+    result["Security"] = [((isin,), about) for isin, about in securities.items()]
+    result["HOLDS"] = [
+        ((r["scheme_id"], r["isin"], r["as_of"]), some(r, HOLDS_FIELDS)) for r in kept
+    ]
+    source = {"source": "isins.csv"}
+    result["ISSUED_BY"] = [((r["isin"], r["company_id"], r["first_seen"]), source) for r in links]
+    props = ["name", "symbol", "isin", "listed"]
+    result["Company"] = [((name,), some(r, props) if r else {}) for name, r in found.items()]
+    result["Group"] = [((name,), {}) for name in sorted({row["group"] for row in members})]
+    result["PART_OF"] = [
+        ((r["company_id"], r["group"], r["from"]), some(r, ["to", "source"])) for r in members
+    ]
+    return result
 
 
 def current(tables: Tables, link: str) -> list[tuple[tuple[str, ...], Row]]:
@@ -593,32 +845,135 @@ def describe(tables: Tables, code: str) -> Row:
     return about | {"IN_CATEGORY.amfi_label": fields.get("amfi_label", "")}
 
 
-def take_sample(sides: list[Tables]) -> tuple[list[list[str]], list[Difference]]:
-    codes = sorted(key[0] for key, _ in sides[0]["Plan"])
+def describe_holding(tables: Tables, key: tuple[str, ...]) -> Row:
+    """One holding, its security, and the company it reached."""
+
+    def one(kind: str, name: str) -> tuple[tuple[str, ...], Row]:
+        rows = (row for row in tables.get(kind, []) if row[0][0] == name)
+        return next(rows, (("", "", ""), {}))
+
+    holds = next((fields for k, fields in tables.get("HOLDS", []) if k == key), {})
+    issued = one("ISSUED_BY", key[1])[0]
+    about = {"Scheme.name": one("Scheme", key[0])[1].get("name", "")}
+    about |= {f"HOLDS.{name}": holds.get(name, "") for name in HOLDS_FIELDS}
+    for kind, name, props in (
+        ("Security", key[1], ["name", "asset_type"]),
+        ("Company", issued[1], ["name", "symbol", "isin", "listed"]),
+    ):
+        about |= {f"{kind}.{prop}": one(kind, name)[1].get(prop, "") for prop in props}
+    return about | {"ISSUED_BY.company_id": issued[1], "ISSUED_BY.from": issued[2]}
+
+
+def take_sample(
+    check: str, sides: list[Tables], kind: str, look: Any, hidden: tuple[str, ...] = ()
+) -> tuple[list[list[str]], list[Difference]]:
+    keys = sorted(key for key, _ in sides[0][kind])
     rows, found = [], []
-    for code in random.Random(SEED).sample(codes, min(SAMPLE_SIZE, len(codes))):  # noqa: S311
-        raw, ours, graph = (describe(tables, code) for tables in sides)
+    for key in random.Random(SEED).sample(keys, min(SAMPLE_SIZE, len(keys))):  # noqa: S311
+        raw, ours, graph = (look(tables, key if len(key) > 1 else key[0]) for tables in sides)
+        code = " -> ".join(key)
         for name in raw:
-            hidden = name.endswith((".from", ".source", ".scheme_id"))
-            values = [OURS if hidden else raw[name], ours[name], graph[name]]
-            same = ours[name] == graph[name] and (hidden or raw[name] == ours[name])
+            secret = name.endswith(hidden)
+            values = [OURS if secret else raw[name], ours[name], graph[name]]
+            same = ours[name] == graph[name] and (secret or raw[name] == ours[name])
             rows.append([code, name, *values, "yes" if same else "NO"])
             if not same:
-                found.append(Difference("7", "sample", "changed", f"Plan: {code}", name, *values))
+                text = f"{kind}: {code}"
+                found.append(Difference(check, "sample", "changed", text, name, *values))
     return rows, found
+
+
+def check_lines(sides: list[Tables]) -> tuple[list[Counter[str]], list[Difference]]:
+    """Portfolio lines by type: each is in Neo4j, or it is of a type that stays in the CSV."""
+    types = {key[0]: fields.get("asset_type", "") for key, fields in sides[2].get("Security", [])}
+    counts = [Counter(f.get("asset_type", "") for _, f in side[LINE]) for side in sides[:2]]
+    counts.append(Counter(types.get(key[1], "no type") for key, _ in sides[2].get("HOLDS", [])))
+    found = []
+    for name in sorted(set().union(*counts)):
+        raw, ours, graph = (count[name] for count in counts)
+        wanted = 0 if name.casefold().startswith(STAYS_IN_CSV) else raw
+        if raw != ours or graph != wanted:
+            values = (name, "lines", str(raw), str(ours), str(graph))
+            found.append(Difference("2b", "all three", "count", *values))
+    return counts, found
+
+
+def check_totals(raw: Raw, csvs: Csvs) -> tuple[list[tuple[Any, ...]], list[Difference]]:
+    """The arithmetic of each portfolio. Every printed number may be off by half its last digit."""
+    lines, found, totals, parts = [], [], 0, 0
+    for (scheme, as_of), folio in sorted(raw.portfolios.items()):
+        grand, halves = amount(folio.row["aum_lakh"]), HALF_DIGIT[folio.layout]
+        ours = [r for r in csvs["holdings"] if (r["scheme_id"], r["as_of"]) == (scheme, as_of)]
+        sides = [[r for r in rows if r["in_total"] == "true"] for rows in (folio.lines, ours)]
+        size, key = len(sides[0]), f"{scheme} {as_of}"
+        for check, name, goal, half, count in (
+            (f"5a {scheme}", "percent", 100.0, halves[1], size),
+            (f"5b {scheme}", "market_value", grand, halves[0], size + 1),
+        ):
+            sums = [sum(amount(row[name]) for row in side) for side in sides]
+            limit = count * half
+            if not all(abs(total - goal) <= limit + 1e-9 for total in sums):
+                values = (key, name, f"{sums[0]:.6f}", f"{sums[1]:.6f}")
+                found.append(Difference(check, f"sum should be {goal}", "sum", *values))
+            note = f"should be {goal:.2f}; tolerance {limit:.6g} = {count} numbers x {half:.7f}"
+            texts = [f"{total:.4f}" for total in sums]
+            lines.append((check, f"Sum of {name}, {as_of}", [*texts, ""], note))
+        for label, value, percent, block in folio.totals:
+            totals += 1
+            for name, printed, half in (
+                ("market_value", value, halves[0]),
+                ("percent", percent, halves[1]),
+            ):
+                total = sum(amount(row[name]) for row in block)
+                if not abs(total - printed) <= (len(block) + 1) * half + 1e-9:
+                    values = (f"{key}, {label}", name, f"printed {printed}, lines {total:.6f}")
+                    found.append(Difference("5c", "raw", "subtotal", *values))
+        for where, rows in (("raw", folio.lines), ("CSV", ours)):
+            parts += len(rows) if where == "raw" else 0
+            for row in rows:
+                part = amount(row["market_value"]) / grand * 100
+                if not abs(part - amount(row["percent"])) <= halves[1] + 100 * halves[0] / grand:
+                    text = f"{row['percent']}, but value / total is {part:.6f}"
+                    values = (text, "") if where == "raw" else ("", text)
+                    line = f"{key}, line {row['line']}, {row['name']}"
+                    found.append(Difference("5d", where, "percent", line, "percent", *values))
+    lines.append(("5c", "Each sheet's own totals", [totals, "", ""], "value and percent"))
+    note = "tolerance: half the last digit of the percent, plus that of the value as a percent"
+    lines.append(("5d", "Percent = value / grand total", [parts, len(csvs["holdings"]), ""], note))
+    return lines, found
 
 
 def check_files(raw: Raw, csvs: Csvs) -> list[Difference]:
     manifest, found = {row["file"]: row for row in csvs["raw_manifest"]}, []
+    days = {folio.row["source"]: folio.row["as_of"] for folio in raw.portfolios.values()}
     for name, digest, size in raw.files:
-        listed = manifest.get(f"{raw.day}/{name}")
-        if listed is None:
-            raise GraphError(f"raw_manifest.csv does not list {raw.day}/{name}")
-        for what, now in (("sha256", digest), ("rows", str(size))):
-            if listed[what] != now:
-                values = (name, what, now, listed[what])
+        now = {"file": name, "sha256": digest, "rows": str(size)}
+        now |= {"as_of": days[name]} if name in days else {}
+        listed = manifest.get(name, dict.fromkeys(now, "(not listed)"))
+        for what, text in now.items():
+            if listed[what] != text:
+                values = (name, what, text, listed[what])
                 found.append(Difference("1", "raw vs manifest", "changed", *values))
+    read = {name for name, *_ in raw.files}
+    for name in manifest:
+        if name not in read and (name.startswith(raw.day) or "_portfolio_" in name):
+            found.append(Difference("1", "raw vs manifest", "missing", name, "file", "", name))
     return found
+
+
+def list_unmatched(raw: Raw, companies: Csvs) -> list[list[str]]:
+    """Every ISIN in the raw portfolios without a company; unmatched equity comes first."""
+    known = {row["isin"] for row in companies["isins"]}
+    found: dict[tuple[str, str], list[str]] = {}
+    for folio in raw.portfolios.values():
+        for row in folio.lines:
+            isin, kind = row["isin"], row["asset_type"]
+            if isin and isin not in known:
+                stays = kind.casefold().startswith(STAYS_IN_CSV)
+                start = [isin, row["name"], kind, "", "CSV only" if stays else "in Neo4j"]
+                line = found.setdefault((isin, kind), start)
+                line[3] = ", ".join(filter(None, (line[3], row["scheme_id"])))
+    return sorted(found.values(), key=lambda line: (line[2] != "Equity", line[2], line[0]))
 
 
 def list_waiting(raw: Raw, csvs: Csvs) -> list[list[str]]:
@@ -632,10 +987,17 @@ def list_waiting(raw: Raw, csvs: Csvs) -> list[list[str]]:
     return unclear
 
 
-def reconcile(raw: Raw, csvs: Csvs, graph: Tables, verify: tuple[int, str]) -> Result:
+def reconcile(
+    raw: Raw, csvs: Csvs, companies: Csvs, graph: Tables, verify: tuple[int, str]
+) -> Result:
     full = csv_tables(csvs)
     expected, differences = raw_tables(raw, csvs)
-    view = today_only(full, expected)
+    ours = csvs["portfolios"], csvs["holdings"], companies
+    view = add_holdings(today_only(full, expected), *ours)
+    full = add_holdings(full, *ours)
+    folios = raw.portfolios.values()
+    lines = [line for folio in folios for line in folio.lines]
+    expected = add_holdings(expected, [folio.row for folio in folios], lines, companies)
     sides = [expected, view, graph]
     loadable = {kind: rows for kind, rows in full.items() if kind not in ONLY_CSV}
     differences += check_files(raw, csvs) + raw.differences + check_rows(raw, sides)
@@ -644,7 +1006,14 @@ def reconcile(raw: Raw, csvs: Csvs, graph: Tables, verify: tuple[int, str]) -> R
     differences += compare("raw vs CSV", expected, view) + check_origin(csvs)
     differences += compare("CSV vs Neo4j", loadable, graph, skip=WORDING)
     differences += check_single_links("CSV", loadable) + check_single_links("Neo4j", graph)
-    sample, wrong = take_sample([expected, full, graph])
+    by_type, wrong = check_lines(sides)
+    differences += wrong
+    arithmetic, wrong = check_totals(raw, csvs)
+    differences += wrong
+    whole, ids = [expected, full, graph], (".from", ".source", ".scheme_id")
+    sample, wrong = take_sample("7a", whole, "Plan", describe, ids)
+    differences += wrong
+    holdings, wrong = take_sample("7b", whole, "HOLDS", describe_holding)
     differences += wrong
     prints = re.findall(r"^fingerprint\s+(\S+)\s+(\S+)\s*$", verify[1], re.M)
     if verify[0] != 0 or len(prints) != 1 or prints[0][0] != prints[0][1]:
@@ -658,7 +1027,7 @@ def reconcile(raw: Raw, csvs: Csvs, graph: Tables, verify: tuple[int, str]) -> R
         summary.append([number, check, *counts, found[number], result, note])
 
     def in_neo4j(kind: str) -> Any:
-        if kind in LINKS:
+        if kind in JOINS:
             return len(current(graph, kind))
         gone = history(graph, kind)
         return "" if kind in ONLY_CSV else sum(k[0] not in gone for k, _ in graph.get(kind, []))
@@ -668,14 +1037,20 @@ def reconcile(raw: Raw, csvs: Csvs, graph: Tables, verify: tuple[int, str]) -> R
     note = f"{loaded} + {skipped} + {waiting}. Skipped: "
     note += ", ".join(f"{number} {reason}" for reason, number in reasons)
     counts = [raw.rows, loaded + skipped + waiting, in_neo4j("Plan")]
-    line("1", "Raw files unchanged", [len(raw.files)] * 2 + [""], "SHA-256 and row counts")
+    line("1", "Raw files unchanged", [len(raw.files)] * 2 + [""], "SHA-256, row counts, dates")
     line("2", "Raw rows = loaded + skipped + waiting", counts, f"{note}. Neo4j: loaded only")
-    for number, name, link, side in (
+    here = [kind for kind in by_type[0] if not kind.casefold().startswith(STAYS_IN_CSV)]
+    note = "In Neo4j: " + ", ".join(f"{by_type[0][kind]} {kind}" for kind in here)
+    stay = [f"{size} {kind}" for kind, size in by_type[0].items() if kind not in here]
+    note += "; CSV only: " + ", ".join(stay)
+    counts = [sum(count.values()) for count in by_type]
+    line("2b", "Portfolio lines = in Neo4j + CSV only", counts, note)
+    for check, name, link, side in (
         ("3a", "Schemes per fund house", "OFFERS", 0),
         ("3b", "Schemes per category", "IN_CATEGORY", 1),
     ):
         groups = [len({key[side] for key, _ in current(tables, link)}) for tables in sides]
-        line(number, name, groups, "how many houses / categories have schemes")
+        line(check, name, groups, "how many houses / categories have schemes")
     for kind in KINDS:
         ended = len(full[kind]) - len(current(full, kind)) if kind in ENDS else 0
         counts = [len(expected[kind]), len(view[kind]), in_neo4j(kind)]
@@ -683,12 +1058,20 @@ def reconcile(raw: Raw, csvs: Csvs, graph: Tables, verify: tuple[int, str]) -> R
         line(CHECK_OF[kind], f"Every row and field: {kind}", counts, note)
     unknown = sum(len(rows) for kind, rows in graph.items() if kind not in CHECK_OF)
     line(OTHER, "Anything else in Neo4j", ["", "", unknown])
-    summary.append(["5", "Holdings", "", "", "", "", "NOT APPLICABLE (stage 2)", ""])
+    for check, name, counts, note in arithmetic:
+        line(check, name, counts, note)
     counts = ["", loaded, in_neo4j("Plan")]
     line("6", "One current scheme, house and category", counts, "loaded plans")
-    line("7", "Sample, side by side", [len({row[0] for row in sample})] * 3, f"seed {SEED}")
+    for check, name, rows in (("7a", "plans", sample), ("7b", "holdings", holdings)):
+        size = len({row[0] for row in rows})
+        line(check, f"Sample of {name}, side by side", [size] * 3, f"seed {SEED}")
     line("8", "verify.py --graph funds", [""] * 3, "fingerprint " + " ".join(sum(prints, ())))
-    return Result(summary, differences, raw.skipped, sample, list_waiting(raw, csvs))
+    unmatched = list_unmatched(raw, companies)
+    equity = sum(row[2] == "Equity" for row in unmatched)
+    note = f"ISINs without a company: {len(unmatched)}, of them equity: {equity}"
+    next(row for row in summary if row[0] == CHECK_OF["ISSUED_BY"])[7] = note
+    waits, sample = list_waiting(raw, csvs), sample + holdings
+    return Result(summary, differences, raw.skipped, sample, waits, unmatched)
 
 
 # --------------------------------------------------------------------------------------- output
@@ -697,8 +1080,8 @@ HEADERS = {
     "Summary": ["No.", "Check", "Raw", "CSV", "Neo4j", "Differences", "Result", "Note"],
     "Differences": ["Check", "Where", "Kind", "Key", "Field", "Raw", "CSV", "Neo4j"],
     "Skipped": ["Code", "House / company", "Plan name", "Reason"],
-    "Unmatched ISINs": ["ISIN", "Name", "Reason"],
-    "Sample": ["Code", "Field", "Raw", "CSV", "Neo4j", "Match"],
+    "Unmatched ISINs": ["ISIN", "Name", "Type", "Schemes", "Where"],
+    "Sample": ["Key", "Field", "Raw", "CSV", "Neo4j", "Match"],
     "Waiting": ["Code", "House", "Plan name", "State", "Plan", "Option", "CSV note", "Found here"],
 }
 
@@ -708,8 +1091,7 @@ def write_report(result: Result, folder: Path, today: str) -> Path:
     from openpyxl.styles import Font
     from openpyxl.utils import get_column_letter
 
-    unmatched = [["Not applicable: this sheet belongs to stage 2 (holdings).", "", ""]]
-    tables: list[Any] = [result.summary, result.differences, result.skipped, unmatched]
+    tables: list[Any] = [result.summary, result.differences, result.skipped, result.unmatched]
     tables += [result.sample, result.waiting]
     book = Workbook()
     book.remove(book.active)
@@ -761,7 +1143,10 @@ def main() -> int:
     chosen = parser.parse_args()
     csvs = read_csvs(chosen.source)
     day = chosen.raw or max((row["file"][:10] for row in csvs["raw_manifest"]), default="none")
-    result = reconcile(read_raw(chosen.raw_root / day, day), csvs, read_neo4j(), run_verify())
+    raw = read_raw(chosen.raw_root / day, day)
+    read_portfolios(chosen.raw_root, csvs, raw)
+    companies = read_csvs(COMPANIES.folder / "source", COMPANY_HEADERS)
+    result = reconcile(raw, csvs, companies, read_neo4j(), run_verify())
     print(f"Raw files of {day}. {EXACT}\n")
     print_summary(result)
     path = write_report(result, chosen.out, date.today().isoformat())  # noqa: DTZ011 - local day

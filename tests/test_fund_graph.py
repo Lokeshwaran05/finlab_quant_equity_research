@@ -88,6 +88,8 @@ def source(tmp_path: Path) -> Path:
         ],
         folder,
     )
+    for name in ("portfolio_sheets", "portfolios", "holdings"):
+        common.write_rows(name, [], folder)
     return folder
 
 
@@ -397,11 +399,17 @@ def test_a_raw_file_must_stay_the_file_in_the_manifest() -> None:
         funds.add_to_manifest([old], [old.model_copy(update={"sha256": "1" * 64})])
 
 
-def test_the_fund_graph_refuses_the_company_database(source: Path) -> None:
-    apply(source, FIRST, plan(1, "Alpha Small"))
-    assert set(common.COMPANIES.kinds).isdisjoint(common.FUNDS.kinds)
-    snap = common.Snapshot(common.FUNDS)
-    assert "Company" not in snap.items
+def test_the_fund_graph_refuses_the_company_database() -> None:
+    """Companies and groups are in both graphs, so the other kinds must tell them apart."""
+
+    class CompanyDatabase:
+        def run(self, query: str, known: list[str]) -> Any:
+            kinds = common.COMPANIES.links if "-[r]->" in query else common.COMPANIES.nodes
+            odd = sum(kind not in known for kind in kinds)
+            return type("Result", (), {"single": lambda self: {"n": odd}})()
+
+    with pytest.raises(common.GraphError, match="not in the source"):
+        common.read_graph(CompanyDatabase(), common.FUNDS)
 
 
 def test_two_schemes_cannot_share_a_plan(source: Path) -> None:
