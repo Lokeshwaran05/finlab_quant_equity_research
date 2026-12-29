@@ -23,7 +23,16 @@ the CSV and the workbook.
 **After an NSE index review:** run `refresh.py`, read the changes, run it again with `--apply`, then
 `load.py`, `verify.py`, `export.py` and `excel.py`. If a download fails, it names the files to save by hand.
 
-## Dashboard
+## Dashboard in Neo4j Desktop
+
+[dashboard/dashboard.json](dashboard/dashboard.json) is a dashboard for Neo4j Desktop 2, with five pages:
+Overview, One index, Find companies, One company and Overlap. All but Overview have filters.
+
+To open it: **Dashboards** in the left sidebar, connect to the local instance, **Import**, and choose the
+file. Its cards read `indiamarket` by name; a different database name must be changed in the file.
+Desktop keeps its own copy. After changing the dashboard there, use **Export file** and save it over this one.
+
+## Dashboard as a web page
 
 A local page that reads the graph and never changes it. Start Neo4j, run `dashboard.py` and open the address.
 
