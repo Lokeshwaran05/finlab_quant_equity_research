@@ -164,6 +164,25 @@ class TechnicalReport(StrictModel):
     bars_hash: Sha256Hex
 
 
+class MarketContext(StrictModel):
+    """Whole-market backdrop from the session before the decision date. Advisory only."""
+
+    session: date
+    advances: int = Field(ge=0)
+    declines: int = Field(ge=0)
+    breadth: SignedUnit
+    benchmark_trend: SignedUnit
+    sector_trends: dict[Sector, SignedUnit]
+
+    def signals_for(self, sector: Sector) -> dict[str, float]:
+        """Scale-free and undated, so a backtest prompt does not reveal the period."""
+        return {
+            "market_breadth": self.breadth,
+            "nifty50_trend": self.benchmark_trend,
+            "sector_index_trend": self.sector_trends[sector],
+        }
+
+
 class ExecutionBounds(StrictModel):
     """Limits the human approves. The tick watcher may act only inside them."""
 
@@ -261,6 +280,7 @@ class ApprovalRequest(StrictModel):
     bounds: ExecutionBounds
     risk_report: RiskReport
     signals: dict[str, SignedUnit]
+    market_signals: dict[str, SignedUnit] = Field(default_factory=dict)
     security_flags: tuple[str, ...]
     market_time: AwareDatetime
     created_at: AwareDatetime

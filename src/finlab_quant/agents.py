@@ -25,6 +25,7 @@ from .schemas import (
     Decision,
     ExecutionMode,
     InstrumentSnapshot,
+    MarketContext,
     RawDocument,
     TechnicalReport,
     TradeThesis,
@@ -186,6 +187,7 @@ class StrategySubAgent:
         technicals: TechnicalReport,
         snapshot: InstrumentSnapshot,
         masker: Anonymizer | None,
+        market: MarketContext | None,
     ) -> TradeThesis:
         if screening.status == "FAILED":
             return self._thesis("HOLD", screening.summary, 0.0, technicals, snapshot)
@@ -199,6 +201,7 @@ class StrategySubAgent:
                 composite_score=technicals.composite_score,
                 catalyst_score=screening.catalyst_score,
                 fenced_summary=fence(masker.mask(summary) if masker else summary),
+                market=market.signals_for(self._company.sector) if market else {},
             )
         )
         rationale = sanitize(masker.unmask(verdict.rationale) if masker else verdict.rationale)
@@ -259,13 +262,14 @@ class StrategyCoordinator:
         screenings: Mapping[str, CompanyScreening],
         technicals: Mapping[str, tuple[TechnicalReport, InstrumentSnapshot]],
         masker: Anonymizer | None,
+        market: MarketContext | None = None,
     ) -> dict[str, TradeThesis]:
         async def spawn(ticker: str) -> TradeThesis:
             report, snapshot = technicals[ticker]
             async with self._slots:
                 return await StrategySubAgent(
                     companies[ticker], self._reasoner, self._settings
-                ).run(screenings[ticker], report, snapshot, masker)
+                ).run(screenings[ticker], report, snapshot, masker, market)
 
         tickers = list(technicals)
         results = await asyncio.gather(*(spawn(t) for t in tickers), return_exceptions=True)

@@ -20,6 +20,7 @@ from .hitl_gateway import ApprovalGateway, Notifier, SlackNotifier, WebhookNotif
 from .kite_ticker import VerifiedKiteTicker
 from .llm import build_reasoner
 from .market_calendar import MarketCalendar
+from .market_context import build_market_context
 from .market_data import HistoricalDataSource, KiteDataSource, KiteTickStream
 from .orchestrator import StageController, Supervisor
 from .risk import KillSwitch, RiskEngine
@@ -119,6 +120,7 @@ async def open_supervisor(
             stages=core.stages,
             audit=core.audit,
             checkpointer=checkpointer,
+            market=build_market_context(settings),
         )
 
 

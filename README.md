@@ -49,6 +49,7 @@ and no way to express a price, a quantity or an approval. Those come from code a
 | --- | --- |
 | `schemas.py` | Strict Pydantic models for every state, order and record |
 | `sectors.py`, `indicators.py` | Company universe, sector profiles, indicator maths |
+| `market_context.py` | Market breadth and index trend from an NSE MCP server |
 | `agents.py`, `llm.py`, `feeds.py` | Screening, technical and strategy agents; Claude client; RSS and archives |
 | `risk.py`, `market_calendar.py` | Position sizing, risk checks, kill switch, NSE holidays |
 | `orchestrator.py` | LangGraph workflows, pause and resume, stage ladder |
@@ -165,6 +166,21 @@ uv run finlab-quant run --mode PAPER --tickers NSE:INFY,NSE:TCS
 | `recover [ID]` | List approved trades cut off by a crash, or resume one. Run it promptly: a position may be open |
 | `kill-switch status\|trip\|reset` | Inspect, trip or reset the global halt |
 | `audit-verify` | Check the audit log |
+
+### Market backdrop (NSE MCP)
+
+Set `NSE_MCP_URL`, and `NSE_MCP_TOKEN` if the server needs one, to add three signals from the
+previous trading session, each from -1 to +1:
+
+| Signal | Meaning |
+| --- | --- |
+| `market_breadth` | (Advances - declines) / (advances + declines) |
+| `nifty50_trend` | Nifty 50 close against its 20-session average; 3% away is full strength |
+| `sector_index_trend` | The same for the stock's sector index |
+
+The strategy LLM reads them as background and approvers see them. They do not change prices,
+quantities or risk checks. If the server is down, analysis continues without them. The server must
+offer the tools `get_market_breadth` and `get_index_history`. Sign-in by OAuth is not supported.
 
 ### Slack alerts
 

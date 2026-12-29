@@ -56,6 +56,10 @@ def proposals_json(proposals: Sequence[TradeProposal]) -> str:
     return json.dumps([to_plain(p) for p in proposals], indent=2, ensure_ascii=False)
 
 
+def _market_line(request: ApprovalRequest) -> str:
+    return ", ".join(f"{k} {v:+.2f}" for k, v in request.market_signals.items())
+
+
 def approval_panel(request: ApprovalRequest) -> Panel:
     p, bounds = request.proposal, request.bounds
     live = p.execution_mode == "LIVE_HITL"
@@ -82,6 +86,8 @@ def approval_panel(request: ApprovalRequest) -> Panel:
         ("Digest", Text(request.content_digest, overflow="fold")),
         ("Expires", f"{request.expires_at:%Y-%m-%d %H:%M:%S %Z}"),
     ]
+    if request.market_signals:
+        rows.insert(-4, ("Market (prev. day)", _market_line(request)))
     for label, value in rows:
         facts.add_row(label, value)
     checks = Table(title="Risk checks", title_justify="left", show_header=False, box=None)
@@ -129,6 +135,8 @@ def slack_message(request: ApprovalRequest) -> dict[str, Any]:
         section(f"Fundamentals: {p.fundamental_summary}"),
         section(f"Rationale: {request.rationale}"),
     ]
+    if request.market_signals:
+        blocks.append(section(f"Market (previous session): {_market_line(request)}"))
     if request.security_flags:
         blocks.append(section("Security flags: " + "; ".join(request.security_flags)))
     blocks.append(

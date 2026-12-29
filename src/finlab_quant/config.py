@@ -78,6 +78,8 @@ class Settings(BaseSettings):
             "https://www.sebi.gov.in/sebirss.xml",
         ]
     )
+    nse_mcp_url: SecretStr | None = None  # secret because some servers put a key in the URL
+    nse_mcp_token: SecretStr | None = None
     news_lookback_hours: int = Field(default=72, ge=1, le=24 * 120)
 
     # --- Risk ---
@@ -123,6 +125,15 @@ class Settings(BaseSettings):
                 raise ValueError(f"approver key for {approver!r} must be at least 24 characters")
         return value
 
+    @field_validator("nse_mcp_url")
+    @classmethod
+    def _mcp_url_is_encrypted(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and not value.get_secret_value().startswith(
+            ("https://", "http://127.0.0.1:", "http://localhost:")
+        ):
+            raise ValueError("NSE_MCP_URL must use https (http only on localhost)")
+        return value
+
     @field_validator("slack_webhook_url")
     @classmethod
     def _slack_url_is_slack(cls, value: SecretStr | None) -> SecretStr | None:
@@ -158,6 +169,8 @@ class Settings(BaseSettings):
             self.anthropic_api_key,
             self.audit_hmac_key,
             self.slack_webhook_url,
+            self.nse_mcp_url,
+            self.nse_mcp_token,
             *self.hitl_approver_keys.values(),
         ]
         return [s.get_secret_value() for s in secrets if s is not None and s.get_secret_value()]

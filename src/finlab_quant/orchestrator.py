@@ -11,6 +11,7 @@ Checkpoints hold plain JSON only, so resuming never deserialises Python objects.
 from __future__ import annotations
 
 import asyncio
+import logging
 import uuid
 from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
@@ -34,6 +35,7 @@ from .feeds import DocumentFeed
 from .hitl_gateway import ApprovalGateway, TickWatcher
 from .llm import Reasoner
 from .market_calendar import now_ist
+from .market_context import MarketContextError, MarketContextSource
 from .risk import RiskEngine
 from .schemas import (
     ApprovalDecision,
@@ -45,6 +47,7 @@ from .schemas import (
     ExecutionMode,
     ExecutionReport,
     InstrumentSnapshot,
+    MarketContext,
     RiskReport,
     TechnicalReport,
     TradeProposal,
@@ -55,6 +58,7 @@ from .schemas import (
 from .sectors import SECTOR_PROFILES, Universe
 from .store import StateStore
 
+log = logging.getLogger(__name__)
 Json = dict[str, Any]
 # Tickets that ended this way say nothing about whether the stage works.
 INCOMPLETE_OUTCOMES = {"PRE_TRADE_CHECK_FAILED", "ENTRY_STATE_UNKNOWN", "UNPROTECTED_POSITION"}
@@ -109,6 +113,7 @@ class AnalysisState(TypedDict, total=False):
     screenings: dict[str, Json]
     technicals: dict[str, Json]
     technical_errors: dict[str, str]
+    market: Json | None
     theses: dict[str, Json]
     proposals: list[Json]
     requests: list[Json]
@@ -139,6 +144,7 @@ class Supervisor:
         audit: AuditTrail,
         checkpointer: BaseCheckpointSaver[Any],
         clock: Callable[[], datetime] = now_ist,
+        market: MarketContextSource | None = None,
     ) -> None:
         assert_human_approval_lock()
         stages.require(mode)
@@ -153,6 +159,7 @@ class Supervisor:
         self._stages = stages
         self._audit = audit
         self._clock = clock
+        self._market = market
         self._masker = build_masker(mode, universe.all())
         self._fundamentals = FundamentalIntelligenceAgent(feed, reasoner, audit, settings)
         self._technicals = TechnicalIndicatorAgent(adapter.data, audit)
@@ -221,24 +228,22 @@ class Supervisor:
     # ------------------------------------------------------------- analysis graph
 
     def _build_analysis_graph(self) -> StateGraph[AnalysisState]:
+        analysts = ["fundamental_intelligence", "technical_indicators", "market_context"]
         graph = StateGraph(AnalysisState)
         graph.add_node("admission", self._admission)
         graph.add_node("fundamental_intelligence", self._run_fundamentals)
         graph.add_node("technical_indicators", self._run_technicals)
+        graph.add_node("market_context", self._run_market_context)
         graph.add_node("strategy", self._run_strategy)
         graph.add_node("risk_gatekeeper", self._run_risk)
         graph.add_node("halted", self._emit_halted)
         graph.add_edge(START, "admission")
         graph.add_conditional_edges(
             "admission",
-            lambda state: (
-                "halted"
-                if state["halted"]
-                else ["fundamental_intelligence", "technical_indicators"]
-            ),
-            ["halted", "fundamental_intelligence", "technical_indicators"],
+            lambda state: "halted" if state["halted"] else analysts,
+            ["halted", *analysts],
         )
-        graph.add_edge(["fundamental_intelligence", "technical_indicators"], "strategy")
+        graph.add_edge(analysts, "strategy")
         graph.add_edge("strategy", "risk_gatekeeper")
         graph.add_edge("risk_gatekeeper", END)
         graph.add_edge("halted", END)
@@ -287,18 +292,34 @@ class Supervisor:
                 computed[ticker] = {"report": to_plain(report), "snapshot": to_plain(snapshot)}
         return {"technicals": computed, "technical_errors": errors}
 
+    async def _run_market_context(self, state: AnalysisState) -> AnalysisState:
+        """Optional backdrop. A failure is recorded and analysis continues without it."""
+        if self._market is None:
+            return {"market": None}
+        sectors = {self._universe.get(t).sector for t in state["tickers"]}
+        try:
+            context = await self._market.fetch(sectors, self._adapter.data.now())
+        except Exception as exc:
+            reason = str(exc) if isinstance(exc, MarketContextError) else type(exc).__name__
+            log.warning("market context unavailable: %s", reason)
+            self._audit.append("MARKET_CONTEXT_FAILED", state["cycle_id"], {"error": reason})
+            return {"market": None}
+        self._audit.append("MARKET_CONTEXT", state["cycle_id"], to_plain(context))
+        return {"market": to_plain(context)}
+
     async def _run_strategy(self, state: AnalysisState) -> AnalysisState:
         theses = await self._strategy.run(
             {t: self._universe.get(t) for t in state["tickers"]},
             {t: from_plain(CompanyScreening, s) for t, s in state["screenings"].items()},
             _parse_technicals(state),
             self._masker,
+            _parse_market(state),
         )
         return {"theses": {t: to_plain(thesis) for t, thesis in theses.items()}}
 
     async def _run_risk(self, state: AnalysisState) -> AnalysisState:
         day_pnl = await self._adapter.day_pnl()
-        technicals = _parse_technicals(state)
+        technicals, market = _parse_technicals(state), _parse_market(state)
         proposals: list[TradeProposal] = []
         requests: list[ApprovalRequest] = []
         for ticker in state["tickers"]:
@@ -330,6 +351,7 @@ class Supervisor:
                         bounds=thesis.bounds,
                         risk_report=risk,
                         signals=report.signals,
+                        market_signals=market.signals_for(company.sector) if market else {},
                         security_flags=screening.security_flags,
                         market_time=self._adapter.data.now(),
                         created_at=now,
@@ -484,6 +506,11 @@ class Supervisor:
 
 def _thread(thread_id: str) -> Any:
     return {"configurable": {"thread_id": thread_id}}
+
+
+def _parse_market(state: AnalysisState) -> MarketContext | None:
+    raw = state.get("market")
+    return from_plain(MarketContext, raw) if raw else None
 
 
 def _parse_technicals(

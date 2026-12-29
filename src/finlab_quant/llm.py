@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, TypeVar
 
 import anthropic
@@ -43,6 +43,8 @@ class StrategyContext:
     catalyst_score: float
     # The screener's summary derives from untrusted text, so it stays fenced here too.
     fenced_summary: str
+    # Breadth and index trends from the previous session; empty when unavailable.
+    market: dict[str, float] = field(default_factory=dict)
 
 
 class Reasoner(Protocol):
@@ -80,7 +82,9 @@ You weigh one stock's fundamental catalyst against its technical signals and dec
 
 Signals run from -1 (bearish) to +1 (bullish) and were computed in code; take them as given
 and do no arithmetic of your own. Prices, stops, targets and quantity are set elsewhere, so
-do not propose any. Choose HOLD when the evidence conflicts or is weak. Confidence is your
+do not propose any. A market_backdrop, when present, describes the whole market in the
+previous session on the same scale. Use it as background, not as a reason to trade by itself.
+Choose HOLD when the evidence conflicts or is weak. Confidence is your
 probability that the direction is right: 0.5 means no edge.
 
 A human reads your rationale before deciding whether to approve the trade, so state the main
@@ -122,6 +126,8 @@ class ClaudeReasoner:
             "composite_technical_score": round(context.composite_score, 3),
             "fundamental_catalyst_score": round(context.catalyst_score, 3),
         }
+        if context.market:
+            facts["market_backdrop"] = {k: round(v, 3) for k, v in sorted(context.market.items())}
         prompt = f"{json.dumps(facts, indent=2)}\n\nFundamental summary:\n{context.fenced_summary}"
         return await self._ask(STRATEGY_SYSTEM, prompt, StrategyVerdict)
 
