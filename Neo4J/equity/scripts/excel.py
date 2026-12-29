@@ -1,9 +1,13 @@
 """Source files + Neo4j -> NSE_index_list.xlsx, with a check of every index against the graph."""
 
+import sys
 from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from common import (
-    GRAPH_DIR,
+    EQUITY_DIR,
     Category,
     GraphError,
     Snapshot,
@@ -15,7 +19,7 @@ from common import (
     read_source,
 )
 
-WORKBOOK = GRAPH_DIR / "NSE_index_list.xlsx"
+WORKBOOK = EQUITY_DIR / "NSE_index_list.xlsx"
 Table = list[list[object]]
 
 

@@ -1,0 +1,591 @@
+scheme_id,name,inception_date,first_seen,source
+MF-100033,Aditya Birla Sun Life Large & Mid Cap Fund,1995-02-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100063,Aditya Birla Sun Life MNC Fund,1998-11-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100080,DSP Flexi Cap Fund,1997-04-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100174,Quant ELSS Tax Saver Fund,2000-03-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100176,Quant Small Cap Fund,1996-09-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100218,JM Large Cap Fund,1995-04-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100254,JM Value Fund,1997-03-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100312,LIC MF Flexi Cap Fund,1998-04-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100325,LIC MF Unit Linked Insurance Scheme (ULIS),1989-06-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100332,LIC MF Large Cap Fund,1994-09-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100348,ICICI Prudential Large & Mid Cap Fund,1998-06-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100351,ICICI Prudential FMCG Fund,2012-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100353,ICICI Prudential ELSS - Tax Saver Fund,2012-12-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100363,ICICI Prudential Technology Fund,2009-02-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100375,Nippon India Growth Mid Cap Fund,1995-09-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100378,Nippon India Vision Large & Mid Cap Fund,1995-09-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100415,Tata Ethical Fund,2013-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100470,Franklin India Large Cap Fund,1993-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100472,Franklin India Mid Cap Fund,1993-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100474,Tata ELSS - Tax Saver Fund,1996-03-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100475,Tata Large Cap Fund,2013-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100476,Taurus Flexi Cap Fund,1994-01-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100477,Taurus Mid Cap Fund,1994-09-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100480,Taurus ELSS Tax Saver Fund,2007-03-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100496,Templeton India Value Fund,1996-09-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100519,Franklin India Flexi Cap Fund,1994-09-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100521,Franklin India Technology Fund,1998-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100524,Franklin India Opportunities Fund,2000-02-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100525,Franklin India ELSS Tax Saver Fund,1994-04-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100593,Canara Robeco ELSS - Tax Saver Fund,1993-02-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100614,Sundaram Value Fund,1999-11-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100630,Quant Multi Cap Fund,2001-02-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100643,SBI TECHNOLOGY OPPORTUNITIES FUND,1993-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100644,SBI HEALTHCARE OPPORTUNITIES FUND,1993-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100645,SBI CONSUMPTION OPPORTUNITIES FUND,1993-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100650,UTI - Large Cap Fund,2003-02-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100663,UTI Large & Mid Cap Fund,2009-05-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100668,UTI - Flexi Cap Fund.,1992-04-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100739,UTI - MNC Fund,2003-02-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100794,Sundaram Small Cap Fund,2005-01-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100806,UTI - Healthcare Fund,1999-05-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100820,UTI ELSS Tax Saver Fund,1999-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100864,LIC MF ELSS Tax Saver Fund,1997-01-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-100915,SBI CONTRA FUND,2005-05-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101065,Quant Mid Cap Fund,2001-02-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101161,Nippon India Multi Cap Fund,2005-02-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101209,Taurus Large Cap Fund,2008-05-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101228,ICICI Prudential Multi Cap Fund,1994-09-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101262,Nippon India Power & Infra Fund,2004-03-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101295,SBI ESG Exclusionary Strategy Fund,1993-10-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101530,SBI LARGE & MIDCAP FUND,1993-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101538,Sundaram Mid Cap Fund,2002-06-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101591,Aditya Birla Sun Life Midcap Fund,2002-09-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101593,HSBC Large Cap Fund,2002-11-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101635,DSP Large Cap Fund,2003-02-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101672,Tata Value Fund,2004-05-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101737,Aditya Birla Sun Life Dividend Yield Fund,2003-01-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101762,HDFC Flexi Cap Fund,1994-12-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101764,HDFC Value Fund,1993-12-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101766,Tata Infrastructure Fund,2013-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101823,Tata Large & Mid Cap Fund,2013-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101862,Nippon India Banking & Financial Services Fund,2003-05-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101922,Canara Robeco Flexi Cap Fund,2003-08-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-101979,HDFC ELSS - Tax Saver Fund,1996-03-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102000,HDFC Large Cap Fund,1996-08-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102020,Baroda BNP Paribas Multi Cap Fund,2003-08-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102142,Sundaram Consumption Fund (Formerly Known as Sundaram Rural and Consumption Fund),2006-03-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102251,HSBC Flexi Cap Fund,2004-01-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102326,Tata Mid Cap Fund,1994-06-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102393,UTI - Mid Cap Fund,2003-01-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102395,UTI - Infrastructure Fund,2003-01-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102397,UTI - Transportation and Logistics Fund,2008-04-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102401,UTI - Banking and Financial Services Fund,2003-01-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102431,Nippon India Pharma Fund,2004-05-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102434,DSP India T.I.G.E.R. Fund,2004-04-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102528,ICICI Prudential Mid Cap Fund,2004-09-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102594,ICICI Prudential Value Fund (erstwhile Value Discovery Fund),2004-07-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102751,Nippon India Consumption Fund,2004-09-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102756,SBI FOCUSED FUND,2004-08-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102760,HDFC Focused Fund,2004-08-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102874,Kotak Small Cap Fund,2004-12-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102883,Franklin India Large & Mid Cap Fund,2005-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102920,Canara Robeco Large and Mid Cap Fund,2005-02-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-102941,SBI MIDCAP FUND,2005-02-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103025,UTI - Dividend Yield Fund,2005-04-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103034,SBI MNC FUND,2005-06-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103039,Kotak Contra Fund,2005-06-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103085,Nippon India Value Fund,2005-05-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103097,UTI Value Fund,2005-07-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103110,Aditya Birla Sun Life Consumption Fund,2005-06-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103145,SBI COMMA FUND,2005-06-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103149,ICICI Prudential Infrastructure Fund,2005-07-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103164,Aditya Birla Sun Life ELSS Tax Saver Fund,1994-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103165,Aditya Birla Sun Life Flexi Cap Fund,1998-08-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103167,Aditya Birla Sun Life Digital India Fund,1999-12-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103173,Aditya Birla Sun Life Large Cap Fund,2002-09-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103196,Nippon India ELSS Tax Saver Fund,2005-07-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103215,SBI FLEXICAP FUND,2005-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103233,Kotak Large & Mid Cap Fund,2004-09-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103308,Aditya Birla Sun Life Focused Fund,2005-08-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103312,ICICI Prudential Exports & Services Fund,2005-10-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103338,Kotak ELSS Tax Saver Fund,2005-09-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103360,Franklin India Small Cap Fund,2005-11-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103389,Canara Robeco Infrastructure Fund,2005-10-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103475,Aditya Birla Sun Life Infrastructure Fund,2006-01-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103490,Quantum Value Fund,2006-02-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103504,SBI Large Cap Fund,2005-12-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103678,Franklin India Dividend Yield Fund,2006-03-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103819,DSP Large & Mid Cap Fund,2000-03-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-103883,SBI ELSS Tax Saver Fund,1993-02-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104481,DSP Midcap Fund,2006-09-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104513,Quant Large & Mid Cap Fund,2006-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104635,Invesco India ELSS Tax Saver Fund,2006-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104637,Nippon India Focused Fund,2006-11-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104772,DSP ELSS Tax Saver Fund,2006-11-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-104907,Kotak Mid Cap Fund,2007-02-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105000,Sundaram Large and Midcap Fund,2007-01-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105417,Taurus Infrastructure Fund,2007-02-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105459,Invesco India Contra Fund,2007-02-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105503,Invesco India Mid Cap Fund,2007-02-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105757,HDFC Mid Cap Fund,2007-05-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105804,Aditya Birla Sun Life Small Cap Fund,2007-04-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105816,Franklin India Focused Equity Fund,2007-05-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-105989,DSP Small Cap Fund,2007-05-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106095,SBI INFRASTRUCTURE FUND,2007-05-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106143,Invesco India Large & Mid Cap Fund,2007-07-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106169,Quant Infrastructure Fund,2007-07-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106235,Nippon India Large Cap Fund,2007-06-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106425,UTI - India Consumer Fund,2007-07-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106653,Invesco India Infrastructure Fund,2007-09-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106822,ICICI Prudential Small Cap Fund,2007-08-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106872,Aditya Birla Sun Life International Equity Fund,2007-09-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-106978,Franklin Asian Equity Fund,2007-11-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107287,JM ELSS - Tax Saver Fund,2007-12-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107352,Invesco India Multi Cap Fund,2008-01-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107409,JM Focused Fund,2008-01-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107524,HDFC Infrastructure Fund,2008-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107578,Mirae Asset Large Cap Fund,2008-02-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-107763,LIC MF Infrastructure Fund,2008-01-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108166,Aditya Birla Sun Life Value Fund,2008-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108202,DSP Natural Resources And New Energy Fund,2008-03-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108249,Nippon India Quant Fund,2008-04-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108377,Invesco India Financial Services Fund,2008-05-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108465,ICICI Prudential Large Cap Fund (erstwhile Bluechip Fund),2008-04-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108592,Bandhan Focused Fund,2006-01-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108594,BANDHAN Flexi Cap Fund,2005-09-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108596,Bandhan Large & Mid Cap Fund,2005-06-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108799,BANDHAN LARGE CAP FUND,2006-04-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-108908,Bandhan Value Fund,2008-01-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-109058,Sundaram Financial Services Opportunities Fund,2008-05-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-109274,Quant Focused Fund,2008-07-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-109445,ICICI Prudential Banking & Financial Services Fund,2008-07-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-109522,JM Flexi Cap Fund,2008-07-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-109830,Quant Flexi Cap Fund,2008-08-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-110598,BANK OF INDIA LARGE & MID CAP FUND,2008-09-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111549,Quantum ELSS Tax Saver Fund,2008-12-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111569,BANDHAN ELSS - Tax Saver Fund,2008-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111638,Edelweiss ELSS Tax Saver Fund,2008-12-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111708,BANK OF INDIA ELSS TAX SAVER FUND,2008-12-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111787,Taurus Ethical Fund,2009-02-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111935,Edelweiss Large Cap Fund,2009-05-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-111957,ICICI Prudential Focused Fund,2009-04-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112089,Kotak Flexi Cap Fund,2009-07-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112092,Franklin Build India Fund,2009-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112098,Invesco India Large Cap Fund,2009-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112152,Canara Robeco Consumption Fund,2009-07-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112171,Invesco India PSU Equity Fund,2009-09-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112277,Axis Large Cap Fund,2009-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112322,Axis ELSS- Tax Saver Fund,2009-12-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112359,BANK OF INDIA MANUFACTURING & INFRASTRUCTURE FUND,2010-01-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112901,DSP Focused Fund,2010-04-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112923,SBI PSU FUND,2010-05-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-112931,Mirae Asset Large & Midcap Fund,2010-05-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-113177,Nippon India Small Cap Fund,2010-08-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-113221,Canara Robeco Large Cap Fund,2010-06-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-114457,Kotak Large Cap Fund,1998-12-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-114476,BANDHAN Infrastructure Fund,2011-02-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-114564,Axis Midcap Fund,2011-01-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-114930,Mirae Asset Great Consumer Fund,2011-03-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-115270,Union Flexi Cap Fund,2011-05-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-116051,Union ELSS Tax Saver Fund (Formerly Union Tax Saver (ELSS) Fund,2011-11-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-116547,Groww Large Cap Fund,2012-01-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-117312,Taurus Banking & Financial Services Fund,2012-05-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-117547,Baroda BNP Paribas Banking and Financial Services Fund,2012-06-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-117559,Axis Focused Fund,2012-06-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-117619,ICICI Prudential US Bluechip Equity Fund,2012-06-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-122387,Motilal Oswal Focused Fund,2013-04-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-122639,Parag Parikh Flexi Cap Fund,2013-05-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-125301,PGIM India Midcap Fund,2013-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-125350,Axis Small Cap Fund,2013-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-125494,SBI SMALL CAP FUND,2009-07-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-125595,Aditya Birla Sun Life Banking and Financial Services Fund,2013-11-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-127039,Motilal Oswal Midcap Fund,2014-02-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-129046,Motilal Oswal Flexi Cap Fund,2014-04-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-129210,Sundaram Infrastructure Advantage Fund (Erstwhile Sundaram Capex Opportunities),2005-08-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-129309,ICICI Prudential Dividend Yield Fund,2014-04-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-129646,Union Small Cap Fund,2014-05-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-130496,HDFC Large & Mid Cap Fund,1994-01-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-130501,HDFC Small Cap Fund,2008-02-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-130858,Nippon India Japan Equity Fund,2014-08-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-131578,360 ONE Focused Fund,2014-10-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133383,Motilal Oswal ELSS Tax Saver Fund,2014-12-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133513,Aditya Birla Sun Life Manufacturing Equity Fund,2015-01-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133709,LIC MF Large & Mid Cap Fund,2015-02-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133796,Kotak Infrastructure and Economic Reform Fund,2008-01-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133836,PGIM India Flexi Cap Fund,2015-02-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133857,SBI BANKING & FINANCIAL SERVICES FUND,2015-02-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-133908,LIC MF Banking and Financial Services Fund,2015-03-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-134922,Nippon India US Equity Opportunities Fund,2015-07-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135341,Groww Value Fund,2015-09-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135598,PGIM India ELSS Tax Saver Fund,2015-10-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135677,Navi Large & Midcap Fund,2015-11-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135781,Mirae Asset ELSS Tax Saver Fund,2015-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135789,Tata Banking & Financial Services Fund,2015-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135795,Tata Digital India Fund,2015-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135801,Tata India Consumer Fund,2015-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135807,Tata India Pharma & Healthcare Fund,2015-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-135813,Tata Resources & Energy Fund,2015-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-138307,PGIM India Large Cap Fund,2003-01-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-139780,Mahindra Manulife ELSS Tax Saver Fund,2016-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-140172,Edelweiss Large & Mid Cap Fund,2007-04-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-140225,Edelweiss Mid Cap Fund,2007-11-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-140353,Edelweiss Flexi Cap Fund,2015-01-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-141223,Mahindra Manulife Multi Cap Fund,2017-04-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-141247,Union Largecap Fund,2017-04-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-141807,Groww ELSS Tax Saver Fund,2017-09-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-141921,HDFC Housing Opportunities Fund,2017-11-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-141925,Axis Flexi Cap Fund,2017-10-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-142107,Mahindra Manulife Mid Cap Fund,2018-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-142383,Edelweiss Recently Listed IPO Fund,2018-02-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-143783,Mirae Asset Healthcare Fund,2018-06-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-143787,Navi Flexi Cap Fund,2018-06-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-143873,ICICI Prudential Healthcare Fund,2018-06-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-144543,Tata Flexi Cap Fund,2018-08-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-144835,Sundaram Services Fund,2018-08-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-144902,Shriram Flexi Cap Fund,2018-09-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145075,ICICI Prudential Manufacturing Fund,2018-09-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145109,Axis Large & Mid Cap Fund,2018-10-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145137,Invesco India Small Cap Fund,2018-10-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145205,Tata Small Cap Fund,2018-10-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145355,Mahindra Manulife Consumption Fund,2018-10-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145453,DSP Healthcare Fund,2018-11-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145471,Union Value Fund,2018-11-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145675,BANK OF INDIA SMALL CAP FUND,2018-11-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145819,Shriram ELSS Tax Saver Fund,2018-12-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-145896,ICICI Prudential India Opportunities Fund,2018-12-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146127,Canara Robeco Small Cap Fund,2019-01-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146193,Edelweiss Small Cap Fund,2019-01-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146548,Mahindra Manulife Large Cap Fund,2019-02-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146641,SBI Equity Minimum Variance Fund,2019-03-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146769,HSBC Large & Mid Cap Fund,2019-03-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-146949,ICICI Prudential Bharat Consumption Fund,2019-03-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147183,ITI Multi Cap Fund,2019-04-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147203,Mirae Asset Focused Fund,2019-04-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147303,DSP Quant Fund,2019-05-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147345,ICICI Prudential MNC Fund,2019-05-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147371,QUANTUM ESG BEST IN CLASS STRATEGY FUND,2019-06-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147407,Aditya Birla Sun Life Pharma and Healthcare Fund,2019-06-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147445,Mirae Asset Midcap Fund,2019-07-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147472,Kotak Focused Fund,2019-06-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147481,Parag Parikh ELSS Tax Saver Fund,2019-07-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147490,Union Focused Fund,2019-07-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147541,ITI ELSS Tax Saver Fund,2019-07-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147661,ICICI Prudential Commodities Fund,2019-09-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147701,Motilal Oswal Large and Midcap Fund,2019-09-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147724,Kotak Pioneer Fund,2019-10-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147748,Union Large & Midcap Fund,2019-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147756,Tata Focused Fund,2019-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147840,Mahindra Manulife Large & Mid Cap Fund,2019-12-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147844,Aditya Birla Sun Life PSU Equity Fund,2019-12-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147917,ITI Small Cap Fund,2020-01-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147928,Axis ESG Integration Strategy Fund,2020-01-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-147943,BANDHAN Small Cap Fund,2020-02-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148071,Union Midcap Fund,2020-03-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148351,ITI Large Cap Fund,2020-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148404,BANK OF INDIA FLEXI CAP FUND,2020-06-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148409,HSBC Focused Fund,2020-07-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148471,Baroda BNP Paribas Large and Mid Cap fund,2020-08-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148481,Invesco India Focused Fund,2020-09-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148504,Sundaram Large Cap Fund ( Formerly Know as Sundaram Blue Chip Fund),2020-09-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148514,ICICI Prudential ESG Exclusionary Strategy Fund,2020-09-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148537,Aditya Birla Sun Life Special Opportunities Fund,2020-10-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148560,quant ESG Integration Strategy Fund,2020-10-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148566,Mahindra Manulife Focused Fund,2020-10-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148594,DSP Value Fund,2020-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148598,ICICI Prudential QUANT FUND,2020-11-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148602,Kotak ESG Exclusionary Strategy Fund,2020-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148608,HDFC DIVIDEND YIELD FUND,2020-11-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148616,UTI Small Cap Fund,2020-12-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148621,Mirae Asset Banking and Financial Services Fund,2020-11-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148631,Axis Innovation Fund,2020-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148635,Aditya Birla Sun Life ESG Integration Strategy Fund,2020-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148651,ICICI Prudential Business Cycle Fund,2020-12-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148731,ITI Mid Cap Fund,2021-02-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148751,Invesco India ESG Integration Strategy Fund,2021-02-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148882,Canara Robeco Focused Fund,2021-04-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148918,Aditya Birla Sun Life Multi-Cap Fund,2021-04-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148922,quant Quantamental Fund,2021-04-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148947,Tata Dividend Yield Fund,2021-05-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148970,ITI Value Fund,2021-05-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148980,BANK OF INDIA LARGE CAP FUND,2021-06-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148984,HDFC Banking & Financial Services Fund,2021-06-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148988,ICICI Prudential Flexi Cap fund,2021-06-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-148992,Axis Quant Fund,2021-06-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149019,PGIM India Small Cap Fund,2021-07-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149066,Tata Business Cycle Fund,2021-07-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149085,Canara Robeco Value Fund,2021-08-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149089,Nippon India Flexi Cap Fund,2021-07-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149090,UTI Focused Fund (30 stocks),2021-08-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149101,Mahindra Manulife Flexi Cap Fund,2021-07-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149140,Baroda BNP Paribas Business Cycle Fund,2021-08-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149165,Axis Value Fund,2021-09-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149182,Kotak Multi Cap Fund,2021-09-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149268,ITI Pharma and Healthcare Fund,2021-10-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149294,Aditya Birla Sun Life Business Cycle Fund,2021-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149302,BANDHAN MULTI CAP FUND,2021-11-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149316,360 ONE QUANT FUND,2021-11-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149321,ITI Banking and Financial Services Fund,2021-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149325,Nippon India Taiwan Equity Fund,2021-11-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149335,Quant Value Fund,2021-11-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149365,HDFC Multi Cap Fund,2021-11-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149382,Axis Multicap Fund,2021-11-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149449,Samco Flexi Cap Fund,2022-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149531,Sundaram Focused Fund (Formerly Known as Principal Focused Multicap Fund),2005-09-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149569,Sundaram ELSS Tax Saver Fund,1996-01-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149666,Sundaram Multi Cap Fund (Formerly Known as Principal Multi Cap Growth Fund),2000-10-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149697,Sundaram Dividend Yield Fund (Formerly Known as Principal Dividend Yield Fund),2004-09-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149763,Invesco India Flexi Cap Fund,2022-01-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149840,Kotak Manufacture in India Fund,2022-02-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-149882,SBI MultiCap Fund,2022-02-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150156,Baroda BNP Paribas ELSS Tax Saver Fund,2005-11-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150185,BARODA BNP PARIBAS LARGE CAP FUND,2004-08-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150209,Baroda BNP Paribas Mid Cap Fund,2006-03-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150262,Baroda BNP Paribas Focused Fund,2017-09-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150266,Baroda BNP Paribas India Consumption Fund,2018-08-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150308,ICICI PRUDENTIAL HOUSING OPPORTUNITIES FUND,2022-03-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150346,WhiteOak Capital Flexi Cap Fund,2022-07-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150376,Edelweiss Focused Fund,2022-07-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150385,Baroda BNP Paribas Flexi Cap Fund,2022-07-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150401,BANDHAN MID CAP FUND,2022-07-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150439,quant Large Cap Fund,2022-07-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150532,TATA HOUSING OPPORTUNITIES FUND,2022-08-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150538,ICICI PRUDENTIAL PSU EQUITY FUND,2022-08-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150568,Sundaram Flexicap Fund,2022-08-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150582,WhiteOak Capital Mid Cap Fund,2022-08-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150586,WhiteOak Capital ELSS Tax Saver Fund,2022-08-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150622,Kotak Business Cycle Fund,2022-09-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150659,LIC MF Multi Cap Fund,2022-10-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150684,ICICI PRUDENTIAL TRANSPORTATION AND LOGISTICS FUND,2022-10-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150716,BANDHAN TRANSPORTATION AND LOGISTICS FUND,2022-10-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150797,WhiteOak Capital Large Cap Fund,2022-11-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150803,HDFC Business Cycle Fund,2022-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150812,JM Mid Cap Fund,2022-10-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150816,Canara Robeco Mid Cap Fund,2022-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150838,Samco ELSS Tax Saver Fund,2022-11-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150855,Union Multicap Fund,2022-11-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-150912,Mahindra Manulife Small Cap Fund,2022-11-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151033,HSBC Midcap Fund,2004-06-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151037,HSBC Infrastructure Fund,2007-08-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151076,HSBC ELSS Tax saver Fund,2006-01-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151110,HSBC Value Fund,2009-11-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151130,HSBC Small Cap Fund,2014-04-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151142,HSBC Business Cycles Fund,2014-07-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151232,TATA MULTICAP FUND,2023-01-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151289,HSBC Multi Cap Fund,2023-01-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151366,Axis Business Cycles Fund,2023-02-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151377,ITI Flexi Cap Fund,2023-01-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151381,Kotak Banking and Financial Services Fund,2023-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151412,Mirae Asset Flexi Cap Fund,2023-02-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151443,BANK OF INDIA MULTI CAP FUND,2023-02-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151457,HDFC MNC Fund,2023-02-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151471,NAVI ELSS TAX SAVER NIFTY50 INDEX FUND,2023-02-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151475,SBI Dividend Yield Fund,2023-02-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151578,ICICI Prudential Innovation Fund,2023-04-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151609,NJ ELSS Tax Saver Fund,2023-03-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151747,Baroda BNP Paribas Value Fund,2023-05-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151748,HDFC Defence Fund,2023-05-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151752,Samco Active Momentum Fund,2023-06-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151757,quant Business Cycle Fund,2023-05-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151775,ITI Focused Fund,2023-05-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151788,quant BFSI Fund,2023-06-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151796,360 ONE Flexicap Fund,2023-06-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151802,HDFC Consumption Fund,2023-06-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151810,Mirae Asset Multicap Fund,2023-07-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151816,BANDHAN FINANCIAL SERVICES FUND,2023-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151821,Canara Robeco Multi Cap Fund,2023-07-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151853,quant Healthcare Fund,2023-06-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151878,Kotak Quant Fund,2023-07-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151895,Bajaj Finserv Flexi Cap Fund,2023-07-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151899,HDFC Transportation and Logistics Fund,2023-07-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151903,Union Innovation & Opportunities Fund,2023-08-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151913,quant Manufacturing Fund,2023-07-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151917,NJ Flexi Cap Fund,2023-08-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-151999,LIC MF Mid Cap Fund,2017-01-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152003,LIC MF Small Cap Fund,2017-06-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152007,LIC MF Focused Fund,2017-10-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152015,LIC MF Value Fund,2018-07-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152019,LIC MF Dividend Yield Fund,2018-12-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152023,LIC MF Healthcare Fund,2019-02-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152027,HSBC Consumption Fund,2023-08-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152033,Nippon India Innovation Fund,2023-08-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152045,Mahindra Manulife Business Cycle Fund,2023-08-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152057,HDFC Technology Fund,2023-08-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152067,quant Teck Fund,2023-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152071,WhiteOak Capital Multi Cap Fund,2023-08-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152081,HDFC Pharma and Healthcare Fund,2023-09-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152086,UTI Innovation Fund,2023-09-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152093,Edelweiss Multi Cap Fund,2023-10-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152107,QUANTUM SMALL CAP FUND,2023-10-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152128,Baroda BNP Paribas Small Cap Fund,2023-10-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152135,Helios Flexi Cap Fund,2023-10-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152158,Aditya Birla Sun Life Transportation and Logistics Fund,2023-10-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152169,Kotak Consumption Fund,2023-10-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152189,quant Momentum Fund,2023-10-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152202,Axis India Manufacturing Fund,2023-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152206,DSP Banking & Financial Services Fund,2023-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152213,Kotak Healthcare Fund,2023-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152225,WhiteOak Capital Large & Mid Cap Fund,2023-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152232,Motilal Oswal Small Cap Fund,2023-12-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152254,Groww Banking & Financial Services Fund,2024-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152255,quant Commodities Fund,2023-12-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152307,DSP Multi Cap Fund,2024-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152321,WhiteOak Capital Banking & Financial Services Fund,2024-01-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152336,quant Consumption Fund,2024-01-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152348,WhiteOak Capital Pharma and Healthcare Fund,2024-01-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152351,Motilal Oswal Large Cap Fund,2024-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152358,Old Bridge Focused Fund,2024-01-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152382,PGIM India Large and Midcap Fund,2024-01-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152405,Bajaj Finserv Large & Mid Cap Fund,2024-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152409,Union Business Cycle Fund,2024-02-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152413,quant PSU Fund,2024-02-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152417,SBI Energy Opportunities Fund,2024-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152437,Edelweiss Technology Fund,2024-02-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152447,Canara Robeco Manufacturing Fund,2024-02-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152460,Kotak Technology Fund,2024-02-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152470,Baroda BNP Paribas Innovation Fund,2024-02-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152582,TRUSTMF Flexi Cap Fund,2024-04-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152586,Samco Special Opportunities Fund,2024-05-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152600,HDFC Manufacturing Fund,2024-04-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152604,BANDHAN INNOVATION FUND,2024-04-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152612,JM Small Cap Fund,2024-05-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152643,WhiteOak Capital Special Opportunities Fund,2024-05-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152649,Motilal Oswal Multi Cap Fund,2024-05-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152655,SBI Automotive Opportunities Fund,2024-05-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152669,Mahindra Manulife Manufacturing Fund,2024-05-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152674,Sundaram Business Cycle Fund,2024-06-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152679,Helios Financial Services Fund,2024-05-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152684,Aditya Birla Sun Life Quant Fund,2024-06-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152692,Motilal Oswal Quant Fund,2024-06-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152696,Baroda BNP Paribas Manufacturing Fund,2024-06-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152700,Kotak Special Opportunities Fund,2024-06-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152710,Edelweiss Business Cycle Fund,2024-07-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152726,ICICI PRUDENTIAL ENERGY OPPORTUNITIES FUND,2024-07-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152737,Franklin India Multi Cap Fund,2024-07-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152756,Invesco India Manufacturing Fund,2024-07-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152760,Motilal Oswal Manufacturing Fund,2024-07-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152774,SBI Innovative Opportunities Fund,2024-07-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152780,BAJAJ FINSERV LARGE CAP FUND,2024-07-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152788,Bank of India Business Cycle Fund,2024-08-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152794,Motilal Oswal Business Cycle Fund,2024-08-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152803,Axis Consumption Fund,2024-08-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152807,Baroda BNP Paribas Dividend Yield Fund,2024-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152815,PGIM India Multi Cap Fund,2024-08-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152821,ITI Large & Mid Cap Fund,2024-08-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152829,HSBC India Export Opportunities Fund,2024-09-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152847,Samco Multi Cap Fund,2024-10-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152860,Invesco India Technology Fund,2024-09-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152877,Bandhan Business Cycle Fund,2024-09-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152910,Kotak MNC Fund,2024-10-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152914,WhiteOak Capital Digital Bharat Fund,2024-09-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152920,LIC MF Manufacturing Fund,2024-09-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152937,TRUSTMF SMALL CAP FUND,2024-10-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152941,Helios Large & Mid Cap Fund,2024-10-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152962,WhiteOak Capital ESG Best-In-Class Strategy Fund,2024-10-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-152964,Motilal Oswal Digital India Fund,2024-10-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153034,Groww Multicap Fund,2024-11-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153037,PGIM India Healthcare Fund,2024-11-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153054,Tata India Innovation Fund,2024-11-11,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153068,ICICI Prudential Equity Minimum Variance Fund,2024-11-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153072,Bajaj Finserv Consumption Fund,2024-11-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153076,Shriram Multi Sector Rotation Fund,2024-11-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153082,Axis Momentum Fund,2024-11-22,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153094,Quantum Ethical Fund,2024-12-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153109,Union Active Momentum Fund,2024-11-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153116,Kotak Transportation & Logistics Fund,2024-11-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153120,DSP Business Cycle Fund,2024-11-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153124,Aditya Birla Sun Life Conglomerate Fund,2024-12-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153139,Bank of India Consumption Fund,2024-11-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153151,SBI Quant Fund,2024-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153155,Bajaj Finserv Healthcare Fund,2024-12-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153181,ICICI Prudential Rural Opportunities Fund,2025-01-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153189,WhiteOak Capital Quality Equity Fund,2025-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153196,Mirae Asset Small Cap Fund,2025-01-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153200,Bajaj Finserv ELSS - Tax Saver Fund,2024-12-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153204,UTI Quant Fund,2025-01-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153214,Edelweiss Consumption Fund,2025-01-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153224,Baroda BNP Paribas Energy Opportunities Fund,2025-01-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153238,Samco Large Cap Fund,2025-03-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153256,Motilal Oswal Innovation Opportunities Fund,2025-01-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153260,ITI Bharat Consumption Fund,2025-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153266,HSBC Financial Services fund,2025-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153274,Nippon India Active Momentum Fund,2025-02-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153288,Invesco India Business Cycle Fund,2025-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153302,Mahindra Manulife Value Fund,2025-02-07,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153306,Bajaj Finserv Multi Cap Fund,2025-02-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153324,Helios Mid Cap Fund,2025-02-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153364,Motilal Oswal Active Momentum Fund,2025-02-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153447,Kotak Energy Opportunities Fund,2025-04-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153457,ICICI Prudential Quality Fund,2025-05-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153482,Motilal Oswal Infrastructure Fund,2025-04-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153515,UTI Multi Cap Fund,2025-04-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153533,Samco Large & Mid Cap Fund,2025-06-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153542,UNIFI FLEXI CAP FUND,2025-05-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153558,Motilal Oswal Services Fund,2025-05-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153602,Baroda BNP Paribas Health and Wellness Fund,2025-06-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153609,Bajaj Finserv Small Cap Fund,2025-06-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153619,HDFC INNOVATION FUND,2025-06-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153621,Axis Services Opportunities Fund,2025-07-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153627,JM Large & Mid Cap Fund,2025-07-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153644,TRUSTMF MULTI CAP FUND,2025-06-30,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153667,Sundaram Multi-Factor Fund,2025-07-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153672,MahindraManulife Banking & Financial Services Fund,2025-06-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153684,ICICI Prudential Active Momentum Fund,2025-07-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153690,Nippon India MNC Fund,2025-07-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153720,Bandhan Multi-Factor Fund,2025-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153726,BANK OF INDIA MID CAP FUND,2025-07-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153738,Capitalmind Flexi Cap Fund,2025-07-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153749,Motilal Oswal Special Opportunities Fund,2025-07-25,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153753,Kotak Active Momentum Fund,2025-07-29,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153844,Baroda BNP Paribas Business Conglomerates Fund,2025-09-02,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153859,JioBlackRock Flexi Cap Fund,2025-09-23,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153864,ICICI Prudential Conglomerate Fund,2025-10-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153868,Samco Small Cap Fund,2025-11-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153870,The Wealth Company Flexi Cap Fund,2025-09-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153895,THE WEALTH COMPANY ETHICAL FUND,2025-09-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153900,Invesco India Consumption Fund,2025-10-03,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153909,Helios Small Cap Fund,2025-11-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153913,Motilal Oswal Consumption Fund,2025-10-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153935,Bajaj Finserv Banking and Financial Services Fund,2025-11-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153941,Franklin India Multi-Factor Fund,2025-11-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153948,LIC MF Consumption Fund,2025-10-31,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153967,Kotak Rural Opportunities Fund,2025-11-06,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153971,Bandhan Healthcare Fund,2025-11-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-153983,Mirae Asset Infrastructure Fund,2025-11-17,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154020,Union Consumption Fund,2025-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154041,Abakkus Flexi Cap Fund,2025-12-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154063,Groww Small Cap Fund,2026-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154082,JioBlackRock Sector Rotation Fund,2026-01-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154093,Bank of India Banking & Financial Services Fund,2026-01-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154097,Kotak Dividend Yield Fund,2026-01-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154105,Edelweiss Financial Services Fund,2026-01-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154114,Samco Mid Cap Fund,2026-01-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154119,Mahindra Manulife Innovation Opportunities Fund,2026-01-09,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154137,Motilal Oswal Financial Services Fund,2026-01-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154149,Kotak Services Fund,2026-02-04,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154153,Parag Parikh Large Cap Fund,2026-01-19,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154157,ITI Business Cycle Fund,2026-02-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154161,WhiteOak Capital Consumption Opportunities Fund,2026-01-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154175,SBI Quality Fund,2026-01-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154191,Baroda BNP Paribas ESG Best-in-Class Strategy Fund,2026-02-12,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154210,TRUSTMF MID CAP FUND,2026-02-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154214,Abakkus Small Cap Fund,2026-02-26,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154225,Old Bridge Flexi Cap Fund,2026-02-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154244,LIC MF Technology Fund,2026-02-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154248,Canara Robeco Banking and Financial Services Fund,2026-02-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154267,The Wealth Company Small Cap Fund,2026-03-05,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154307,JioBlackRock Large Cap Fund,2026-03-24,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154336,Motilal Oswal Contra Fund,2026-05-08,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154379,The Wealth Company Large & Mid Cap Fund,2026-05-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154433,TRUSTMF LARGE & MIDCAP FUND,2026-07-13,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154451,NJ Momentum Fund,2026-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154455,NJ Value Fund,2026-07-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154477,Abakkus Large & Mid Cap Fund,2026-07-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154479,The Wealth Company Mid Cap Fund,2026-07-15,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154485,Baroda BNP Paribas Services Fund,2026-07-14,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154515,Quantum Flexi Cap Fund,2026-08-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154517,AlphaGrep Flexi Cap Fund,2026-07-21,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154544,Invesco India Pharma and Healthcare Fund,2026-08-18,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154553,WhiteOak Capital Dividend Yield Fund,2026-08-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154598,Bandhan Contra Fund,2026-08-10,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154663,The Wealth Company Multi Cap Fund,2026-08-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154667,Motilal Oswal Quality Fund,2026-08-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154693,BANK OF INDIA VALUE FUND,2026-08-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154740,ICICI Prudential Contra Fund,2026-09-28,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154785,Carnelian Small Cap Fund,2026-10-16,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154806,Bajaj Finserv Business Cycle Fund,2026-11-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154840,Choice Large & Mid Cap Fund,2026-10-20,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154911,WhiteOak Capital Contra Fund,2026-12-01,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154921,Mirae Asset Contra Fund,2026-11-27,2026-12-30,2026-12-30/amfi_scheme_data.csv
+MF-154952,Shriram Large & Mid Cap Fund,2026-12-04,2026-12-30,2026-12-30/amfi_scheme_data.csv

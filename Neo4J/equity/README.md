@@ -1,0 +1,68 @@
+# Equity (Phase 0B)
+
+Everything about the company graph is in this folder: `source/` (the master copy), `schema/`, `queries/`,
+`exports/`, `NSE_index_list.xlsx` and its two own scripts. The shared scripts in `Neo4J/scripts/` load,
+verify, export, rebuild and back up both graphs. [Neo4J/README.md](../README.md) explains the setup.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `uv run --extra graph python Neo4J/equity/scripts/refresh.py` | Downloads NSE's lists and shows what changed. Add `--apply` to update `source/` |
+| `uv run --extra graph python Neo4J/scripts/load.py --graph companies` | Writes what changed in `source/` to Neo4j |
+| `uv run --extra graph python Neo4J/scripts/verify.py --graph companies` | Compares `source/` with Neo4j |
+| `uv run --extra graph python Neo4J/scripts/export.py --graph companies` | Writes dated CSVs and `exports/company_groups.csv`, the table the risk check reads |
+| `uv run --extra graph python Neo4J/equity/scripts/excel.py` | Checks every index against Neo4j and writes `NSE_index_list.xlsx` |
+
+Run the queries in the `indiamarket` database.
+
+**Changing something:** edit the CSV, run `load.py`, `verify.py`, `export.py` and `excel.py`, then commit
+the CSV and the workbook.
+
+**After an NSE index review:** run `refresh.py`, read the changes, run it again with `--apply`, then
+`load.py`, `verify.py`, `export.py` and `excel.py`. If a download fails, it names the files to save by hand.
+
+## The rules behind the data
+
+```
+(Company)-[:OWNS {percent, as_of, source}]->(Company)
+(Company)-[:PART_OF {from, to, source}]->(Group)
+(Company)-[:IN_SECTOR {from, to, source}]->(Sector)
+(Company)-[:HAS_CAP {from, to, source}]->(Cap)
+(Company)-[:MEMBER_OF {from, to, source}]->(Index)
+```
+
+- **`company_id` never changes.** It starts as the first ISIN seen. If NSE changes the ISIN, the new
+  one is added to `isins.csv` and the company stays the same. Unlisted companies have an ID such as
+  `UNLISTED-TATA-SONS`.
+- **`from` is the day we first saw a fact**, not the day it became true. NSE's files list today's
+  members without joining dates. Earlier days are unknown, not "no".
+- **Links are never deleted.** When something ends, `to` is filled in: the first day it no longer
+  applies. A company that rejoins an index gets a second link.
+- **Each index comes from its own NSE file.** `source/indices.csv` lists NSE's broad-based,
+  sectoral, thematic and strategy indices. One without a `file` is not loaded; its `note` says why
+  (futures and leveraged indices have no companies, and two of NSE's lists date from 2022).
+- **Links carry no weights.** Indices such as Nifty500 Multicap 50:25:25 have the same members as
+  Nifty 500 and differ only in weights.
+- **Some NSE files are out of date.** `refresh.py` warns when one is over 30 days old, and the `note`
+  in `indices.csv` names them.
+- **Companies in no index** come from NSE's main-board list, `src/finlab_quant/data/EQUITY_L.csv`.
+  It has no industries, so they have no sector. SME-board companies are there only if they are in
+  Nifty SME Emerge.
+- **Cap:** Nifty 100 = Large, Midcap 150 = Mid, Smallcap 250 = Small, Microcap 250 = Micro, anything
+  else = Unclassified.
+- **Sectors use the industry names of the broad-based lists.** Some thematic files use other names;
+  those are ignored.
+- **NSE placeholders are skipped.** During a demerger NSE may list a "Dummy" company with an invented
+  ISIN.
+- **Group and ownership rows load only when `reviewed` is `yes`.** Each needs a source and a date.
+  Ownership percentages come from the company's shareholding filing.
+- `sectors.csv` also shows which sector the trading app uses. It is a reference: the app does not
+  read it.
+
+## MAX_GROUP
+
+Before every approval and again before every order, the risk check adds up the capital in one group:
+this trade, other approved trades and the broker's open positions. Above `MAX_GROUP_EXPOSURE_PCT`
+(20% of trading capital) the trade is blocked. It reads `exports/company_groups.csv` in this folder and never
+Neo4j, so Neo4j can be switched off. Without a known group, the approver sees a warning.

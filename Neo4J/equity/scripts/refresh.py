@@ -7,6 +7,7 @@ day a membership was first seen here, because NSE publishes current members and 
 import argparse
 import csv
 import io
+import sys
 import time
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
 from common import (
     REPO,
     SOURCE,

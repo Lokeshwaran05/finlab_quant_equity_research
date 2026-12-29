@@ -30,6 +30,7 @@ dependencies = [
 graph = [
     "neo4j>=6.4,<7",
     "openpyxl>=3.1,<4",
+    "pdfplumber>=0.11,<1",
 ]  # only for the scripts in Neo4J/
 
 [project.scripts]
@@ -73,6 +74,7 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106", "S311"]
+"Neo4J/*/scripts/*" = ["E402"]  # they first add Neo4J/scripts to the path
 
 [tool.mypy]
 python_version = "3.11"
