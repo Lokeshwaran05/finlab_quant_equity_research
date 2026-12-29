@@ -133,6 +133,8 @@ class Anonymizer:
             self._label_of[company.ticker] = label
             self._name_of[label] = company.company_name
             names = {company.ticker, company.symbol, company.company_name, *company.aliases}
+            # News writes "Ltd", "Ltd." or nothing where the registered name says "Limited".
+            names |= {base for name in names if (base := _LEGAL_SUFFIX.sub("", name))}
             rules += [(name, label) for name in names]
         # Longest first, so "HDFC Bank Limited" wins over "HDFC Bank".
         rules.sort(key=lambda rule: len(rule[0]), reverse=True)
@@ -172,6 +174,7 @@ class Anonymizer:
                 raise AnonymizationError("company identity still recognisable after masking")
 
 
+_LEGAL_SUFFIX = re.compile(r"\s+(?:limited|ltd\.?)$", re.IGNORECASE)
 _WORD = re.compile(r"[A-Za-z0-9]+")
 _SPACED_LETTERS = re.compile(r"(?<!\w)(?:\w[\s.\-_*]+){4,}\w(?!\w)")
 
@@ -181,7 +184,11 @@ def _squash(text: str) -> str:
 
 
 def _name_pattern(name: str) -> re.Pattern[str]:
-    words = [re.escape(word) for word in re.split(r"[\s\-_.]+", name) if word]
+    words = [
+        "(?:&|and)" if word.lower() in {"&", "and"} else re.escape(word)
+        for word in re.split(r"[\s\-_.]+", name)
+        if word
+    ]
     return re.compile(
         r"(?<![A-Za-z0-9])" + r"[\s\-_.]*".join(words) + r"(?![A-Za-z0-9])", re.IGNORECASE
     )

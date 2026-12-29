@@ -238,6 +238,8 @@ Check these yourself. They could not be confirmed against a live account or the 
 - **Feeds.** The NSE results and SEBI feeds are configured but have not been fetched. For
   corporate announcements, copy the URL from [NSE's RSS page](https://www.nseindia.com/static/rss-feed)
   into `FEED_URLS`.
+- **Symbol list.** `src/finlab_quant/data/EQUITY_L.csv` is NSE's list of equity symbols. It has no
+  sector column, so the engine does not read it. Tests use it to check built-in tickers and masking.
 - **Holidays.** `src/finlab_quant/data/nse_holidays.json` covers 2026 and 2027 and must be extended
   each year. PAPER and LIVE_HITL refuse to trade in a year it does not cover. Muhurat sessions are
   not included.
