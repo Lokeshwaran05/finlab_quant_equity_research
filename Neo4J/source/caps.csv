@@ -1,0 +1,3215 @@
+company_id,cap,from,to,source
+IN9175A01010,Unclassified,2026-12-30,,not in any NSE cap list
+IN9623B01058,Unclassified,2026-12-30,,not in any NSE cap list
+INE001B01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE001E01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE002A01018,Large,2026-12-29,,ind_nifty100list.csv
+INE002L01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE002S01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE003A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE004A01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE005B01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE005C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE005I01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE006I01046,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE006Z01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE007A01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE007B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE007N01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE008A01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE009A01021,Large,2026-12-29,,ind_nifty100list.csv
+INE009C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE00C401011,Unclassified,2026-12-30,,not in any NSE cap list
+INE00C501018,Unclassified,2026-12-30,,not in any NSE cap list
+INE00CA01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE00CE01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE00D001018,Unclassified,2026-12-30,,not in any NSE cap list
+INE00E101023,Unclassified,2026-12-30,,not in any NSE cap list
+INE00EM01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE00ER01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE00EV01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE00F201020,Unclassified,2026-12-30,,not in any NSE cap list
+INE00F301010,Unclassified,2026-12-30,,not in any NSE cap list
+INE00FF01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE00GO01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE00H001014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE00HZ01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE00IK01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE00IN01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE00IT01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE00IY01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE00KV01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE00LM01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE00LO01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE00M201021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE00M901018,Unclassified,2026-12-29,,not in any NSE cap list
+INE00MT01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE00MX01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE00NH01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE00NI01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE00OQ01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE00PV01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE00Q601028,Unclassified,2026-12-29,,not in any NSE cap list
+INE00QT01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE00R701025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE00RL01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE00S901012,Unclassified,2026-12-30,,not in any NSE cap list
+INE00SW01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE00TV01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE00U401027,Unclassified,2026-12-30,,not in any NSE cap list
+INE00U801010,Unclassified,2026-12-30,,not in any NSE cap list
+INE00UG01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE00VM01036,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE00WC01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE00WS01056,Unclassified,2026-12-30,,not in any NSE cap list
+INE00WV01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE00XB01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE00Y201027,Unclassified,2026-12-30,,not in any NSE cap list
+INE00Y801016,Unclassified,2026-12-30,,not in any NSE cap list
+INE00YB01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE00YJ01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE00Z501029,Unclassified,2026-12-30,,not in any NSE cap list
+INE00ZE01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE010601016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE010A01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE010B01027,Large,2026-12-29,,ind_nifty100list.csv
+INE010C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE010J01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE010V01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE011D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE011E01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE011K01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE012A01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE012G01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE012Q01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE013801027,Unclassified,2026-12-30,,not in any NSE cap list
+INE013P01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE014B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE015C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE015D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE016A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE016M01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE016Q01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE017A01032,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE017W01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE018401013,Unclassified,2026-12-30,,not in any NSE cap list
+INE018A01030,Large,2026-12-29,,ind_nifty100list.csv
+INE018E01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE019A01038,Large,2026-12-29,,ind_nifty100list.csv
+INE019C01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE019J01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE01A001028,Unclassified,2026-12-30,,not in any NSE cap list
+INE01BK01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE01C001026,Unclassified,2026-12-30,,not in any NSE cap list
+INE01EA01019,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE01EE01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE01EG01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE01EO01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE01FR01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE01GN01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE01IH01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE01II01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE01IU01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE01JE01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE01KI01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE01NE01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE01NH01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE01P501012,Unclassified,2026-12-30,,not in any NSE cap list
+INE01QM01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE01R501028,Unclassified,2026-12-29,,not in any NSE cap list
+INE01TY01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE01YQ01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE01Z401013,Unclassified,2026-12-30,,not in any NSE cap list
+INE01ZJ01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE020801028,Unclassified,2026-12-30,,not in any NSE cap list
+INE020B01018,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE020D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE020G01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE020J01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE021A01026,Large,2026-12-29,,ind_nifty100list.csv
+INE021O01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE022C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE022I01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE022Q01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE023A01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE023H01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE023M01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE024001021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE024D01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE024F01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE024L01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE025A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE025B01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE025R01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE026A01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE026D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE027A01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE027H01010,Large,2026-12-29,,ind_nifty100list.csv
+INE027T01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE028A01039,Large,2026-12-29,,ind_nifty100list.csv
+INE029A01011,Large,2026-12-29,,ind_nifty100list.csv
+INE029L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE029N01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE029Q01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE02A801020,Unclassified,2026-12-29,,not in any NSE cap list
+INE02AR01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE02EE01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE02EZ01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE02H701025,Unclassified,2026-12-30,,not in any NSE cap list
+INE02ID01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE02IJ01035,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE02KC01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE02L001032,Unclassified,2026-12-30,,not in any NSE cap list
+INE02NC01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE02OY01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE02PY01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE02RE01045,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE02S501018,Unclassified,2026-12-30,,not in any NSE cap list
+INE02WG01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE02YR01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE02ZQ01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE030A01027,Large,2026-12-29,,ind_nifty100list.csv
+INE030C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE031A01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE031B01049,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE031G01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE032A01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE032B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE032E01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE032Z01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE033B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE034A01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE034D01049,Unclassified,2026-12-30,,not in any NSE cap list
+INE034S01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE035801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE035D01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE035S01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE036A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE036B01030,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE036D01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE037A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE037B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE037Z01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE038A01020,Large,2026-12-29,,ind_nifty100list.csv
+INE038F01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE039A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE039B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE039C01032,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE039O01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE03CC01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE03DD01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE03EI01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE03HW01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE03JI01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE03JT01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE03K401026,Unclassified,2026-12-30,,not in any NSE cap list
+INE03KJ01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE03NU01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE03Q201024,Unclassified,2026-12-30,,not in any NSE cap list
+INE03QK01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE03RS01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE03V001013,Unclassified,2026-12-30,,not in any NSE cap list
+INE03YM01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE040A01034,Large,2026-12-29,,ind_nifty100list.csv
+INE040D01038,Unclassified,2026-12-29,,not in any NSE cap list
+INE040H01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE040M01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE041025011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE041A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE042A01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE043A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE043C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE043W01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE044A01036,Large,2026-12-29,,ind_nifty100list.csv
+INE045601023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE045A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE045B01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE045J01034,Unclassified,2026-12-29,,not in any NSE cap list
+INE046A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE046W01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE047A01021,Large,2026-12-29,,ind_nifty100list.csv
+INE047B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE047O01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE048B01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE048C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE048G01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE049A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE049B01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE049I01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE04AK01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE04I401011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE04LG01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE04Q901010,Unclassified,2026-12-30,,not in any NSE cap list
+INE04TZ01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE04VU01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE04VX01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE050001010,Unclassified,2026-12-30,,not in any NSE cap list
+INE050401020,Unclassified,2026-12-30,,not in any NSE cap list
+INE050A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE050B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE050E01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE050H01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE050M01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE051B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE052A01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE052I01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE052I20024,Unclassified,2026-12-30,,not in any NSE cap list
+INE052T01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE053A01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE053F01010,Large,2026-12-29,,ind_nifty100list.csv
+INE054301028,Unclassified,2026-12-30,,not in any NSE cap list
+INE054A01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE054C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE055A01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE055C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE055S01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE056801025,Unclassified,2026-12-30,,not in any NSE cap list
+INE056I01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE058A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE058B01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE058F01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE059A01026,Large,2026-12-29,,ind_nifty100list.csv
+INE059B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE059D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE05AN01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE05C901015,Unclassified,2026-12-30,,not in any NSE cap list
+INE05CZ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE05DH01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE05FR01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE05GT01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE05HV01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE05J901018,Unclassified,2026-12-30,,not in any NSE cap list
+INE05ST01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE05TO01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE05X901010,Unclassified,2026-12-30,,not in any NSE cap list
+INE05XR01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE060901027,Unclassified,2026-12-30,,not in any NSE cap list
+INE060A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE060B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE060J01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE060X01034,Unclassified,2026-12-30,,not in any NSE cap list
+INE061A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE061F01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE062A01020,Large,2026-12-29,,ind_nifty100list.csv
+INE062D01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE063E01061,Unclassified,2026-12-29,,not in any NSE cap list
+INE063P01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE064A01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE064C01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE065D01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE065J01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE065X01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE066A01021,Large,2026-12-29,,ind_nifty100list.csv
+INE066F01020,Large,2026-12-29,,ind_nifty100list.csv
+INE066O01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE066P01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE067901012,Unclassified,2026-12-30,,not in any NSE cap list
+INE067A01029,Large,2026-12-29,,ind_nifty100list.csv
+INE068B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE068L01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE068V01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE069I01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE06H201014,Unclassified,2026-12-30,,not in any NSE cap list
+INE06HJ01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE06IJ01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE06IR01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE06MH01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE06PV01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE06ST01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE06WU01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE06XZ01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE06ZD01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE06ZX01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE070A01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE070D01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE070I01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE070Y01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE071A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE071D01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE071E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE071F01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE071N01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE073D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE073G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE073K01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE073V01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE074A01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE074B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE074C01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE075A01022,Large,2026-12-29,,ind_nifty100list.csv
+INE075B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE075D01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE075I01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE075Z01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE076B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE076C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE077301021,Unclassified,2026-12-30,,not in any NSE cap list
+INE077F01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE077P01034,Unclassified,2026-12-30,,not in any NSE cap list
+INE078V01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE079A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE079J01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE07K301024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE07O001026,Unclassified,2026-12-29,,not in any NSE cap list
+INE07OG01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE07RO01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE07S101038,Unclassified,2026-12-30,,not in any NSE cap list
+INE07T201019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE07U701015,Unclassified,2026-12-30,,not in any NSE cap list
+INE07Y701011,Large,2026-12-29,,ind_nifty100list.csv
+INE080A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE080B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE080I01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE081A01020,Large,2026-12-29,,ind_nifty100list.csv
+INE081G01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE082101010,Unclassified,2026-12-30,,not in any NSE cap list
+INE082A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE082W01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE083A01026,Unclassified,2026-12-29,,not in any NSE cap list
+INE083B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE083C01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE083D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE083K01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE084101034,Unclassified,2026-12-30,,not in any NSE cap list
+INE084A01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE084D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE084K01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE084Q01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE085001019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE085A01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE085D01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE085J01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE086A01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE087A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE087B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE087H01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE087Z01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE088F01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE089A01031,Large,2026-12-29,,ind_nifty100list.csv
+INE089C01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE08KD01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE08KJ01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE08KP01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE08LI01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE08N601015,Unclassified,2026-12-29,,not in any NSE cap list
+INE08NE01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE08NJ01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE08NZ01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE08PH01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE08S201019,Unclassified,2026-12-30,,not in any NSE cap list
+INE08T701025,Unclassified,2026-12-30,,not in any NSE cap list
+INE08U801020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE08ZM01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE090501011,Unclassified,2026-12-30,,not in any NSE cap list
+INE090A01021,Large,2026-12-29,,ind_nifty100list.csv
+INE090B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE090Y01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE091G01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE092A01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE092B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE092T01019,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE093A01041,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE093I01010,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE093R01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE094A01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE094B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE094I01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE094J01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE095A01012,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE095I01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE095N01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE096B01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE097E01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE098201036,Unclassified,2026-12-30,,not in any NSE cap list
+INE098F01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE099F01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE099G01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE099Z01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE09A801015,Unclassified,2026-12-30,,not in any NSE cap list
+INE09E501017,Unclassified,2026-12-30,,not in any NSE cap list
+INE09EO01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE09FA01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE09KD01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE09N301011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE09PO01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE09VQ01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE09XN01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0A0S01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0A1101019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0A1E01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ADB01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0AE001013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0AG901020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0AJG01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE0AK901016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ALI01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE0ALR01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0APB01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE0AQ201015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0ATZ01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0AZY01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0B1K01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0B2801011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0B2N01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0B9A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0B9K01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BJO01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BJS01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE0BS701011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0BSN01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BTI01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BTM01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BTR01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BV301023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0BWX01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0BX301013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0BY001018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0BYP01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0BZQ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CAJ01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CAZ01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0CBM01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CCU25019,Unclassified,2026-12-29,,not in any NSE cap list
+INE0CDK01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CFG01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CG401037,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CG601016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CHO01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CJD01037,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0CJF01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CLI01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0CPR01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CQA01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CT101020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CTB01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0CU601026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0CZ201020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0D0K01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0D0U01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0D4501011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0D6701023,Unclassified,2026-12-29,,not in any NSE cap list
+INE0D6I01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DAB01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DD101019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0DEZ01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DGC01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DHF01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DK501011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0DM401012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DNW01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DRI01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DSF01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DTQ01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DUT01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DYJ01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0DZ101013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0DZ701010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0E7301029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0EAS01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ECC01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ECP01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0EDU01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0EEJ01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE0EK901012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0EO401019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0F3301020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0F8901022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FDU25010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0FFK01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE0FHS01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE0FLF01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FMW01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FOO01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FPO01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FRK01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FRO01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0FS801015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0FW001016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0G1D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0G1L01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0G2G01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0G5901015,Unclassified,2026-12-29,,not in any NSE cap list
+INE0GFE01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GGO01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GGX23010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GIU01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GK401011,Unclassified,2026-12-29,,not in any NSE cap list
+INE0GMR01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GN101014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GOJ01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GSL01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GV601021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0GXK01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0H4201019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0H4B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0H5O01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0H9F01037,Unclassified,2026-12-29,,not in any NSE cap list
+INE0H9P01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HF201011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HKW01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HLU01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HMF01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HOQ01053,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0HPK01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HQI01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HR601026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HS001028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0HV901016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0I0M01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE0I0T01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0I1B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0I3401014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0I3Y01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0I7C01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0I7D01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0IA701014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0IJF01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0IJY01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ILV01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0INJ01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0INX01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0IQ001011,Unclassified,2026-12-29,,not in any NSE cap list
+INE0ISX01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ISZ01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ITO01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0IX101010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0J0B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J1E01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J1F01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE0J1N01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J1P01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J1Y01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0J5401028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0J5601015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J5801029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0J6801010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0J6L01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JA001018,Unclassified,2026-12-29,,not in any NSE cap list
+INE0JFJ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JHH01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JM501013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JO301016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0JPD01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JQS01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JR301013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JR601024,Unclassified,2026-12-29,,not in any NSE cap list
+INE0JRD01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JS101016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JSX01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JUI01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JUS01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JVO01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JW501011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JWS01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JWV01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JYY01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0JZA01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0K3301012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0K4D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0K5H01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0K6601012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0K9O01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KBH01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0KCE01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KFF01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KGZ01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KKN01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE0KL801015,Unclassified,2026-12-29,,not in any NSE cap list
+INE0KLO01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KN801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KNT01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KNW01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KQN01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE0KT901015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KTW01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KWF01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KZ301010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KZA01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0KZF01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0L0L01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0L2Y01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0L4K01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0L4V01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0L9R01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LA901015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LAA01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LCL01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0LCW01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LDG01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LEG01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LEX01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LEZ01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0LF301013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LGX01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE0LLY01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0LLZ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LMW01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0LOJ01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LP301011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0LQG01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LQQ01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LQS01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LR101013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LRU01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0LRY01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LS001014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LVM01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LWY01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LXA01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LXG01040,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0LXT01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LZF01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE0LZO01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0M1F01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0M2X01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0M3I01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0M4D01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE0M5301040,Unclassified,2026-12-30,,not in any NSE cap list
+INE0M7001010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MB501011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MEG01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MGA01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MGM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MHO01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MIS01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MJQ01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MLA01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MLS01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE0MLZ01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MO401019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MOT01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MRA01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MRE01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MTP01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MVO01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0MWH01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE0MYZ01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N0Y01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N1401016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N2201019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N2D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N2P01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE0N4G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N5801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N5H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N6D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N7F01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N7S01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0N7W01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NA301016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NA501011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NAZ01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NB801022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NCC01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NDH25011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NDX01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NG701011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NHL23019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NLB01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NLT01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE0NN701020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NNS01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0NNZ01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NON01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NPI01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NQ801033,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NR623014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NR701018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NT901020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0NUL01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0NVI01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O0001013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O0201019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O1M01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O1S01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O2D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O3901029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O3O01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O4M01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O4R01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O5T01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O6601022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O6N01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O7401018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O7A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O7P01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O7R01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0O9T01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OAF01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE0OB201016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OC301013,Unclassified,2026-12-29,,not in any NSE cap list
+INE0OCC01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OFK01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OFM01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OGG01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OIP01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OJM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OJW01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE0OK701014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OL001018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OLS01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OMF01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OMI01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OMO01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ON201012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ONE01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ONG01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0OO201011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OPA01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OPC01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OPS01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ORS01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OSJ01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OTC01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OU201013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OUT01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OUW01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OV601013,Unclassified,2026-12-29,,not in any NSE cap list
+INE0OVI01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OWC01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OWX01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OWZ01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0OXV01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P0001010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P1P01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P1Q01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P4701011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P4T01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P5R01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P6701019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P6P01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P7201019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P8B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0P8X01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PA801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PB301013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PC901019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PCL01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PCU01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PCY01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PDJ01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PE401018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PEQ01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PF101013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PIC01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PJD01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PK601023,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PKD01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PKN01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PLQ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PLX01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PLZ01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PMR01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0POU01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PPK01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PPS01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PQ001012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PQ101010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PQ601019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PQK01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PRF01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PS301014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PS501019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PSC01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PSK01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PT101017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PT501018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PTN01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PTR01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PUC01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PW501021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PX301025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PXC01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PXD01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PZA01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0PZK01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q0M01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q1W01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q2V01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q3J01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0Q3R01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q4701019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q5D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q6001012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q6H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q7P01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q8P01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q9301021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0Q9601016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Q9Q01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QA601016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QBU01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QD201012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QEI01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QFE01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QG301017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QHG01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QJ901011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QJL01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QJW01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QN801017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QNI01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QP001012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QPI01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0QQM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QR801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QRL01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QRV01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QTE01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QTF01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QW501012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QWN01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QX401014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QX901013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QXL01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0QYI01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R0201012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R0J01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R1301019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R1601012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R3101011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R3501012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R3T01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R4701017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R4L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R4Z01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R6C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R6Z01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R7301013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R7401011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R7R01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R8B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R8C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R8M01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R9101015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R9401019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0R9I01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RB801010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0RBQ01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RCG01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RDE01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RDH01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RE001014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RFP01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RHD01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RJH01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RJM01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RMF01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RPM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RQZ01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RRU01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RUV01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RVQ01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RWQ01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RXB01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0RYC01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE0RYR01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S1D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S1L01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S2E01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S2G01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S2V01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S2W01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S3D01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S3G01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE0S3H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S3X01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S4R01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S4Y01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S6S01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S7801010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S7C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S7E01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S8401018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0S9101013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SA001017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SAK01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SBP01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SCO01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SFW01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SGC01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SGZ01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SH001010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SHE01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SI601032,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SII01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0SJA01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SK801018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SMA01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SMR01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SMX01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SMY01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SN801015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SOY01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SQH01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SQY01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SQZ01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SRI01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0STM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0STN01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SUH01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SUN01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SVO01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SVY01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SWN01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SYV01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0SZ301012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T0L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T1501010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T4V01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T7B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T8T01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0T9I01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TD101011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TD401015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TFB01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TG801013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TGX01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TLP01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TNW01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TNX01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TO501019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TO601017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TO701015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TP801012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TPJ01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TQE01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TR001017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TSF01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TTG01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TVT01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TWE01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TY101024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0TZX01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U0201016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U0J01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U1T01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U2501017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U2M01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U2N01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U3I01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0U4101014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U4701011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U4H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U6N01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U7V01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0U9101019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UCN01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UH301010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0UIZ01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0UL701015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UOS01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UOY01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UQ601012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0URU01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0US801024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0UYG01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V0Q01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V0W01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V2V01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V3U01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V6F01027,Large,2026-12-29,,ind_nifty100list.csv
+INE0V7W01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE0V9I01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V9N01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0V9Q01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0V9V01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VA601019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VBS01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VCK01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VDM01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE0VG001016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VG601013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VHU01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VJG01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VJT01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VOV01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VRH01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VTV01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VZS01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0VZX01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0W2G01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0WL201014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0WL801011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0WL901019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0WO601020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0WVU01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0X3M01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0X6F01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0X7G01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XAD01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XE501015,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XFY01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XIL01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XJ501010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XM301010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XNF01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XOW01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XRN01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XUD01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XUS01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XW001014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0XWS01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Y4801011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Y5H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Y8W01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Y9J01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YAL01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YD401026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE0YDV01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YHV01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YJV01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YKW01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YRN01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YSH01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0YU901016,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Z4F01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE0Z7N01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0Z8Z23013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZCQ01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZI101018,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZK601013,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZOL01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZRC01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE0ZTO01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE100A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE100D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE101A01026,Large,2026-12-29,,ind_nifty100list.csv
+INE101D01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE101I01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE101P01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE102A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE102B01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE102D01028,Large,2026-12-29,,ind_nifty100list.csv
+INE102I01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE103001017,Unclassified,2026-12-30,,not in any NSE cap list
+INE103A01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE103C01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE103V01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE104101014,Unclassified,2026-12-30,,not in any NSE cap list
+INE104Y01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE105A01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE105C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE105J01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE105Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE106I01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE106T01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE107A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE107F01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE108E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE108V01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE109A01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE109C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE10A501018,Unclassified,2026-12-30,,not in any NSE cap list
+INE10QL01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE10VS01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE110A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE110B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE111A01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE111B01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE111F01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE111Q01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE112D01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE112F01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE112L01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE112X01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE113601012,Unclassified,2026-12-30,,not in any NSE cap list
+INE113A01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE113X01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE114A01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE115A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE115Q01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE115S01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE116A01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE116C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE116D01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE116G01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE117A01022,Large,2026-12-29,,ind_nifty100list.csv
+INE117B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE117Z01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE118A01012,Large,2026-12-29,,ind_nifty100list.csv
+INE118D01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE118H01025,Large,2026-12-29,,ind_nifty100list.csv
+INE119201023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE119A01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE11HF01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE11HG01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE11J101017,Unclassified,2026-12-30,,not in any NSE cap list
+INE11XY01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE120A01034,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE121A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE121E01018,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE121J01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE121N01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE121R01077,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE122M01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE123B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE123C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE123F01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE123W01016,Large,2026-12-29,,ind_nifty100list.csv
+INE124101010,Unclassified,2026-12-30,,not in any NSE cap list
+INE124401014,Unclassified,2026-12-30,,not in any NSE cap list
+INE124E01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE124G01033,Unclassified,2026-12-29,,not in any NSE cap list
+INE124Y01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE126A01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE126J01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE126M01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE127B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE127D01025,Large,2026-12-29,,ind_nifty100list.csv
+INE127I01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE127T01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE128A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE128S01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE128X01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE129A01019,Large,2026-12-29,,ind_nifty100list.csv
+INE129Z01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE12E301017,Unclassified,2026-12-30,,not in any NSE cap list
+INE12F801023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE12NJ01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE12UN01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE12UR01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE130B01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE130L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE131A01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE131B01039,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE131C01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE132901013,Unclassified,2026-12-30,,not in any NSE cap list
+INE132C01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE132H01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE133A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE133E01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE133Y01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE134B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE134E01011,Large,2026-12-29,,ind_nifty100list.csv
+INE136B01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE136S01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE137C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE137I01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE137M01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE138A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE138C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE138Y01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE139A01034,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE139B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE139I01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE139R01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE13B501022,Unclassified,2026-12-29,,not in any NSE cap list
+INE13ZD01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE141D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE141K01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE142A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE142I01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE142K01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE142M01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE142Q01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE142Z01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE143A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE144D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE144J01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE144Z01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE145E01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE146L01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE147A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE147P01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE147X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE148A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE148G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE148I01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE148O01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE149A01033,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE149K01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE149O01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE14DW01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE14GK01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE14LE01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE14UN01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE14W901010,Unclassified,2026-12-30,,not in any NSE cap list
+INE150B01039,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE150G01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE151A01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE151G01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE152A01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE152C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE152M01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE153A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE153T01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE154801018,Unclassified,2026-12-30,,not in any NSE cap list
+INE154A01025,Large,2026-12-29,,ind_nifty100list.csv
+INE154B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE155A01022,Large,2026-12-29,,ind_nifty100list.csv
+INE155C01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE155E01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE155G01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE155Z01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE156901014,Unclassified,2026-12-30,,not in any NSE cap list
+INE156A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE156C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE157H01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE158A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE158B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE159A01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE159L01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE159N01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE15B101011,Unclassified,2026-12-30,,not in any NSE cap list
+INE15B701018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE15DO01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE15EH01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE160A01022,Large,2026-12-29,,ind_nifty100list.csv
+INE161A01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE161G01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE161L01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE162A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE162B01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE162C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE163A01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE164A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE164B01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE165B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE165G01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE166R01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE167H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE168A01041,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE168P01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE169A01031,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE16NZ01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE16SF01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE16VK01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE16W401027,Unclassified,2026-12-30,,not in any NSE cap list
+INE170E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE170I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE170V01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE171A01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE171Z01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE172A01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE172N01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE173A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE173M01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE175A01038,Unclassified,2026-12-29,,not in any NSE cap list
+INE176A01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE176B01034,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE176J01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE177A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE177C01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE177F01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE177H01039,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE178A01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE178C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE178T01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE179A01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE179G01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE17CQ01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE17D601016,Unclassified,2026-12-30,,not in any NSE cap list
+INE17GV01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE17IR01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE17QZ01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE17VO01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE17WC01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE180A01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE180C01042,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE182A01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE182D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE183A01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE183W23014,Unclassified,2026-12-30,,not in any NSE cap list
+INE184H01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE184O01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE185C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE185E01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE185H01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE185Q01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE186A01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE186H01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE187D01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE188A01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE188B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE188Y01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE189B01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE189I01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE18AK01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE18JU01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE18UN01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE190H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE191A01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE191B01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE191H01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE191I01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE192A01025,Large,2026-12-29,,ind_nifty100list.csv
+INE192B01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE192H01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE192R01011,Large,2026-12-29,,ind_nifty100list.csv
+INE193B01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE193E01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE194D01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE194R01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE195A01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE195J01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE195N01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE196A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE196Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE197A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE197D01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE197J01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE198501012,Unclassified,2026-12-29,,not in any NSE cap list
+INE198H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE199A01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE199C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE199E01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE199G01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE199P01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE19GK01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE19I001020,Unclassified,2026-12-30,,not in any NSE cap list
+INE19QH01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE19RI01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE1A6Q01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1AE401014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1AG301022,Unclassified,2026-12-29,,not in any NSE cap list
+INE1AII01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1ARD01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1B0W01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1B3L01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE1B3O01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1B6101010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE1BKA01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE1BZC01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE1BZN01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1C2101020,Unclassified,2026-12-30,,not in any NSE cap list
+INE1C6T01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE1CCX01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE1CDF01017,Large,2026-12-29,,ind_nifty100list.csv
+INE1CDT01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE1CEJ01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE1CLE01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE1CRP01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1CRQ01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1CW901027,Unclassified,2026-12-30,,not in any NSE cap list
+INE1D0W01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1DHT01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE1DLF01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1DLO01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE1DM601016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1DV401010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1E7Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1EEM01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE1EEP01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE1EF801010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1EKW01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1EQW01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE1ERK01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1FCO01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1FF001016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1FL101016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1FPN01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE1FZX01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1G2W01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1GFG01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1GYP01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1H7V01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1HT701013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1J6M01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1JAR25012,Unclassified,2026-12-30,,not in any NSE cap list
+INE1JCQ01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE1JTV01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE1K4J01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1K8Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1KEC01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE1KU201016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1KZI01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE1L8901028,Unclassified,2026-12-30,,not in any NSE cap list
+INE1M2N01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE1M3T01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE1MTV01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE1NPP01017,Large,2026-12-29,,ind_nifty100list.csv
+INE1O5L01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE1OIC01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1OOJ01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1QGM01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE1QJA01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE1RDG01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1SJO01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE1SPP01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE1SY401010,Unclassified,2026-12-29,,not in any NSE cap list
+INE1TAE01010,Large,2026-12-29,,ind_nifty100list.csv
+INE1TUG01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE1TY801010,Unclassified,2026-12-30,,not in any NSE cap list
+INE1UA823019,Unclassified,2026-12-30,,not in any NSE cap list
+INE1V1R01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1V4601019,Unclassified,2026-12-30,,not in any NSE cap list
+INE1V5E01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE1VXE01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE1W0N01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE1WFC01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE1WHW01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE1XWN01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE1YNB01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE1YPB01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE200A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE200D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE200M01039,Large,2026-12-29,,ind_nifty100list.csv
+INE201A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE201B01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE201K01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE201M01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE201P01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE202B01038,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE202E01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE202H01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE202Z01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE203A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE203G01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE203Y01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE204A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE204E01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE205A01025,Large,2026-12-29,,ind_nifty100list.csv
+INE205B01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE205C01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE205F01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE206B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE206F01022,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE206N01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE207E01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE207H01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE208A01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE208C01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE209A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE209B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE209L01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE20PL01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE210A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE210C01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE211501023,Unclassified,2026-12-30,,not in any NSE cap list
+INE211B01039,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE211R01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE212H01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE212I01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE212S01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE213A01029,Large,2026-12-29,,ind_nifty100list.csv
+INE213C01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE213D01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE214A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE214F01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE214T01019,Large,2026-12-29,,ind_nifty100list.csv
+INE215B01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE215D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE215F01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE215I01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE216A01030,Large,2026-12-29,,ind_nifty100list.csv
+INE216P01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE217A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE217B01036,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE217G01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE217K01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE217L01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE217S01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE218C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE218G01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE218I01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE219X23014,Unclassified,2026-12-30,,not in any NSE cap list
+INE219Y01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE21UM01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE220B01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE220G01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE220Q01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE220Z01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE221B01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE221H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE221J01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE222F01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE224A01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE224E01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE224E01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE225B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE225D01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE226A01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE226H01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE227B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE227C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE227F01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE227G01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE227J01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE227W01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE228A01035,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE228I01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE229A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE229C01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE229H01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE230A01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE230B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE230R01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE231C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE231F01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE231G01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE232A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE232E01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE232I01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE233A01035,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE233B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE234A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE234I01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE235A01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE235C01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE236A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE236E01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE236G01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE236Y01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE237A01036,Large,2026-12-29,,ind_nifty100list.csv
+INE238A01034,Large,2026-12-29,,ind_nifty100list.csv
+INE238Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE239A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE239C01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE239D01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE239T01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE240C01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE241U01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE241X01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE242A01010,Large,2026-12-29,,ind_nifty100list.csv
+INE242C01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE243D01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE244A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE244B01030,Unclassified,2026-12-29,,not in any NSE cap list
+INE244O01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE245A01021,Large,2026-12-29,,ind_nifty100list.csv
+INE245B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE245I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE246B01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE247C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE247D01039,Unclassified,2026-12-29,,not in any NSE cap list
+INE247M01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE248A01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE249Z01020,Large,2026-12-29,,ind_nifty100list.csv
+INE24H301028,Unclassified,2026-12-30,,not in any NSE cap list
+INE24OJ01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE250A01039,Unclassified,2026-12-29,,not in any NSE cap list
+INE250B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE250K01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE250Z01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE251B01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE251C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE251H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE252A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE253B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE254N01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE255A01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE255D01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE255X01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE255Z01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE256A01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE256C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE256H01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE256Z01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE257A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE258A01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE258B01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE258G01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE258R01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE258Y01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE259A01022,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE25E901019,Unclassified,2026-12-30,,not in any NSE cap list
+INE260B01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE260D01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE260E01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE260R01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE262A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE262H01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE262Z01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE263A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE263M01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE263W01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE264T01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE265B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE265D01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE265F01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE266D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE266F01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE266Y01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE267A01025,Large,2026-12-29,,ind_nifty100list.csv
+INE268B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE268H01044,Unclassified,2026-12-30,,not in any NSE cap list
+INE268L01046,Unclassified,2026-12-30,,not in any NSE cap list
+INE269A01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE269B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE270A01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE270B01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE270I01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE271B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE271C01023,Large,2026-12-29,,ind_nifty100list.csv
+INE272L01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE273D01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE274C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE274F01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE274J01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE274K01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE274V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE274Y01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE275B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE275D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE276A01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE276C01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE276G01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE277A01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE277B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE277C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE278B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE278G01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE278H01035,Unclassified,2026-12-29,,not in any NSE cap list
+INE278M01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE278R01034,Unclassified,2026-12-30,,not in any NSE cap list
+INE278Y01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE279A01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE27V201011,Unclassified,2026-12-30,,not in any NSE cap list
+INE280A01028,Large,2026-12-29,,ind_nifty100list.csv
+INE280B01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE280H01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE281A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE281B01032,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE283A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE283H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE284A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE284B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE284H01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE284S01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE285A01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE285C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE285H01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE285J01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE285K01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE286H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE286N01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE287B01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE287C01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE287Z01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE288A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE288B01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE289A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE289B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE289C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE28GN01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE28SO01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE290A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE290E01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE290S01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE291A01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE291D01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE291E01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE291W01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE292B01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE293601014,Unclassified,2026-12-30,,not in any NSE cap list
+INE293B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE294B01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE294G01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE294Z01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE295A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE295D01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE295F01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE296A01032,Large,2026-12-29,,ind_nifty100list.csv
+INE296C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE296E01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE296G01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE296H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE296Q01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE297H01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE298A01020,Large,2026-12-29,,ind_nifty100list.csv
+INE298G01035,Unclassified,2026-12-29,,not in any NSE cap list
+INE298I01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE298J01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE298W01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE299D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE299N01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE299U01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE2CH301028,Unclassified,2026-12-30,,not in any NSE cap list
+INE2FMX01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE2HJL01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE2HMM01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE2IXO01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE2J8701016,Unclassified,2026-12-30,,not in any NSE cap list
+INE2J9C01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE2KCE01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE2OD001016,Unclassified,2026-12-30,,not in any NSE cap list
+INE2OL601013,Unclassified,2026-12-30,,not in any NSE cap list
+INE2OVN25015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE2PB023011,Unclassified,2026-12-30,,not in any NSE cap list
+INE2PJK01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE2Q7823014,Unclassified,2026-12-30,,not in any NSE cap list
+INE2S5801018,Unclassified,2026-12-30,,not in any NSE cap list
+INE2W6901017,Unclassified,2026-12-30,,not in any NSE cap list
+INE2WCT01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE2WKE01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE301A01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE301D01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE302A01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE302D01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE302V01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE303A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE303R01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE304A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE304D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE304W01038,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE305A01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE305C01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE306A01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE306C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE306L01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE306R01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE307K01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE308A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE308E01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE309M01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE310A01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE310C01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE311M01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE312C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE313L01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE314C01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE314G01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE314H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE314T01033,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE316A01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE316L01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE317F01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE317I01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE317V01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE318A01026,Large,2026-12-29,,ind_nifty100list.csv
+INE318C01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE318D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE319B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE319Y01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE319Z01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE320B01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE320I01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE320J01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE320L01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE320X01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE321M01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE321T01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE322A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE323A01034,Large,2026-12-29,,ind_nifty100list.csv
+INE323B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE323C01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE323I01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE323J01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE324A01032,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE324D01010,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE324L01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE324X01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE325A01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE325C01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE325D01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE326A01037,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE326B01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE326T01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE327G01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE330E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE330H01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE330T01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE331A01037,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE332A01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE332H01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE332S01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE333I01044,Unclassified,2026-12-30,,not in any NSE cap list
+INE334A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE335A01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE335K01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE335W01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE335X01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE335Y01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE336H01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE336X01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE337A01034,Unclassified,2026-12-29,,not in any NSE cap list
+INE337M01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE338A01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE338D01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE338F01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE338H01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE338I01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE338Y01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE340A01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE340Z01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE341H01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE341R01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE342A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE342G01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE342J01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE343B01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE343G01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE343H01029,Large,2026-12-29,,ind_nifty100list.csv
+INE344D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE344S01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE344T01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE345A01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE345H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE346A01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE346W01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE347A01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE347G01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE347W01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE348A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE348B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE348L01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE348N01042,Unclassified,2026-12-30,,not in any NSE cap list
+INE349A01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE349W01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE349X01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE349Y01013,Unclassified,2026-12-29,,not in any NSE cap list
+INE350C01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE350H01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE350Z01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE351A01035,Unclassified,2026-12-29,,not in any NSE cap list
+INE351F01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE351Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE353A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE353H01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE353K01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE354A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE354C01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE355A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE356A01018,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE356B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE356Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE358A01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE358U01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE359B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE359U01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE360C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE360L01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE361B01024,Large,2026-12-29,,ind_nifty100list.csv
+INE361K01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE362A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE362D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE363A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE363L01045,Unclassified,2026-12-30,,not in any NSE cap list
+INE363M01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE364A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE364U01010,Large,2026-12-29,,ind_nifty100list.csv
+INE364Z01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE365B01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE365D01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE365I01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE365O01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE365Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE366A01041,Unclassified,2026-12-30,,not in any NSE cap list
+INE366C01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE366I01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE367G01038,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE368I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE368U01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE369A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE369C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE369I01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE370D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE370E01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE371A01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE371C01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE371P01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE372A01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE372C01037,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE372E01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE372M01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE373A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE373T01047,Unclassified,2026-12-30,,not in any NSE cap list
+INE374B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE375Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE376C01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE376G01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE376Y01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE377E01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE377N01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE377Y01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE378D01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE379A01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE380K01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE382M01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE382T01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE382Z01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE383A01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE383H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE383L01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE384A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE384C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE385C01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE385F01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE385I01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE385O01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE385W01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE386A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE386C01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE386D01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE387A01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE387I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE388A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE388G01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE388Y01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE389C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE389H01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE389K01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE390D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE390G01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE390H01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE391D01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE391J01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE392A01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE392B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE393A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE393P01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE395H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE395N01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE395U01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE397D01024,Large,2026-12-29,,ind_nifty100list.csv
+INE397H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE398A01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE398B01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE398L01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE398R01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE399C01030,Unclassified,2026-12-29,,not in any NSE cap list
+INE399G01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE399K01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE399L01023,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE400A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE400G01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE401H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE402H01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE403F01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE403Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE404A01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE405A01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE405C01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE405E01023,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE405Y01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE406A01037,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE406M01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE409B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE410B01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE410P01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE411B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE411D01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE411F01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE411H01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE411U01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE412C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE412G01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE412U01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE413B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE413D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE413G01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE414A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE414B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE414D01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE414G01012,Large,2026-12-29,,ind_nifty100list.csv
+INE414Y01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE415A01038,Unclassified,2026-12-29,,not in any NSE cap list
+INE415B01044,Unclassified,2026-12-29,,not in any NSE cap list
+INE415D01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE415G01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE415I01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE416A01051,Unclassified,2026-12-29,,not in any NSE cap list
+INE416D01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE417B01040,Unclassified,2026-12-30,,not in any NSE cap list
+INE417C01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE417D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE417T01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE418E01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE418H01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE418L01047,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE418N01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE419A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE419D01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE419M01035,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE419U01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE420B01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE420C01059,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE421A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE421C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE421D01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE423A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE423Y01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE424C01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE424H01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE425B01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE425Y01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE426A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE426D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE426Z01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE427F01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE428Q01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE428V01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE429E01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE429I01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE430N01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE430U01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE431F01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE432A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE432F01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE433T01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE435A01051,Unclassified,2026-12-30,,not in any NSE cap list
+INE435C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE435D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE435G01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE436A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE437A01024,Large,2026-12-29,,ind_nifty100list.csv
+INE437B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE438A01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE438E01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE438K01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE439A01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE439E01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE439T01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE440A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE440G01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE440L01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE440T01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE442D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE442H01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE442P01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE445C01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE445D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE446A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE448G01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE448U01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE448V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE449A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE449C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE449G01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE450D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE450E01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE450G01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE450S01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE450U01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE451A01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE451C01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE451D01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE451F01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE451L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE452L01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE452O01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE453B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE453D01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE454P01035,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE455I01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE455K01017,Large,2026-12-29,,ind_nifty100list.csv
+INE455U01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE456Z01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE457A01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE457F01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE457G01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE457L01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE457P01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE458B01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE458F01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE459A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE459N01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE460C01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE460D01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE460H01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE460Q01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE461B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE461C01038,Unclassified,2026-12-29,,not in any NSE cap list
+INE461D01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE462A01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE463A01038,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE463V01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE464A01036,Unclassified,2026-12-29,,not in any NSE cap list
+INE465A01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE466L01038,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE467B01029,Large,2026-12-29,,ind_nifty100list.csv
+INE467D01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE469A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE470A01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE470Y01017,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE471W01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE472A01039,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE472B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE472M01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE473A01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE473B01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE473D01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE474C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE474E01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE474Q01031,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE475B01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE475E01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE476A01022,Large,2026-12-29,,ind_nifty100list.csv
+INE477A01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE477B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE478D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE479D01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE480C01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE480M01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE481G01011,Large,2026-12-29,,ind_nifty100list.csv
+INE481N01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE481Y01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE481Z01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE482A01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE482B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE482D01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE482J01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE483A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE483B01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE483C01032,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE483S01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE484C01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE484D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE484I01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE484J01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE485A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE485C01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE486A01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE486R01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE486Y01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE488A01050,Unclassified,2026-12-29,,not in any NSE cap list
+INE488B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE488D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE488V01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE489D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE489G01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE489L01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE490G01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE491A01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE491J01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE491V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE492A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE493H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE494B01023,Large,2026-12-29,,ind_nifty100list.csv
+INE495A01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE495B01038,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE495C01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE495P01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE495S01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE497B01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE497D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE497S01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE498A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE498B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE498E01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE498L01015,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE498Q01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE499A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE500A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE500L01026,Unclassified,2026-12-29,,not in any NSE cap list
+INE500X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE501A01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE501F01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE501G01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE501X01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE501Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE503A01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE503B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE505A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE505C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE505M01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE505V01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE505Y01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE506A01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE506D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE506V01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE506W01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE506Z01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE507F01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE508G01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE508K01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE509F01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE510A01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE510W01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE511C01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE511Y01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE512B01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE513A01022,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE514Y01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE515A01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE515C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE515H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE516A01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE517B01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE517F01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE517M01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE518E01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE518X01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE519A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE519C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE519D01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE520A01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE520H01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE520Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE521J01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE522D01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE522F01014,Large,2026-12-29,,ind_nifty100list.csv
+INE523B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE524A01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE524B01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE524L01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE524T01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE525F01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE526B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE526E01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE526G01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE527H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE528A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE528G01035,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE528L01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE529A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE529D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE529F01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE529I01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE530B01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE531A01024,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE531E01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE531F01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE531R01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE531X01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE532F01054,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE533A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE533C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE533D01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE534A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE535D01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE535F01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE536A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE536H01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE536P01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE537F01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE538A01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE539A01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE539B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE540A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE540G01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE540H01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE540L01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE541A01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE542B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE542C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE542F01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE542W01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE542Z01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE543V01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE544A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE544H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE544R01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE545A01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE545H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE545L01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE545U01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE546C01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE546V01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE546Y01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE547B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE547E01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE548A01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE548C01032,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE548Z01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE549A01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE549H01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE550B01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE550C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE550F01049,Unclassified,2026-12-30,,not in any NSE cap list
+INE550H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE551B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE551C01044,Unclassified,2026-12-30,,not in any NSE cap list
+INE551D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE551Q01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE551W01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE552D01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE552U01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE552Z01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE553C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE555B01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE555C01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE555P01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE555Z01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE557A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE557B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE557Z01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE558A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE558D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE558R01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE559A01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE559D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE559N01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE559R01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE560A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE560K01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE561C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE561H01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE561M01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE561T01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE562A01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE562B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE562X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE563J01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE563X01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE564J01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE565A01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE565L01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE565V01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE566K01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE566M01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE567A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE568Z01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE569C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE570A01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE570D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE570L01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE571A01038,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE571B01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE572D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE572E01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE572G01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE572J01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE573A01042,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE573K01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE573R01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE574G01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE574I01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE575C01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE575P01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE575Z01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE576I01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE576O01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE577A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE577D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE577L01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE578A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE579C01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE580P01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE581X01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE583B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE583C01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE583D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE583L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE583R01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE583V01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE584A01023,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE584F01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE585B01010,Large,2026-12-29,,ind_nifty100list.csv
+INE586B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE586E01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE586G01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE586O01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE586V01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE586X01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE587G01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE588G01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE589A01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE590L01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE590T01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE591A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE591D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE591G01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE592A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE592B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE593W01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE594B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE594H01019,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE595R01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE596B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE596F01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE596H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE596I01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE597I01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE597J01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE597L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE597Z01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE598C01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE598D01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE599M01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE600A01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE600K01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE600L01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE600Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE602A01031,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE602G01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE602W01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE603A01013,Unclassified,2026-12-29,,not in any NSE cap list
+INE603J01030,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE605D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE606A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE606N01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE607A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE607D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE608A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE609C01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE610B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE610C01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE610E01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE611A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE611L01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE612J01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE613A01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE613B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE613C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE614A01028,Unclassified,2026-12-29,,not in any NSE cap list
+INE614B01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE614G01033,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE614Z01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE615H01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE615I01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE615P01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE615R01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE616F01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE616N01034,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE616Z01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE617A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE617I01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE618L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE618N01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE618R01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE619A01035,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE619B01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE619I01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE620D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE621H01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE621L01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE622H01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE622W01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE623A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE623B01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE623Y01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE624Z01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE625B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE625G01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE625X01026,Unclassified,2026-12-29,,not in any NSE cap list
+INE626A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE626Z01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE627H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE628A01036,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE629D01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE630A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE630D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE630Y01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE631A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE631R01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE632C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE632Q01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE632X01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE633B01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE634A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE634I01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE634S01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE635A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE635Q01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE635Y01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE636A01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE637C01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE637H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE638A01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE638B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE639B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE639X01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE640A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE640B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE640C01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE640G01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE641C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE641R01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE642C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE642Y01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE642Z01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE643A01035,Unclassified,2026-12-29,,not in any NSE cap list
+INE643K01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE644Q01039,Unclassified,2026-12-30,,not in any NSE cap list
+INE644Y01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE645H01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE645S01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE645W01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE646B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE646C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE646H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE646L01027,Large,2026-12-29,,ind_nifty100list.csv
+INE646X01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE647A01010,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE647O01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE647U01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE648Z01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE650G01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE650K01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE650L01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE651C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE652F01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE652V01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE652Z01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE653C01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE655A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE655B01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE655V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE657B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE658G01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE658T01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE659A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE660A01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE660C01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE661I01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE661T01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE662A01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE663A01033,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE663B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE663F01032,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE664D01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE665A01038,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE665J01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE665L01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE666D01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE666E01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE667G01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE668A01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE668D01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE668F01031,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE668G01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE669A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE669C01036,Large,2026-12-29,,ind_nifty100list.csv
+INE669E01016,Large,2026-12-29,,ind_nifty100list.csv
+INE669R01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE669X01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE670A01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE670C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE670K01029,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE670O01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE671A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE671C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE671H01015,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE671K01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE672A01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE672B01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE673O01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE674K01013,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE676A01027,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE677D01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE679A01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE679V01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE680A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE680Z01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE681B01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE681C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE682M01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE683A01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE683C01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE684B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE684F01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE685A01028,Large,2026-12-29,,ind_nifty100list.csv
+INE685T01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE686A01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE686F01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE686Y01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE687A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE688A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE688D01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE688J01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE688Y01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE689O01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE689W01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE690A01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE691A01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE691G01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE691Z01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE692A01016,Large,2026-12-29,,ind_nifty100list.csv
+INE692B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE692C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE692G01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE692Z01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE693D01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE694A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE694D01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE694E01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE694L01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE694N01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE695B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE696F01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE696K01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE696V01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE697V01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE699B01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE699H01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE700A01033,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE700F01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE701A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE701G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE702C01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE702Y01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE703B01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE703H01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE704B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE704G01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE704H01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE704J01044,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE704P01025,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE704V01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE705C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE705X01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE707A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE707C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE709A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE710A01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE711A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE712B01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE712K01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE713B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE713C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE713R01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE713T01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE715A01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE715B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE715T01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE715Y01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE716A01013,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE716B01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE716D01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE716F01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE717A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE717W01049,Unclassified,2026-12-30,,not in any NSE cap list
+INE718F01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE718H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE718I01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE719F01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE720A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE721A01047,Large,2026-12-29,,ind_nifty100list.csv
+INE721Z01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE722B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE722H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE722J01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE724A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE725A01030,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE725E01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE725G01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE725L01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE726E01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE726G01019,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE726L01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE726V01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE727B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE727S01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE728Z01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE729D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE730A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE731A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE731C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE731F01037,Unclassified,2026-12-29,,not in any NSE cap list
+INE731H01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE731U01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE732A01036,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE732C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE732I01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE732S01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE732W01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE733A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE733E01010,Large,2026-12-29,,ind_nifty100list.csv
+INE734I01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE734N01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE735M01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE735W01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE736A01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE737B01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE737D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE737H01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE737W01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE738I01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE738V01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE739E01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE740D01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE740V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE740X01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE741A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE741K01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE741L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE742B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE742C01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE742F01042,Large,2026-12-29,,ind_nifty100list.csv
+INE743M01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE745B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE745G01043,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE746D01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE747B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE747K01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE748A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE748C01038,Unclassified,2026-12-30,,not in any NSE cap list
+INE748T01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE748Z01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE749A01030,Large,2026-12-29,,ind_nifty100list.csv
+INE749B01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE749Y01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE750A01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE750C01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE750D01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE750M01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE750R01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE751B01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE752E01010,Large,2026-12-29,,ind_nifty100list.csv
+INE752G01015,Unclassified,2026-12-29,,not in any NSE cap list
+INE752H01013,Unclassified,2026-12-29,,not in any NSE cap list
+INE753K01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE753U01022,Unclassified,2026-12-29,,not in any NSE cap list
+INE753W01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE754A01055,Unclassified,2026-12-30,,not in any NSE cap list
+INE754X01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE755Q01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE756C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE756I01012,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE757A01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE757B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE757C01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE757T01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE758A01072,Unclassified,2026-12-30,,not in any NSE cap list
+INE758C01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE758E01017,Large,2026-12-29,,ind_nifty100list.csv
+INE758T01015,Large,2026-12-29,,ind_nifty100list.csv
+INE759A01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE759F01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE759V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE760A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE760F01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE760L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE760W01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE760Y01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE761G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE761H01022,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE761Q01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE761Y01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE763I01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE763M01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE764D01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE764L01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE765D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE765G01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE766P01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE767A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE767C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE768C01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE769A01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE770A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE771A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE771F01041,Unclassified,2026-12-29,,not in any NSE cap list
+INE772T01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE773I01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE774D01024,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE775A01035,Large,2026-12-29,,ind_nifty100list.csv
+INE776C01039,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE776I01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE777F01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE777K01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE778B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE778K01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE780C01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE781A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE781B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE781S01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE782A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE782D01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE782E01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE782X01033,Unclassified,2026-12-29,,not in any NSE cap list
+INE783X01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE784R01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE784W01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE785A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE785M01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE786A01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE786F01031,Unclassified,2026-12-30,,not in any NSE cap list
+INE786W01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE787D01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE788H01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE788J01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE789E01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE790B01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE790G01031,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE791A01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE791B01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE791I01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE792B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE792H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE792I01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE792X01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE792Z01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE793A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE794A01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE794B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE794W01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE795G01014,Large,2026-12-29,,ind_nifty100list.csv
+INE796G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE797F01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE797H01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE798F01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE798K01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE800A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE800H01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE801L01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE801V01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE802B01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE802C01033,Unclassified,2026-12-29,,not in any NSE cap list
+INE802W01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE803D01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE803H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE804H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE804L01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE804W01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE805A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE805C01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE805D01034,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE806A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE806C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE806T01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE807F01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE807K01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE809A01032,Unclassified,2026-12-30,,not in any NSE cap list
+INE809I01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE810G01011,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE811A01038,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE811K01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE812G01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE813A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE813H01021,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE813V01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE814H01029,Large,2026-12-29,,ind_nifty100list.csv
+INE816B01035,Unclassified,2026-12-29,,not in any NSE cap list
+INE817A01050,Unclassified,2026-12-30,,not in any NSE cap list
+INE817H01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE818A01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE818B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE818H01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE818W01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE819A01049,Unclassified,2026-12-30,,not in any NSE cap list
+INE819L01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE819V01029,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE820Y01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE821I01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE822B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE822C01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE822E01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE822G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE823A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE823B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE823G01014,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE824G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE824Q01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE825A01020,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE825V01034,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE826B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE826C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE828A01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE828O01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE829A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE829S01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE830C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE830Q01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE831A01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE832A01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE834I01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE834M01019,Unclassified,2026-12-29,,not in any NSE cap list
+INE835A01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE835B01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE835D01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE835G01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE836A01035,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE836B01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE836F01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE837H01020,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE838B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE838E01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE839E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE839G01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE839M01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE840M01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE840Y01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE841B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE841D01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE841L01016,Unclassified,2026-12-29,,not in any NSE cap list
+INE842C01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE843B01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE843D01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE843L01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE843S01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE844A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE844K01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE844O01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE845D01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE846D01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE847C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE848A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE848E01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE849A01020,Large,2026-12-29,,ind_nifty100list.csv
+INE849C01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE849L01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE850B01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE850D01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE850E01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE850M01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE851I01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE852O01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE854B01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE854D01024,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE854S01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE855A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE855B01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE855C01023,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE855F01042,Unclassified,2026-12-30,,not in any NSE cap list
+INE855R01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE858B01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE858F01012,Unclassified,2026-12-29,,not in any NSE cap list
+INE859A01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE859Q01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE860A01027,Large,2026-12-29,,ind_nifty100list.csv
+INE861B01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE861D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE862Y01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE863B01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE863I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE863T01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE864I01014,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE864J01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE864K01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE864X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE865C01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE865T01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE866K01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE866R01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE867A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE868B01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE869I01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE869T01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE869Y01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE870D01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE870H01013,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE871C01038,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE871H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE871K01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE871L01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE872H01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE872J01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE873D01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE874F01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE874I01013,Unclassified,2026-12-29,,not in any NSE cap list
+INE875B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE875G01048,Unclassified,2026-12-30,,not in any NSE cap list
+INE875R01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE876N01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE877D01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE877F01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE877I01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE877V01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE878A01011,Unclassified,2026-12-29,,not in any NSE cap list
+INE878B01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE878E01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE878H01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE878I01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE878K01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE879A01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE879E01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE879I01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE879K01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE880J01026,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE880L01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE880Y01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE881D01027,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE882A01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE883A01011,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE883C01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE883F01010,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE883N01014,Unclassified,2026-12-29,,not in any NSE cap list
+INE884A01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE884B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE885A01032,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE885E01042,Unclassified,2026-12-30,,not in any NSE cap list
+INE885F01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE885H01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE886A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE886B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE886D01026,Unclassified,2026-12-29,,not in any NSE cap list
+INE887D01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE887E01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE887G01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE888C01040,Unclassified,2026-12-30,,not in any NSE cap list
+INE890C01046,Unclassified,2026-12-30,,not in any NSE cap list
+INE891A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE891B01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE891D01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE893I01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE893J01029,Unclassified,2026-12-29,,not in any NSE cap list
+INE894V01022,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE895B01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE895W01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE896L01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE898Q01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE898S01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE899I01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE899L01030,Unclassified,2026-12-30,,not in any NSE cap list
+INE900B01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE900C01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE900L01028,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE901L01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE901X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE902B01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE903A01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE903D01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE903U01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE906O01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE907A01026,Unclassified,2026-12-30,,not in any NSE cap list
+INE908D01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE908V01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE910A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE910C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE911B01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE912H01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE912L01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE912T01018,Unclassified,2026-12-29,,not in any NSE cap list
+INE913H01037,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE914E01040,Unclassified,2026-12-30,,not in any NSE cap list
+INE914G01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE914M01019,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE915B01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE915K01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE916G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE916U01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE916Y01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE917H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE917I01010,Large,2026-12-29,,ind_nifty100list.csv
+INE917M01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE918I01026,Large,2026-12-29,,ind_nifty100list.csv
+INE918N01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE918Z01012,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE919H01018,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE919I01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE920A01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE920C01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE921B01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE921L01032,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE922A01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE922B01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE922K01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE923A01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE924D01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE924H01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE925C01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE925R01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE926B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE926K01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE926X01010,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE927A01040,Unclassified,2026-12-30,,not in any NSE cap list
+INE927C01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE927D01051,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE927X01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE928C01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE930H01031,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE930P01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE931S01010,Large,2026-12-29,,ind_nifty100list.csv
+INE932A01024,Unclassified,2026-12-29,,not in any NSE cap list
+INE932C01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE932X01026,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE933A01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE933B01012,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE933K01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE933S01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE933X01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE934S01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE935A01035,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE935B01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE935N01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE936B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE937A01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE937C01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE938A01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE938C01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE939A01011,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE939X01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE940H01022,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE942C01045,Unclassified,2026-12-29,,not in any NSE cap list
+INE942G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE943D01017,Unclassified,2026-12-29,,not in any NSE cap list
+INE943P01029,Unclassified,2026-12-30,,not in any NSE cap list
+INE944F01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE945F01025,Unclassified,2026-12-29,,not in any NSE cap list
+INE945H01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE946H01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE947A01014,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE947I01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE947J01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE947N01017,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE947Q01028,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE947T01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE948A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE949H01023,Unclassified,2026-12-29,,not in any NSE cap list
+INE949L01017,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE949P01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE950I01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE950M01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE951D01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE951I01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE951M01037,Unclassified,2026-12-30,,not in any NSE cap list
+INE952H01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE953E01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE953L01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE953O01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE953R01016,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE954E01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE955D01029,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE955I01044,Unclassified,2026-12-30,,not in any NSE cap list
+INE955V01021,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE956G01038,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE956O01016,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE959A01019,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE959C01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE960A01017,Unclassified,2026-12-30,,not in any NSE cap list
+INE960E01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE961D01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE961O01016,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE961Y01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE962C01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE962Y01021,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE963C01033,Unclassified,2026-12-30,,not in any NSE cap list
+INE964H01014,Unclassified,2026-12-30,,not in any NSE cap list
+INE964W01021,Unclassified,2026-12-30,,not in any NSE cap list
+INE965B01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE965H01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE965W01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE966A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE966H01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE967A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE967B01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE967C01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE967G01019,Unclassified,2026-12-30,,not in any NSE cap list
+INE967H01025,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE968D01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE970D01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE970N01027,Unclassified,2026-12-30,,not in any NSE cap list
+INE970X01018,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE972A01020,Unclassified,2026-12-30,,not in any NSE cap list
+INE972X01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE973A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE974B01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE974X01010,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE974Z01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE975G01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE976A01021,Unclassified,2026-12-29,,not in any NSE cap list
+INE976E01023,Unclassified,2026-12-30,,not in any NSE cap list
+INE976G01028,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE976I01016,Large,2026-12-29,,ind_nifty100list.csv
+INE976R01033,Unclassified,2026-12-29,,not in any NSE cap list
+INE976T01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE977Y01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE978A01027,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE978G01016,Unclassified,2026-12-30,,not in any NSE cap list
+INE979A01025,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE979B01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE979R01011,Unclassified,2026-12-30,,not in any NSE cap list
+INE980O01024,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE980Y01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE982B01027,Unclassified,2026-12-29,,not in any NSE cap list
+INE982F01036,Unclassified,2026-12-30,,not in any NSE cap list
+INE982J01020,Mid,2026-12-29,,ind_niftymidcap150list.csv
+INE982V01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE985A01022,Unclassified,2026-12-30,,not in any NSE cap list
+INE985P01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE985S01024,Unclassified,2026-12-30,,not in any NSE cap list
+INE985W01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE986A01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE987A01010,Unclassified,2026-12-30,,not in any NSE cap list
+INE987B01026,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE987S01020,Unclassified,2026-12-29,,not in any NSE cap list
+INE988S01028,Unclassified,2026-12-30,,not in any NSE cap list
+INE989A01032,Unclassified,2026-12-29,,not in any NSE cap list
+INE989C01038,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE991I01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE992I01013,Unclassified,2026-12-30,,not in any NSE cap list
+INE993A01026,Unclassified,2026-12-29,,not in any NSE cap list
+INE994E01018,Unclassified,2026-12-30,,not in any NSE cap list
+INE994V01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE995D01025,Unclassified,2026-12-30,,not in any NSE cap list
+INE995S01015,Micro,2026-12-29,,ind_niftymicrocap250_list.csv
+INE997I01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE997Y01035,Unclassified,2026-12-30,,not in any NSE cap list
+INE998H01012,Unclassified,2026-12-30,,not in any NSE cap list
+INE998I01010,Unclassified,2026-12-29,,not in any NSE cap list
+INE998U01015,Unclassified,2026-12-30,,not in any NSE cap list
+INE999A01023,Small,2026-12-29,,ind_niftysmallcap250list.csv
+INE999K01014,Unclassified,2026-12-30,,not in any NSE cap list

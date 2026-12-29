@@ -26,6 +26,12 @@ dependencies = [
     "uvicorn>=0.34,<1",
 ]
 
+[project.optional-dependencies]
+graph = [
+    "neo4j>=6.4,<7",
+    "openpyxl>=3.1,<4",
+]  # only for the scripts in Neo4J/
+
 [project.scripts]
 finlab-quant = "finlab_quant.cli:main"
 

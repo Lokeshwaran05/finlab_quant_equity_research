@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from datetime import datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 
 from .audit import AuditTrail
 from .config import Settings
+from .groups import GroupTableError, load_memberships
 from .market_calendar import CalendarUnavailableError, MarketCalendar, now_ist
 from .schemas import (
     Decision,
@@ -127,13 +129,16 @@ class RiskEngine:
         snapshot: InstrumentSnapshot,
         day_pnl: float,
         moment: datetime,
+        exposure: Mapping[str, float],
     ) -> RiskReport:
+        """``exposure`` is the capital in other open or approved trades, by ticker."""
         checks = [self.check_drawdown(day_pnl), self._check_session(mode, moment)]
         if decision != "HOLD":
             checks += [
                 self._check_circuits(bounds, snapshot),
                 self._check_capital(bounds),
                 self._check_geometry(decision, bounds),
+                self._check_group(bounds, snapshot.ticker, exposure, moment),
             ]
         reason = self.kill_switch.reason
         checks.insert(
@@ -182,6 +187,48 @@ class RiskEngine:
             passed=0 < notional <= limit,
             detail=f"INR {notional:,.2f} of INR {limit:,.2f}",
         )
+
+    def _check_group(
+        self,
+        bounds: ExecutionBounds,
+        ticker: str,
+        exposure: Mapping[str, float],
+        moment: datetime,
+    ) -> RiskCheck:
+        """Caps the capital in one business group. Longs and shorts add up; they do not net."""
+
+        def result(passed: bool, detail: str, *, warning: bool = False) -> RiskCheck:
+            return RiskCheck(name="MAX_GROUP", passed=passed, detail=detail, warning=warning)
+
+        try:
+            table = load_memberships(self.settings.group_table)
+        except GroupTableError as exc:
+            return result(False, str(exc))
+        if table is None:
+            return result(True, "group unknown: no group table exported", warning=True)
+        groups: dict[str, set[str]] = {}
+        for row in table:
+            if row.since <= moment.date():
+                groups.setdefault(row.symbol, set()).add(row.group)
+
+        def groups_of(name: str) -> set[str]:
+            return groups.get(name.split(":", 1)[-1], set())
+
+        own = groups_of(ticker)
+        if not own:
+            return result(True, "group unknown: not in the exported table", warning=True)
+        limit = self.settings.max_group_exposure_pct
+        parts, passed = [], True
+        for group in sorted(own):
+            held = sum(value for other, value in exposure.items() if group in groups_of(other))
+            total = held + bounds.quantity * bounds.entry_zone[1]
+            pct = total / self.settings.trading_capital_inr * 100.0
+            passed = passed and pct <= limit + 1e-9
+            parts.append(f"{group}: INR {total:,.2f} is {pct:.2f}% of capital (limit {limit:.2f}%)")
+        unknown = sorted(t for t in exposure if not groups_of(t))
+        if unknown:
+            parts.append(f"group unknown for open {', '.join(unknown)}")
+        return result(passed, "; ".join(parts), warning=bool(unknown))
 
     def _check_geometry(self, decision: Decision, bounds: ExecutionBounds) -> RiskCheck:
         low, high = bounds.entry_zone

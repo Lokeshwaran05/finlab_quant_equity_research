@@ -281,6 +281,10 @@ class BrokerAdapter(ABC):
     @abstractmethod
     async def day_pnl(self) -> float: ...
 
+    async def open_positions(self) -> dict[str, float]:
+        """Capital in positions the broker reports, by ticker. Tickets are counted separately."""
+        return {}
+
     @abstractmethod
     async def _submit(self, order: KiteOrderRequest) -> str: ...
 
@@ -424,6 +428,16 @@ class KiteLiveAdapter(BrokerAdapter):
         """Account-wide day P&L on open and closed positions, including manual trades."""
         positions = await self._query(self._kite.positions)
         return float(sum(position["m2m"] for position in positions["net"]))
+
+    async def open_positions(self) -> dict[str, float]:
+        """Account-wide, so manual trades count towards the group limit too."""
+        totals: dict[str, float] = {}
+        for position in (await self._query(self._kite.positions))["net"]:
+            if position["quantity"]:
+                ticker = f"{position['exchange']}:{position['tradingsymbol']}"
+                value = abs(position["quantity"]) * float(position["last_price"])
+                totals[ticker] = totals.get(ticker, 0.0) + value
+        return totals
 
     async def _submit(self, order: KiteOrderRequest) -> str:
         async with self._order_limit:

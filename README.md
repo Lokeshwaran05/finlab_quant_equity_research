@@ -55,6 +55,7 @@ and no way to express a price, a quantity or an approval. Those come from code a
 | `orchestrator.py` | LangGraph workflows, pause and resume, stage ladder |
 | `hitl_gateway.py`, `approvals.py` | Approval queue, CLI and webhook, signatures, tick watcher |
 | `adapters.py`, `market_data.py`, `kite_ticker.py` | Order placement for each mode; bars and live ticks |
+| `groups.py` | Business group of each stock, from the table that the [company graph](Neo4J/README.md) exports |
 | `security.py`, `audit.py`, `store.py` | Injection defence, masking, log redaction, audit log, state |
 
 ### Sector profiles
@@ -246,11 +247,16 @@ Check these yourself. They could not be confirmed against a live account or the 
 
 ## Limitations
 
+- The trading commands need Linux, macOS or WSL: they use a file lock that native Windows lacks. The
+  company graph scripts do run on native Windows.
 - Intraday (MIS) equity trades only. One entry, one stop and one target per trade.
 - A backtest replays one decision time on one day. There is no multi-day portfolio simulator.
 - Masking reduces, but cannot rule out, the LLM recognising a company from its figures.
 - Feeds supply titles and descriptions. PDF attachments are not read.
-- Limits apply per trade and per day. There is no cap on total or per-sector exposure.
+- Limits apply per trade, per day and per business group. There is no cap on total or per-sector
+  exposure. The group limit does not see long-term holdings.
+- A stock whose group nobody has recorded passes the group limit with a warning. Only the Tata group
+  is recorded so far.
 - Simulated P&L uses assumed costs and slippage, and paper positions are lost on restart. The P&L
   in a trade report is before charges.
 - Live daily P&L covers open and closed positions in the account, including manual trades, but not

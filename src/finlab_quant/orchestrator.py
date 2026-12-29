@@ -319,6 +319,7 @@ class Supervisor:
 
     async def _run_risk(self, state: AnalysisState) -> AnalysisState:
         day_pnl = await self._adapter.day_pnl()
+        exposure = await self._exposure()
         technicals, market = _parse_technicals(state), _parse_market(state)
         proposals: list[TradeProposal] = []
         requests: list[ApprovalRequest] = []
@@ -338,6 +339,7 @@ class Supervisor:
                 snapshot=snapshot,
                 day_pnl=day_pnl,
                 moment=self._adapter.data.now(),
+                exposure=exposure,
             )
             self._audit.append("RISK_CHECKS", ticker, to_plain(risk))
             proposal = self._proposal(company, screening, report, thesis, risk)
@@ -359,6 +361,14 @@ class Supervisor:
                     )
                 )
         return self._publish(state["cycle_id"], proposals, requests)
+
+    async def _exposure(self, *, excluding: str = "") -> dict[str, float]:
+        """Other open capital by ticker: the larger of our tickets and the broker's own view."""
+        day = self._adapter.data.now().date()
+        exposure = self.gateway.committed(self.mode, day, excluding=excluding)
+        for ticker, value in (await self._adapter.open_positions()).items():
+            exposure[ticker] = max(value, exposure.get(ticker, 0.0))
+        return exposure
 
     def _publish(
         self, cycle_id: str, proposals: list[TradeProposal], requests: list[ApprovalRequest]
@@ -491,6 +501,7 @@ class Supervisor:
             snapshot=await self._adapter.data.snapshot(ticket.ticker),
             day_pnl=await self._adapter.day_pnl(),
             moment=self._adapter.data.now(),
+            exposure=await self._exposure(excluding=proposal.proposal_id),
         )
         self._audit.append("PRE_TRADE_RISK_CHECKS", proposal.proposal_id, to_plain(risk))
         if risk.passed:

@@ -91,6 +91,15 @@ class Settings(BaseSettings):
     target_reward_risk: float = Field(default=2.0, ge=1)
     stop_volatility_multiple: float = Field(default=1.5, gt=0)
     min_confidence: float = Field(default=0.5, ge=0, le=1)
+    max_group_exposure_pct: float = Field(default=20.0, gt=0, le=100)
+    group_table: Path = Path("Neo4J/exports/company_groups.csv")
+
+    # --- Company graph. Used only by the scripts in Neo4J/, never while trading. ---
+    neo4j_uri: str = "neo4j://127.0.0.1:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: SecretStr | None = None
+    neo4j_database: str = "neo4j"
+    backup_dir: Path | None = None
 
     # --- Session (IST). Square-off is well before 15:15 because exchange closing-auction
     # schedules and broker MIS auto-square-off times have both moved; see README. ---
@@ -171,6 +180,7 @@ class Settings(BaseSettings):
             self.slack_webhook_url,
             self.nse_mcp_url,
             self.nse_mcp_token,
+            self.neo4j_password,
             *self.hitl_approver_keys.values(),
         ]
         return [s.get_secret_value() for s in secrets if s is not None and s.get_secret_value()]

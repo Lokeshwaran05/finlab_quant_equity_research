@@ -1,0 +1,5 @@
+owner_id,owned_id,percent,as_of,source,reviewed,note
+UNLISTED-TATA-SONS,INE467B01029,,,,no,Tata Sons -> TCS: take from the shareholding pattern filed by TCS
+UNLISTED-TATA-SONS,INE155A01022,,,,no,Tata Sons -> TMPV: take from the shareholding pattern filed by TMPV
+INE155A01022,INE142M01025,,,,no,TMPV -> Tata Technologies: take from the shareholding pattern filed by Tata Technologies
+INE976I01016,INE142M01025,,,,no,"Tata Capital -> Tata Technologies: check the holder's exact legal name, it may be a fund and not Tata Capital Ltd"

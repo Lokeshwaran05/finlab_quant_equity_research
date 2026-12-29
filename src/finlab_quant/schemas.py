@@ -209,6 +209,7 @@ class RiskCheck(StrictModel):
     name: str
     passed: bool
     detail: str
+    warning: bool = False  # does not block, but the approver must see it
 
 
 class RiskReport(StrictModel):

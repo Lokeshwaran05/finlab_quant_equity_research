@@ -1,0 +1,23 @@
+name,app_sector
+Automobile and Auto Components,NIFTY_AUTO
+Capital Goods,GENERAL
+Chemicals,GENERAL
+Construction,GENERAL
+Construction Materials,GENERAL
+Consumer Durables,GENERAL
+Consumer Services,GENERAL
+Diversified,GENERAL
+Fast Moving Consumer Goods,NIFTY_FMCG
+Financial Services,NIFTY_BANK (banks only)
+Forest Materials,GENERAL
+Healthcare,NIFTY_PHARMA
+Information Technology,NIFTY_IT
+"Media, Entertainment & Publication",GENERAL
+Metals & Mining,GENERAL
+"Oil, Gas & Consumable Fuels",NIFTY_ENERGY
+Power,NIFTY_ENERGY
+Realty,GENERAL
+Services,GENERAL
+Telecommunication,GENERAL
+Textiles,GENERAL
+Utilities,GENERAL

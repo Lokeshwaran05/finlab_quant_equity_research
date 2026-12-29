@@ -233,6 +233,7 @@ async def _demo(settings: Settings) -> None:
             "hitl_notify_url": None,
             "slack_webhook_url": None,
             "nse_mcp_url": None,
+            "group_table": root / "company_groups.csv",
         }
     )
     console.print("Offline demo: synthetic prices and filings, keyword rules instead of an LLM.\n")
