@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equity dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Equity dashboard</h1>
+  <nav aria-label="Views">
+    <button type="button" data-view="companies" aria-current="page">Companies</button>
+    <button type="button" data-view="indices">Indices</button>
+    <button type="button" data-view="overlap">Overlap</button>
+  </nav>
+  <p id="read-at" role="status">Reading Neo4j…</p>
+  <button type="button" id="reload">Reload</button>
+</header>
+<p id="error" role="alert" hidden></p>
+<main hidden>
+  <section id="companies" aria-label="Companies">
+    <form class="filters">
+      <label>Search <input type="search" id="search" placeholder="Name, symbol or ISIN" autocomplete="off"></label>
+      <label>Index <select id="index"></select></label>
+      <label>Sector <select id="sector"></select></label>
+      <label>Size <select id="cap"></select></label>
+      <button type="reset">Clear filters</button>
+    </form>
+    <div class="split">
+      <div class="side">
+        <h2>Size</h2>
+        <div id="cap-bars" class="bars"></div>
+        <p class="note">From NSE's Nifty 100, Midcap 150, Smallcap 250 and Microcap 250. All others are Unclassified.</p>
+        <h2>Sector</h2>
+        <div id="sector-bars" class="bars"></div>
+        <p id="sector-note" class="note"></p>
+      </div>
+      <div class="list">
+        <h2 id="company-count" aria-live="polite"></h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Company</th><th>Symbol</th><th>Sector</th><th>Size</th><th class="num">Indices</th></tr></thead>
+          <tbody id="company-rows"></tbody>
+        </table></div>
+        <button type="button" id="more">Show more</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="indices" aria-label="Indices" hidden>
+    <form class="filters">
+      <label>Search <input type="search" id="index-search" placeholder="Index name" autocomplete="off"></label>
+      <label>Category <select id="category"></select></label>
+      <button type="reset">Clear filters</button>
+    </form>
+    <h2 id="index-count" aria-live="polite"></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Index</th><th>Category</th><th class="num">Companies</th><th>Largest sector</th></tr></thead>
+      <tbody id="index-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="overlap" aria-label="Overlap" hidden>
+    <form class="filters">
+      <label>First index <select id="first"></select></label>
+      <label>Second index <select id="second"></select></label>
+    </form>
+    <h2 id="overlap-title" aria-live="polite"></h2>
+    <div class="split">
+      <div class="side">
+        <div id="overlap-bars" class="bars"></div>
+        <h2 id="closest-title"></h2>
+        <div id="closest-bars" class="bars"></div>
+        <p class="note">Of all companies in either index, the share that is in both. 100% means the same companies. Pick one to compare.</p>
+      </div>
+      <div class="list">
+        <h2 id="shared-title"></h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Company</th><th>Symbol</th><th>Sector</th><th>Size</th><th class="num">Indices</th></tr></thead>
+          <tbody id="shared-rows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detail-name">
+  <form method="dialog"><button aria-label="Close">Close</button></form>
+  <h2 id="detail-name"></h2>
+  <dl id="detail-facts"></dl>
+  <div id="detail-indices"></div>
+</dialog>
+</body>
+</html>
