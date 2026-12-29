@@ -72,3 +72,21 @@ OPTIONAL MATCH (c)-[r:MEMBER_OF]->(e:Index {name: 'Nifty Energy'}) WHERE r.`to` 
 RETURN x.name AS sector, c.symbol AS symbol, c.name AS company, z.name AS size,
        e IS NOT NULL AS in_nifty_energy
 ORDER BY sector, symbol;
+
+// Which indices have the most companies in common with Nifty Bank? (similarity = share of all companies in either index that is in both)
+MATCH (a:`Index` {name: 'Nifty Bank'})<-[m:MEMBER_OF]-(c:Company)
+WHERE m.`to` IS NULL
+WITH a, collect(c) AS members
+UNWIND members AS c
+MATCH (c)-[n:MEMBER_OF]->(b:`Index`)
+WHERE n.`to` IS NULL AND b <> a
+WITH b, size(members) AS in_a, count(c) AS in_both
+WITH b.name AS other_index, in_both, in_a + COUNT { (b)<-[x:MEMBER_OF]-() WHERE x.`to` IS NULL } - in_both AS in_either
+RETURN other_index, in_both, round(100.0 * in_both / in_either, 1) AS similarity_percent
+ORDER BY similarity_percent DESC, other_index LIMIT 12;
+
+// How many Nifty 50 companies are in each sector?
+MATCH (:`Index` {name: 'Nifty 50'})<-[m:MEMBER_OF]-(c:Company)-[r:IN_SECTOR]->(s:Sector)
+WHERE m.`to` IS NULL AND r.`to` IS NULL
+RETURN s.name AS sector, count(c) AS companies
+ORDER BY companies DESC, sector;

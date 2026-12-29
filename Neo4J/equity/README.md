@@ -1,7 +1,7 @@
 # Equity (Phase 0B)
 
 Everything about the company graph is in this folder: `source/` (the master copy), `schema/`, `queries/`,
-`exports/`, `NSE_index_list.xlsx` and its two own scripts. The shared scripts in `Neo4J/scripts/` load,
+`exports/`, `dashboard/`, `NSE_index_list.xlsx` and its three own scripts. The shared scripts in `Neo4J/scripts/` load,
 verify, export, rebuild and back up both graphs. [Neo4J/README.md](../README.md) explains the setup.
 
 ## Commands
@@ -12,6 +12,7 @@ verify, export, rebuild and back up both graphs. [Neo4J/README.md](../README.md)
 | `uv run --extra graph python Neo4J/scripts/load.py --graph companies` | Writes what changed in `source/` to Neo4j |
 | `uv run --extra graph python Neo4J/scripts/verify.py --graph companies` | Compares `source/` with Neo4j |
 | `uv run --extra graph python Neo4J/scripts/export.py --graph companies` | Writes dated CSVs and `exports/company_groups.csv`, the table the risk check reads |
+| `uv run --extra graph python Neo4J/equity/scripts/dashboard.py` | Opens the dashboard at http://127.0.0.1:8050. Ctrl+C stops it. `--port` picks another port |
 | `uv run --extra graph python Neo4J/equity/scripts/excel.py` | Checks every index against Neo4j and writes `NSE_index_list.xlsx` |
 
 Run the queries in the `indiamarket` database.
@@ -21,6 +22,16 @@ the CSV and the workbook.
 
 **After an NSE index review:** run `refresh.py`, read the changes, run it again with `--apply`, then
 `load.py`, `verify.py`, `export.py` and `excel.py`. If a download fails, it names the files to save by hand.
+
+## Dashboard
+
+A local page that reads the graph and never changes it. Start Neo4j, run `dashboard.py` and open the address.
+
+- **Companies:** search, filter by index, sector and size, and open a company to see all its indices.
+- **Indices:** every loaded index, its number of companies and its largest sector.
+- **Overlap:** the companies two indices share, and the indices most similar to the first.
+
+Only this PC can open it, because it has no login. It shows no prices or index weights: the graph has none.
 
 ## The rules behind the data
 
