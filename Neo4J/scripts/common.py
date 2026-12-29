@@ -29,9 +29,11 @@ GRAPH_DIR = Path(__file__).resolve().parents[1]
 REPO = GRAPH_DIR.parent
 MASTER_ENV = Path.home() / ".secrets" / "master.env"
 SOURCE = GRAPH_DIR / "source"
-RAW = GRAPH_DIR / "raw"
-SCHEMA = GRAPH_DIR / "schema"
 EXPORTS = GRAPH_DIR / "exports"
+FUND_DIR = GRAPH_DIR / "mutual_funds"
+FUND_SOURCE = FUND_DIR / "source"
+FUND_RAW = FUND_DIR / "raw"
+FUND_EXPORTS = FUND_DIR / "exports"
 BATCH = 1_000
 
 
@@ -160,7 +162,7 @@ class OwnsRow(Reviewed):
         return self
 
 
-# Mutual funds. ``source`` names the raw file, which source/raw_manifest.csv describes.
+# Mutual funds. ``source`` names the raw file, which raw_manifest.csv describes.
 
 FundIsin = Annotated[str, Field(pattern=r"^INF[A-Z0-9]{8}\d$")]
 AmfiCode = Annotated[str, Field(pattern=r"^\d+$")]
@@ -394,11 +396,14 @@ LINKS = {
 
 @dataclass(frozen=True)
 class Graph:
-    """One Neo4j database: which setting names it, and which kinds of NODES and LINKS it holds."""
+    """One Neo4j database: which setting names it, and which kinds of NODES and LINKS it holds.
+
+    ``folder`` has its source/, schema/, queries/ and exports/.
+    """
 
     name: str
     setting: str
-    schema: Path
+    folder: Path
     nodes: tuple[str, ...]
     links: tuple[str, ...]
 
@@ -410,14 +415,14 @@ class Graph:
 COMPANIES = Graph(
     "companies",
     "neo4j_database",
-    SCHEMA,
+    GRAPH_DIR,
     ("Company", "Group", "Sector", "Cap", "Index"),
     ("OWNS", "PART_OF", "IN_SECTOR", "HAS_CAP", "MEMBER_OF"),
 )
 FUNDS = Graph(
     "funds",
     "neo4j_fund_database",
-    SCHEMA / "funds",
+    FUND_DIR,
     ("FundHouse", "Scheme", "FundCategory", "Plan"),
     ("OFFERS", "IN_CATEGORY", "HAS_PLAN"),
 )
@@ -472,8 +477,9 @@ def compare(source: Snapshot, graph: Snapshot) -> Difference:
     return result
 
 
-def read_source(folder: Path = SOURCE, graph: Graph = COMPANIES) -> Snapshot:
+def read_source(folder: Path | None = None, graph: Graph = COMPANIES) -> Snapshot:
     """The master copy. Rows that are not reviewed are left out."""
+    folder = folder or graph.folder / "source"
     return _read_companies(folder) if graph is COMPANIES else _read_funds(folder)
 
 
@@ -641,7 +647,7 @@ def connect(graph: Graph = COMPANIES) -> Iterator[Any]:
 
 
 def apply_schema(session: Any, graph: Graph = COMPANIES) -> None:
-    for path in sorted(graph.schema.glob("*.cypher")):
+    for path in sorted((graph.folder / "schema").glob("*.cypher")):
         lines = path.read_text("utf-8").splitlines()
         text = "\n".join(line for line in lines if not line.strip().startswith("//"))
         for statement in filter(None, (part.strip() for part in text.split(";"))):

@@ -17,6 +17,7 @@ openpyxl = pytest.importorskip("openpyxl")
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "Neo4J" / "scripts"))
+sys.path.insert(0, str(REPO / "Neo4J" / "mutual_funds" / "scripts"))
 
 import reconcile as rec  # noqa: E402
 from common import GraphError  # noqa: E402

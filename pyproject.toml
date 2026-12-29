@@ -74,6 +74,7 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106", "S311"]
+"Neo4J/mutual_funds/scripts/*" = ["E402"]  # they first add Neo4J/scripts to the path
 
 [tool.mypy]
 python_version = "3.11"

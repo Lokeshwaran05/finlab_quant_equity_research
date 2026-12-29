@@ -13,6 +13,7 @@ import hashlib
 import io
 import re
 import shutil
+import sys
 import tempfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -21,10 +22,12 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+
 from common import (
+    FUND_RAW,
+    FUND_SOURCE,
     FUNDS,
-    RAW,
-    SOURCE,
     CategoryLabelRow,
     FundCategoryRow,
     FundHouseRow,
@@ -686,21 +689,21 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="write the changes to source/")
     parser.add_argument("--many-ended", action="store_true", help="many plans really did end")
     options = parser.parse_args()
-    folder = RAW / options.raw
+    folder = FUND_RAW / options.raw
     day = date.fromisoformat(options.raw).isoformat()
     for name, (url, _) in OFFICIAL.items():
         if not (folder / name).is_file():
             raise GraphError(f"save {url}\nas {folder / name}\nand run this again")
-    manifest = rows_or_empty("raw_manifest", SOURCE)
+    manifest = rows_or_empty("raw_manifest", FUND_SOURCE)
     if newer := [row.file for row in manifest if row.file.split("/")[0] > options.raw]:
         raise GraphError(f"source/ already uses {newer[0]}, which is newer than {options.raw}")
     navs = parse_nav((folder / NAV_FILE).read_bytes())
     schemes = parse_schemes((folder / SCHEME_FILE).read_bytes())
     circular, rules = parse_categories(folder / SEBI_FILE)
     selection = select(navs, schemes, day)
-    result = refresh(selection, SOURCE, day, options.raw, options.many_ended)
+    result = refresh(selection, FUND_SOURCE, day, options.raw, options.many_ended)
     result["fund_categories"] = fund_categories(
-        read_rows("fund_category_labels"), rules, circular, options.raw
+        read_rows("fund_category_labels", FUND_SOURCE), rules, circular, options.raw
     )
     newest = max(row.day for row in navs.values()).isoformat()
     undated = "The file states no date: this is the download day."
@@ -719,15 +722,15 @@ def main() -> int:
         f"{waiting} waiting for review, {len(selection.skipped)} skipped"
     )
     for name, rows in result.items():
-        before = rows_or_empty(name, SOURCE)
+        before = rows_or_empty(name, FUND_SOURCE)
         fresh = sum(row not in before for row in rows)
         print(f"{name}: {len(rows)} rows, {fresh} new or changed")
-    check_together(result, SOURCE)
+    check_together(result, FUND_SOURCE)
     if not options.apply:
         print("\nNothing written. Run again with --apply to update the source files.")
         return 0
     for name, rows in result.items():
-        write_rows(name, rows)
+        write_rows(name, rows, FUND_SOURCE)
     print("\nSource files updated. Review them, then run load.py and verify.py.")
     return 0
 

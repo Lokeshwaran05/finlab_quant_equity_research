@@ -1,7 +1,7 @@
 # Company and mutual fund graphs (Phases 0B and 0C)
 
 Two graphs, each in its own Neo4j database. The company graph holds who owns whom, and the group,
-sector, size and indices of each company. The [mutual fund graph](#mutual-funds) holds fund houses,
+sector, size and indices of each company. The [mutual fund graph](mutual_funds/README.md) holds fund houses,
 schemes, categories and plans. The files in `source/` are
 the master copy. Neo4j is only a copy of them, so a broken or deleted Neo4j loses nothing: one
 command rebuilds the whole graph from this repository. No AI model is involved.
@@ -56,12 +56,9 @@ database already contains data, it has changed nothing: use `load.py` below, or 
 | `uv run --extra graph python Neo4J/scripts/excel.py` | Checks every index against Neo4j and writes `NSE_index_list.xlsx` |
 | `uv run --extra graph python Neo4J/scripts/backup.py` | Exports, verifies and copies everything, `raw/` included, to `BACKUP_DIR` |
 | `uv run --extra graph python Neo4J/scripts/refresh.py` | Downloads NSE's lists and shows what changed. Add `--apply` to update `source/` |
-| `uv run --extra graph python Neo4J/scripts/refresh_funds.py --raw 2026-12-30` | Reads the AMFI and SEBI files in `raw/2026-12-30/`. Add `--apply` to update `source/` |
-| `uv run --extra graph python Neo4J/scripts/reconcile.py` | Checks raw file, CSV and Neo4j against each other and writes `exports/reconciliation_<date>.xlsx` |
 
-Ready-made questions are in `queries/`. Paste one into the Query tab in Desktop. Choose the right
-database there first: files starting with `fund_` are for the fund database. `fund_queries_later.cypher`
-needs holdings and expense ratios, which are not loaded yet.
+Ready-made questions are in `queries/`. Paste one into the Query tab in Desktop. Everything that is only
+about mutual funds, with its own commands and queries, is in [`mutual_funds/`](mutual_funds/README.md).
 
 **Changing something:** edit the CSV, run `load.py`, `verify.py`, `export.py` and `excel.py`, then commit
 the CSV and the workbook. Never edit data inside Neo4j.
@@ -116,43 +113,6 @@ the CSV and the workbook. Never edit data inside Neo4j.
   Ownership percentages come from the company's shareholding filing.
 - `sectors.csv` also shows which sector the trading app uses. It is a reference: the app does not
   read it.
-
-## Mutual funds
-
-```
-(FundHouse)-[:OFFERS {from, to, source}]->(Scheme)
-(Scheme)-[:IN_CATEGORY {from, to, source, amfi_label}]->(FundCategory)
-(Scheme)-[:HAS_PLAN {from, to, source}]->(Plan)
-```
-
-Stage 1 holds every open-ended equity scheme, ELSS included. Holdings come in stage 2.
-
-- **Official files only.** AMFI's NAV and scheme files, and SEBI's category circular. They are kept
-  unchanged in `raw/<date>/`, which git ignores. `source/raw_manifest.csv` has each file's address,
-  date and SHA-256. A rebuild needs only `source/`.
-- **One scheme has many plans.** "Quant Small Cap Fund" is one scheme. Direct Growth is one plan.
-- **`scheme_id` never changes.** It starts as the lowest AMFI code first seen. Schemes are followed by
-  their plans' codes, so a new name keeps the ID. Old names, codes and category wordings are in
-  `scheme_history.csv`.
-- **A merger** ends the links of the scheme that disappears. If the merged scheme has a new name,
-  `refresh_funds.py` stops and asks which one continues.
-- **The category is AMFI's, never read from the name.** AMFI uses two wordings while it moves to
-  SEBI's rules of February 2026. `fund_category_labels.csv` says what each stands for, and the link
-  keeps AMFI's own words. The older "Sectoral/ Thematic" stays as it is, because AMFI does not say
-  which of the two new categories such a scheme belongs to.
-- **A FundCategory is not a Cap.** "Small Cap Fund" is a kind of fund. "Small" is a company's size.
-- **A plan stops when its NAV is over 7 days older than the newest one in the file.**
-- **Unclear plans wait.** If AMFI's files leave out or contradict a plan's type, its row in
-  `scheme_plans.csv` has `reviewed=no` and a `note`, and it is not loaded. To settle one, fill in `plan`
-  and `option` and set `reviewed` to `yes`, but keep the `note`: it marks the choice as yours. The choice
-  holds while AMFI's own words stay the same. A plan that is already loaded and becomes unclear keeps
-  its last clear values, and `scheme_history.csv` gets an `unclear` row.
-- **The refresh stops, and writes nothing,** if AMFI's two files disagree about a scheme, if a scheme
-  splits in two, or if more than 5% of the plans would end at once. The message says what to do.
-
-**Each month:** save the three files into a new `raw/<date>/` folder (`refresh_funds.py` names any that
-are missing, with addresses), run `refresh_funds.py --raw <date>`, read the changes, run it again with
-`--apply`, then `load.py`, `verify.py`, `export.py` and `reconcile.py`.
 
 ## MAX_GROUP
 

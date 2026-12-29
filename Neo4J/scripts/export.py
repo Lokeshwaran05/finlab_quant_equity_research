@@ -6,7 +6,6 @@ from pathlib import Path
 
 from common import (
     COMPANIES,
-    EXPORTS,
     LINKS,
     NODES,
     GraphError,
@@ -62,7 +61,8 @@ def main() -> int:
         if not compare(read_source(graph=graph), snapshots[-1]).same:
             raise GraphError("Neo4j differs from the source files. Run verify.py, then load.py.")
     for snapshot in snapshots:
-        export(snapshot, EXPORTS, date.today().isoformat())  # noqa: DTZ011 - the user's own day
+        today = date.today().isoformat()  # noqa: DTZ011 - the user's own day
+        export(snapshot, snapshot.graph.folder / "exports", today)
     return 0
 
 

@@ -19,7 +19,10 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from common import EXPORTS, RAW, SOURCE, GraphError, cli, settings
+SHARED = Path(__file__).resolve().parents[2] / "scripts"
+sys.path.insert(0, str(SHARED))
+
+from common import FUND_EXPORTS, FUND_RAW, FUND_SOURCE, GraphError, cli, settings
 
 NAV, SCHEMES, SEBI = "amfi_nav_all.txt", "amfi_scheme_data.csv", "sebi_scheme_categories.pdf"
 NAV_HEADER = """Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;\
@@ -349,7 +352,7 @@ def read_neo4j() -> Tables:
 
 
 def run_verify() -> tuple[int, str]:
-    command = [sys.executable, str(Path(__file__).with_name("verify.py")), "--graph", "funds"]
+    command = [sys.executable, str(SHARED / "verify.py"), "--graph", "funds"]
     done = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
     return done.returncode, done.stdout
 
@@ -750,9 +753,11 @@ def print_summary(result: Result) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", metavar="DATE", help="raw folder; default: newest in the manifest")
-    parser.add_argument("--source", type=Path, default=SOURCE, help="folder with the CSVs")
-    parser.add_argument("--raw-root", type=Path, default=RAW, help="folder with the raw folders")
-    parser.add_argument("--out", type=Path, default=EXPORTS, help="folder for the report")
+    parser.add_argument("--source", type=Path, default=FUND_SOURCE, help="folder with the CSVs")
+    parser.add_argument(
+        "--raw-root", type=Path, default=FUND_RAW, help="folder with the raw folders"
+    )
+    parser.add_argument("--out", type=Path, default=FUND_EXPORTS, help="folder for the report")
     chosen = parser.parse_args()
     csvs = read_csvs(chosen.source)
     day = chosen.raw or max((row["file"][:10] for row in csvs["raw_manifest"]), default="none")

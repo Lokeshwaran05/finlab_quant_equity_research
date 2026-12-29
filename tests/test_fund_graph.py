@@ -13,6 +13,7 @@ from test_company_graph import FakeNeo4j
 
 REPO = Path(__file__).parents[1]
 sys.path.insert(0, str(REPO / "Neo4J" / "scripts"))
+sys.path.insert(0, str(REPO / "Neo4J" / "mutual_funds" / "scripts"))
 
 import common  # noqa: E402
 import load  # noqa: E402
@@ -109,7 +110,7 @@ def decide(folder: Path, what: Any, old: str, new: str) -> None:
 
 
 def test_the_committed_fund_files_are_valid() -> None:
-    snap = read(common.SOURCE)
+    snap = read(common.FUND_SOURCE)
     assert snap.counts()["Scheme"] > 500
     small = {key[0] for key in snap.items["IN_CATEGORY"] if key[1] == "Small Cap Fund"}
     houses = {key[0] for key in snap.items["OFFERS"] if key[1] in small}
