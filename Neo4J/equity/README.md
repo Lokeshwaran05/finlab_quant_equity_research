@@ -15,7 +15,8 @@ verify, export, rebuild and back up both graphs. [Neo4J/README.md](../README.md)
 | `uv run --extra graph python Neo4J/equity/scripts/dashboard.py` | Opens the dashboard at http://127.0.0.1:8050. Ctrl+C stops it. `--port` picks another port |
 | `uv run --extra graph python Neo4J/equity/scripts/excel.py` | Checks every index against Neo4j and writes `NSE_index_list.xlsx` |
 
-Run the queries in the `indiamarket` database.
+Each saved query names its own database, so it works whichever one is selected. Copy one query at a time.
+Start with `queries/sample.cypher`: it lists everything in the graph with all columns, then answers questions.
 
 **Changing something:** edit the CSV, run `load.py`, `verify.py`, `export.py` and `excel.py`, then commit
 the CSV and the workbook.

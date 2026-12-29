@@ -791,6 +791,13 @@ def apply_schema(session: Any, graph: Graph = COMPANIES) -> None:
         text = "\n".join(line for line in lines if not line.strip().startswith("//"))
         for statement in filter(None, (part.strip() for part in text.split(";"))):
             session.run(statement).consume()
+    # Neo4j warns about a name it has never stored, such as "to" before any link has ended, as if it
+    # were misspelled. Registering the names of the model stops that and stores no data.
+    for kind in graph.links:
+        link = LINKS[kind]
+        session.run("CALL db.createRelationshipType($name)", name=kind).consume()
+        for name in (link.key, *link.props):
+            session.run("CALL db.createProperty($name)", name=name).consume()
 
 
 def read_graph(session: Any, graph: Graph = COMPANIES) -> Snapshot:

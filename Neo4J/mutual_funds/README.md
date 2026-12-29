@@ -1,7 +1,7 @@
 # Mutual funds (Phase 0C)
 
 Everything about the mutual fund graph is in this folder: `source/` (the master copy), `raw/`, `schema/`,
-`queries/`, `exports/` and its own scripts. The shared scripts in `Neo4J/scripts/` load, verify,
+`queries/`, `dashboard/`, `exports/` and its own scripts. The shared scripts in `Neo4J/scripts/` load, verify,
 export, rebuild and back up both graphs. [Neo4J/README.md](../README.md) explains the setup.
 
 ```
@@ -42,6 +42,16 @@ funds of quant, HDFC, SBI and Axis on 30 November 2026.
 are missing, with addresses), run `refresh_funds.py --raw <date>`, read the changes, run it again with
 `--apply`, then `load.py`, `verify.py`, `export.py` and `reconcile.py`.
 
+## Dashboard
+
+[dashboard/dashboard.json](dashboard/dashboard.json) is a dashboard for Neo4j Desktop 2. It has five pages:
+Overview, Fund house, Holdings, One fund and One stock. Fund house and the last two have a filter.
+One stock starts with a heatmap that ranks every stock by how many of the loaded funds hold it.
+
+To open it: **Dashboards** in the left sidebar, connect to the local instance, **Import**, and choose the
+file. Its cards read `indiamutualfunds` by name; a different database name must be changed in the file.
+Desktop keeps its own copy. After changing the dashboard there, use **Export file** and save it over this one.
+
 ## Holdings
 
 - **`holdings.csv` has every line of a portfolio,** with its row number in the fund house's sheet. The type
@@ -75,6 +85,7 @@ To add a scheme of a known fund house, add its sheet to `source/portfolio_sheets
 | `uv run --extra graph python Neo4J/scripts/load.py --graph funds` | Writes what changed in `source/` to Neo4j |
 | `uv run --extra graph python Neo4J/scripts/verify.py --graph funds` | Compares `source/` with Neo4j |
 
-Run the queries in the `indiamutualfunds` database: `fund_queries.cypher` (houses, categories, plans),
-`holding_queries.cypher` (who holds what) and `fund_queries_later.cypher`, which mostly needs data that is
-not loaded yet; each query there says what.
+Each saved query names its own database, so it works whichever one is selected. Copy one query at a time.
+Start with `sample.cypher`: it lists everything in the graph with all columns, then answers simple questions.
+`fund_queries.cypher` has houses, categories and plans, `holding_queries.cypher` who holds what, and
+`fund_queries_later.cypher` mostly needs data that is not loaded yet; each query there says what.
