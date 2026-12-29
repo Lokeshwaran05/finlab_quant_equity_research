@@ -50,3 +50,25 @@ RETURN count(c) AS companies_in_no_index;
 // All sectoral indices with their companies, as a picture.
 MATCH (c:Company)-[r:MEMBER_OF]->(i:Index {category: 'Sectoral'}) WHERE r.`to` IS NULL
 RETURN c, r, i LIMIT 300;
+
+// Top 50 small-cap stocks: members of NSE's Nifty Smallcap 50, with their sector.
+MATCH (c:Company)-[r:MEMBER_OF]->(:Index {name: 'Nifty Smallcap 50'}) WHERE r.`to` IS NULL
+OPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL
+RETURN c.symbol AS symbol, c.name AS company, x.name AS sector ORDER BY symbol;
+
+// Adani group stocks: found by name, plus others listed by hand (not checked against filings).
+MATCH (c:Company {listed: true})
+WHERE toLower(c.name) CONTAINS 'adani' OR c.symbol IN ['ACC', 'AMBUJACEM', 'NDTV', 'ORIENTCEM', 'SANGHIIND']
+OPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL
+RETURN c.symbol AS symbol, c.name AS company, x.name AS sector,
+       CASE WHEN toLower(c.name) CONTAINS 'adani' THEN 'name' ELSE 'listed by hand' END AS found_by
+ORDER BY found_by DESC, symbol;
+
+// Energy sector stocks: oil and gas plus power, with size and whether they are in Nifty Energy.
+MATCH (c:Company)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL
+  AND x.name IN ['Oil, Gas & Consumable Fuels', 'Power']
+OPTIONAL MATCH (c)-[k:HAS_CAP]->(z:Cap) WHERE k.`to` IS NULL
+OPTIONAL MATCH (c)-[r:MEMBER_OF]->(e:Index {name: 'Nifty Energy'}) WHERE r.`to` IS NULL
+RETURN x.name AS sector, c.symbol AS symbol, c.name AS company, z.name AS size,
+       e IS NOT NULL AS in_nifty_energy
+ORDER BY sector, symbol;
