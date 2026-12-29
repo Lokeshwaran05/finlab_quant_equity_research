@@ -1,5 +1,7 @@
 """The equity dashboard: what it reads, and who can reach it. No Neo4j needed."""
 
+import json
+import re
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -78,3 +80,14 @@ def test_the_page_is_served_and_may_load_only_its_own_files(path: str) -> None:
 
 def test_other_host_names_are_refused() -> None:
     assert client().get("/api/graph", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_the_neo4j_desktop_dashboard_only_reads_the_company_database() -> None:
+    board = json.loads((dashboard.PAGE / "dashboard.json").read_text("utf-8"))
+    known = {param["key"] for param in board["params"]} | {"input"}
+    for card in (card for page in board["pages"] for card in page["widgets"]):
+        settings = card["settings"]
+        query = settings.get("query") or settings["customQuery"]
+        assert settings["databaseName"] == "indiamarket"
+        assert not re.search(r"\b(CREATE|MERGE|SET|DELETE|REMOVE)\b", query)
+        assert set(re.findall(r"\$(\w+)", query)) <= known, card["title"]

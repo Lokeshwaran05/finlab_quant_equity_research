@@ -1,0 +1,613 @@
+{
+  "version": 2,
+  "title": "Indian equities",
+  "description": "NSE companies, indices, sectors and sizes. No prices or index weights. Database: indiamarket.",
+  "pages": [
+    {
+      "version": 1,
+      "title": "Overview",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Companies",
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company {listed: true})\nRETURN count(c) AS companies",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Indices",
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (i:`Index`)\nRETURN count(i) AS indices",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "In at least one index",
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[m:MEMBER_OF]->(:`Index`) WHERE m.`to` IS NULL\nRETURN count(DISTINCT c) AS companies",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "With a known sector",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[s:IN_SECTOR]->(:Sector) WHERE s.`to` IS NULL\nRETURN count(DISTINCT c) AS companies",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Companies in each sector",
+          "x": 0,
+          "y": 2,
+          "w": 7,
+          "h": 9,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL\nRETURN x.name AS sector, count(c) AS companies\nORDER BY companies, sector DESC",
+            "dimensionKey": "sector",
+            "valueKeys": [
+              "companies"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Companies",
+            "dimensionAxisLabel": ""
+          },
+          "description": "NSE gives an industry only for companies in its broad-based lists. The rest have no sector."
+        },
+        {
+          "version": 1,
+          "title": "Companies by size",
+          "x": 7,
+          "y": 2,
+          "w": 5,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[h:HAS_CAP]->(k:Cap) WHERE h.`to` IS NULL\nWITH k, count(c) AS companies\nRETURN k.name AS size, companies\nORDER BY CASE k.name WHEN 'Large' THEN 1 WHEN 'Mid' THEN 2 WHEN 'Small' THEN 3 WHEN 'Micro' THEN 4 ELSE 5 END",
+            "dimensionKey": "size",
+            "valueKeys": [
+              "companies"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Companies",
+            "dimensionAxisLabel": ""
+          },
+          "description": "Large is Nifty 100, Mid is Midcap 150, Small is Smallcap 250, Micro is Microcap 250. All others are Unclassified."
+        },
+        {
+          "version": 1,
+          "title": "Indices by category",
+          "x": 7,
+          "y": 6,
+          "w": 5,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (i:`Index`)\nRETURN i.category AS Category, count(i) AS Indices\nORDER BY Indices DESC, Category",
+            "compact": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Companies in the most indices",
+          "x": 7,
+          "y": 8,
+          "w": 5,
+          "h": 3,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[m:MEMBER_OF]->(:`Index`) WHERE m.`to` IS NULL\nRETURN c.name AS Company, c.symbol AS Symbol, count(m) AS Indices\nORDER BY Indices DESC, Company LIMIT 50",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "One index",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "All indices",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 11,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (i:`Index`)\nOPTIONAL MATCH (i)<-[m:MEMBER_OF]-(c:Company) WHERE m.`to` IS NULL\nRETURN i.name AS Index, i.category AS Category, count(c) AS Companies\nORDER BY Index",
+            "compact": true,
+            "actions": [
+              {
+                "id": "pick-index",
+                "triggerType": "ON_CELL_CLICK",
+                "columnName": "Index",
+                "actions": [
+                  {
+                    "id": "pick-index-set",
+                    "type": "SET_PARAMETER",
+                    "config": {
+                      "parameterName": "index",
+                      "source": {
+                        "mode": "COLUMN_VALUE",
+                        "columnName": "Index"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "Click the funnel beside an index to see its companies."
+        },
+        {
+          "version": 1,
+          "title": "Index",
+          "x": 5,
+          "y": 0,
+          "w": 4,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "index",
+            "customQuery": "MATCH (i:`Index`) WHERE toLower(i.name) CONTAINS toLower($input)\nRETURN i.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its companies",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:`Index` {name: $index})<-[m:MEMBER_OF]-(c:Company) WHERE m.`to` IS NULL\nRETURN count(c) AS companies",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its sectors",
+          "x": 5,
+          "y": 2,
+          "w": 7,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:`Index` {name: $index})<-[m:MEMBER_OF]-(c:Company) WHERE m.`to` IS NULL\nOPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL\nWITH coalesce(x.name, 'No sector') AS sector, count(c) AS companies\nRETURN sector, companies\nORDER BY companies, sector DESC",
+            "dimensionKey": "sector",
+            "valueKeys": [
+              "companies"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Companies",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Companies in this index",
+          "x": 5,
+          "y": 6,
+          "w": 7,
+          "h": 5,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:`Index` {name: $index})<-[m:MEMBER_OF]-(c:Company) WHERE m.`to` IS NULL\nOPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL\nOPTIONAL MATCH (c)-[h:HAS_CAP]->(k:Cap) WHERE h.`to` IS NULL\nRETURN c.name AS Company, c.symbol AS Symbol, x.name AS Sector, k.name AS Size\nORDER BY toLower(Company)",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "Find companies",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Sector",
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "sector",
+            "customQuery": "MATCH (x:Sector) WHERE toLower(x.name) CONTAINS toLower($input) AND EXISTS { (x)<-[:IN_SECTOR]-() }\nRETURN x.name AS value\nORDER BY value"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Size",
+          "x": 4,
+          "y": 0,
+          "w": 4,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "size",
+            "customQuery": "MATCH (k:Cap) WHERE toLower(k.name) CONTAINS toLower($input)\nRETURN k.name AS value\nORDER BY CASE k.name WHEN 'Large' THEN 1 WHEN 'Mid' THEN 2 WHEN 'Small' THEN 3 WHEN 'Micro' THEN 4 ELSE 5 END"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Companies found",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:Sector {name: $sector})<-[s:IN_SECTOR]-(c:Company)-[h:HAS_CAP]->(:Cap {name: $size})\nWHERE s.`to` IS NULL AND h.`to` IS NULL\nRETURN count(c) AS companies",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Sizes in this sector",
+          "x": 0,
+          "y": 1,
+          "w": 8,
+          "h": 4,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:Sector {name: $sector})<-[s:IN_SECTOR]-(c:Company)-[h:HAS_CAP]->(k:Cap)\nWHERE s.`to` IS NULL AND h.`to` IS NULL\nWITH k, count(c) AS companies\nRETURN k.name AS size, companies\nORDER BY CASE k.name WHEN 'Large' THEN 1 WHEN 'Mid' THEN 2 WHEN 'Small' THEN 3 WHEN 'Micro' THEN 4 ELSE 5 END",
+            "dimensionKey": "size",
+            "valueKeys": [
+              "companies"
+            ],
+            "orientation": "vertical",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "Companies",
+            "dimensionAxisLabel": ""
+          }
+        },
+        {
+          "version": 1,
+          "title": "Companies of this sector and size",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 6,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:Sector {name: $sector})<-[s:IN_SECTOR]-(c:Company)-[h:HAS_CAP]->(:Cap {name: $size})\nWHERE s.`to` IS NULL AND h.`to` IS NULL\nOPTIONAL MATCH (c)-[m:MEMBER_OF]->(:`Index`) WHERE m.`to` IS NULL\nRETURN c.name AS Company, c.symbol AS Symbol, c.isin AS ISIN, count(m) AS Indices\nORDER BY toLower(Company)",
+            "compact": true
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "One company",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "Company",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "company",
+            "customQuery": "MATCH (c:Company)\nWHERE toLower(c.name) CONTAINS toLower($input) OR toLower(c.symbol) CONTAINS toLower($input)\nRETURN c.name AS value\nORDER BY toLower(value) LIMIT 100"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Its indices",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:Company {name: $company})-[m:MEMBER_OF]->(i:`Index`) WHERE m.`to` IS NULL\nRETURN count(i) AS indices",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Details",
+          "x": 0,
+          "y": 1,
+          "w": 6,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company {name: $company})\nOPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL\nOPTIONAL MATCH (c)-[h:HAS_CAP]->(k:Cap) WHERE h.`to` IS NULL\nRETURN c.symbol AS Symbol, c.isin AS ISIN, x.name AS Sector, k.name AS Size",
+            "compact": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "Indices it is in",
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 8,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:Company {name: $company})-[m:MEMBER_OF]->(i:`Index`) WHERE m.`to` IS NULL\nRETURN i.name AS Index, i.category AS Category\nORDER BY Category, Index",
+            "compact": true
+          }
+        },
+        {
+          "version": 1,
+          "title": "As a graph",
+          "x": 5,
+          "y": 3,
+          "w": 7,
+          "h": 8,
+          "settings": {
+            "version": 2,
+            "type": "graph",
+            "databaseName": "indiamarket",
+            "query": "MATCH path = (:Company {name: $company})-[r:MEMBER_OF|IN_SECTOR|HAS_CAP|PART_OF]->()\nWHERE r.`to` IS NULL\nRETURN path",
+            "layout": {
+              "type": "d3Force"
+            }
+          },
+          "description": "Its indices, sector and size."
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "title": "Overlap",
+      "widgets": [
+        {
+          "version": 1,
+          "title": "First index",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "first",
+            "customQuery": "MATCH (i:`Index`) WHERE toLower(i.name) CONTAINS toLower($input)\nRETURN i.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "Second index",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 1,
+          "settings": {
+            "version": 1,
+            "type": "filter",
+            "databaseName": "indiamarket",
+            "entityType": "custom",
+            "parameterName": "second",
+            "customQuery": "MATCH (i:`Index`) WHERE toLower(i.name) CONTAINS toLower($input)\nRETURN i.name AS value\nORDER BY toLower(value)"
+          }
+        },
+        {
+          "version": 1,
+          "title": "In both",
+          "x": 0,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:`Index` {name: $first})<-[m:MEMBER_OF]-(c:Company)-[n:MEMBER_OF]->(:`Index` {name: $second})\nWHERE m.`to` IS NULL AND n.`to` IS NULL\nRETURN count(c) AS in_both",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Only in the first",
+          "x": 4,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[m:MEMBER_OF]->(:`Index` {name: $first}) WHERE m.`to` IS NULL\nAND NOT EXISTS { (c)-[n:MEMBER_OF]->(:`Index` {name: $second}) WHERE n.`to` IS NULL }\nRETURN count(c) AS only_here",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Only in the second",
+          "x": 8,
+          "y": 1,
+          "w": 4,
+          "h": 2,
+          "settings": {
+            "version": 1,
+            "type": "singleValue",
+            "databaseName": "indiamarket",
+            "query": "MATCH (c:Company)-[m:MEMBER_OF]->(:`Index` {name: $second}) WHERE m.`to` IS NULL\nAND NOT EXISTS { (c)-[n:MEMBER_OF]->(:`Index` {name: $first}) WHERE n.`to` IS NULL }\nRETURN count(c) AS only_here",
+            "fontSize": 48,
+            "align": 4
+          }
+        },
+        {
+          "version": 1,
+          "title": "Indices most similar to the first",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 8,
+          "settings": {
+            "version": 1,
+            "type": "bar",
+            "databaseName": "indiamarket",
+            "query": "MATCH (a:`Index` {name: $first})<-[m:MEMBER_OF]-(c:Company) WHERE m.`to` IS NULL\nWITH a, collect(c) AS members\nUNWIND members AS c\nMATCH (c)-[n:MEMBER_OF]->(b:`Index`) WHERE n.`to` IS NULL AND b <> a\nWITH b, size(members) AS in_a, count(c) AS in_both\nWITH b.name AS other, in_both, in_a + COUNT { (b)<-[x:MEMBER_OF]-() WHERE x.`to` IS NULL } - in_both AS in_either\nWITH other, round(100.0 * in_both / in_either, 1) AS similarity\nORDER BY similarity DESC, other LIMIT 12\nRETURN other, similarity\nORDER BY similarity, other DESC",
+            "dimensionKey": "other",
+            "valueKeys": [
+              "similarity"
+            ],
+            "orientation": "horizontal",
+            "barArrangement": "grouped",
+            "scaleType": "linear",
+            "showLegend": false,
+            "valueAxisLabel": "% in both",
+            "dimensionAxisLabel": ""
+          },
+          "description": "Of all companies in either index, the percent that is in both. 100 means the same companies."
+        },
+        {
+          "version": 1,
+          "title": "Companies in both",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 8,
+          "settings": {
+            "version": 1,
+            "type": "table",
+            "databaseName": "indiamarket",
+            "query": "MATCH (:`Index` {name: $first})<-[m:MEMBER_OF]-(c:Company)-[n:MEMBER_OF]->(:`Index` {name: $second})\nWHERE m.`to` IS NULL AND n.`to` IS NULL\nOPTIONAL MATCH (c)-[s:IN_SECTOR]->(x:Sector) WHERE s.`to` IS NULL\nOPTIONAL MATCH (c)-[h:HAS_CAP]->(k:Cap) WHERE h.`to` IS NULL\nRETURN c.name AS Company, c.symbol AS Symbol, x.name AS Sector, k.name AS Size\nORDER BY toLower(Company)",
+            "compact": true
+          }
+        }
+      ]
+    }
+  ],
+  "params": [
+    {
+      "version": 1,
+      "key": "index",
+      "type": "string",
+      "initialValue": "Nifty 50"
+    },
+    {
+      "version": 1,
+      "key": "sector",
+      "type": "string",
+      "initialValue": "Information Technology"
+    },
+    {
+      "version": 1,
+      "key": "size",
+      "type": "string",
+      "initialValue": "Large"
+    },
+    {
+      "version": 1,
+      "key": "company",
+      "type": "string",
+      "initialValue": "HDFC Bank Ltd."
+    },
+    {
+      "version": 1,
+      "key": "first",
+      "type": "string",
+      "initialValue": "Nifty 50"
+    },
+    {
+      "version": 1,
+      "key": "second",
+      "type": "string",
+      "initialValue": "Nifty Bank"
+    }
+  ]
+}
