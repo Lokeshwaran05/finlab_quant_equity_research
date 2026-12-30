@@ -220,6 +220,25 @@ def test_a_stock_leaving_and_rejoining_an_index_keeps_both_periods(tmp_path: Pat
     assert len(neo4j.items["MEMBER_OF"]) == 3
 
 
+def test_a_refresh_keeps_groups_that_were_added_by_hand(tmp_path: Path) -> None:
+    files = nse_files(
+        ind_nifty50list=[listing("AAA", "INE000A01011")],
+        ind_nifty_tatalist=[listing("BBB", "INE000B01019")],
+    )
+    apply(tmp_path, files, "2026-01-01")
+    by_hand = {"company_id": "INE000A01011", "group": "Adani", "from": DAY, "source": "x"}
+    row = common.PartOfRow.model_validate({**by_hand, "reviewed": "yes", "note": "AAA Ltd."})
+    members = common.read_rows("group_members", tmp_path)
+    common.write_rows("group_members", [*members, row], tmp_path)
+    common.write_rows("groups", [common.GroupRow(name=n) for n in ("Adani", "Tata")], tmp_path)
+    files["ind_nifty_tatalist.csv"] = []  # leaving NSE's Tata list still ends a Tata row
+    apply(tmp_path, files, "2026-04-01")
+    after = {r.group: r for r in common.read_rows("group_members", tmp_path)}
+    assert after["Adani"] == row
+    assert after["Tata"].end == "2026-04-01"
+    assert [g.name for g in common.read_rows("groups", tmp_path)] == ["Adani", "Tata"]
+
+
 def test_an_isin_change_does_not_create_a_second_company(tmp_path: Path) -> None:
     apply(tmp_path, nse_files(ind_nifty50list=[listing("AAA", "INE000A01011")]), "2026-01-01")
     apply(tmp_path, nse_files(ind_nifty50list=[listing("AAA", "INE000A01029")]), "2026-04-01")
