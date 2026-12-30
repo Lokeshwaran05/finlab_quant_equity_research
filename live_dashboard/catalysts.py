@@ -62,6 +62,7 @@ MAX_RULE_DOCUMENTS = 50  # keyword rules are cheap, so a busy day is not cut off
 MAX_SOURCES = 10  # kept on a catalyst
 MAX_HEADLINE_NAMES = 2  # a headline naming more companies is a round-up
 MAX_ATTACHMENTS = 5  # per company
+MAX_JUDGED = 500  # of Claude's answers kept for repeated scans
 MAX_ATTACHMENT_BYTES = 5_000_000
 MAX_ATTACHMENT_CHARS = 12_000
 ATTACHMENT_TIMEOUT = 15.0
@@ -391,14 +392,24 @@ class SubjectRules:
 
 
 class _ClaudeScreener:
+    """Claude, asked once about the same texts: repeated scans must not repeat the cost."""
+
     reads_attachments = True
 
     def __init__(self, reasoner: ClaudeReasoner) -> None:
         self.name = reasoner.name
         self._reasoner = reasoner
+        self._judged: dict[tuple[str, str, tuple[str, ...]], ScreenerOutput] = {}
 
     async def screen(self, context: ScreeningContext) -> ScreenerOutput:
-        return await self._reasoner.screen(context)
+        key = (context.label, context.sector, context.fenced_documents)
+        if (known := self._judged.get(key)) is not None:
+            return known
+        output = await self._reasoner.screen(context)
+        if len(self._judged) >= MAX_JUDGED:
+            del self._judged[next(iter(self._judged))]  # the oldest
+        self._judged[key] = output
+        return output
 
 
 def build_screener(settings: Settings) -> tuple[Screener, str | None]:

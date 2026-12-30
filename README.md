@@ -193,6 +193,23 @@ This opens a local page at <http://localhost:8000>. It lists stocks with materia
 hours, with prices, fundamentals and technicals. It is separate from trading and places no orders.
 Tick **Replay / Dry-Run Mock Mode** to try it with made-up data and no connections.
 
+**Live window.** The latest scan is kept in memory, so opening the page shows its suggestions at once.
+While the page is in view, prices and buy statuses are renewed every `SCAN_WATCH_SECONDS` (60) during
+market hours, and a new scan runs every `SCAN_REFRESH_MINUTES` (5). Changes such as "INFY: Wait for
+pullback → In buy zone" are listed. Hiding the page or pressing **Pause** stops it. These automatic
+scans write no report and start no paper trades: only a scan you start with the button does. Levels
+from an earlier day show as "Expired".
+
+Connections stay open between scans. Price history, corporate actions, sector P/E and fundamentals are
+reused for up to 30 minutes; prices and news are always fetched.
+
+**How long does it take?** This times every connection, then a first and a repeated scan. It saves
+nothing and does not call Claude:
+
+```bash
+uv run --extra graph finlab-quant scan-check
+```
+
 Its code is in [`live_dashboard/`](live_dashboard/), with its tests in `tests/test_scan_*.py`. It uses
 the shared settings, feeds, calendar, indicators and risk rules in `src/finlab_quant/`.
 
@@ -205,6 +222,8 @@ the shared settings, feeds, calendar, indicators and risk rules in `src/finlab_q
 | `screener.py`, `technicals.py`, `fundamentals.py` | Agent 2: prices, ATR levels, ratio checks |
 | `pipeline.py` | The LangGraph run of both agents |
 | `trades.py` | Paper-trade tracking |
+| `watch.py` | The live window: ready results and minute-by-minute renewal |
+| `checkup.py` | `scan-check`: how long each connection and a scan take |
 | `server.py`, `web/` | FastAPI server, live log stream and the page |
 
 1. **Agent 1** reads the chosen index from the Neo4j company graph and matches the last 24 hours of
@@ -233,6 +252,7 @@ stocks with no news of their own, at most 10 per sector (alphabetically).
 | `NSE_LIVE_MCP_URL` | Current price | n/a |
 | `NSE_MCP_URL` | Technicals, sector P/E, price levels | n/a |
 | `TICKERTAPE_MCP_URL` and a sign-in | Tickertape news and fundamentals | n/a, and no buy setups |
+| `SCAN_WATCH_SECONDS`, `SCAN_REFRESH_MINUTES` | How often the live window renews | 60 and 5 |
 | `SCAN_OFFICIAL_FEEDS`, `SCAN_NEWS_FEEDS` | Releases and newspapers | Built-in lists |
 | `LLM_MODEL` and `ANTHROPIC_API_KEY` | Claude reads filings and attachments | Keyword rules, which cannot judge size |
 
@@ -259,7 +279,7 @@ Buy, target and stop prices appear only for good news with a "Good" verdict and 
 use the last completed daily close and its average daily range (ATR): buy from 0.25 ATR below to 0.10
 above, stop 1.5 ATR below that zone, target at twice the risk. They are rules, not forecasts.
 
-**Paper trades.** Each buy setup of a live scan is followed on the day of the scan as a paper trade;
+**Paper trades.** Each buy setup of a live scan you start is followed on the day of the scan as a paper trade;
 no order is placed. It starts when a live price stamped after the scan is inside the buy zone, and is
 dropped if the stop is reached first or the day ends. It ends at the target or the stop, booked at
 those signal levels rather than the price seen, or else at that day's close. The quantity follows

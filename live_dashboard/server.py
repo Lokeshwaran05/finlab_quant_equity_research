@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager, suppress
@@ -16,7 +17,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import uvicorn
-from fastapi import FastAPI, Header, Request
+from fastapi import FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -27,9 +28,9 @@ from finlab_quant.market_calendar import now_ist
 from finlab_quant.schemas import to_plain
 from finlab_quant.security import configure_logging
 
-from .catalysts import FilingArchive, collect
+from .catalysts import FilingArchive, Screener, build_screener, collect
 from .graph import load_settings, read_index_names
-from .mcp_tools import open_tools
+from .mcp_tools import ToolPool, open_tools
 from .mock import mock_sources
 from .mock_trades import mock_trades
 from .models import Event, EventKind, Level, ScanError, ScanResult
@@ -40,16 +41,20 @@ from .pipeline import (
     live_sources,
     load_result,
     run_scan,
+    save_latest,
     save_result,
 )
 from .report import to_markdown
 from .screener import refresh_status
 from .trades import CLOSED, Tracker, TradeBook, trades_from
+from .watch import Watch, reprice
 
 log = logging.getLogger(__name__)
 WEB = Path(__file__).parent / "web"
 HOST = "127.0.0.1"  # this PC only: the page has no login
 KEEP_ALIVE_SECONDS = 15.0
+INDEX_NAMES_SECONDS = 600.0  # the graph changes when a script loads it, not by the minute
+MAX_RUNS = 4  # whose log can still be read
 SourceFactory = Callable[[Mode, datetime], Sources]
 
 
@@ -63,7 +68,10 @@ class ScanRequest(BaseModel):
 class Run:
     """One scan and its event history, so a page that connects late still sees everything."""
 
-    def __init__(self, mode: Mode, index: str) -> None:
+    def __init__(self, mode: Mode, index: str, *, automatic: bool = False) -> None:
+        # Started by the live window, not by a person: it leaves no report and no paper trades.
+        self.automatic = automatic
+        self.task: asyncio.Task[None] | None = None
         self.id, self.mode, self.index = uuid.uuid4().hex[:12], mode, index
         self.events: list[Event] = []
         self.result: ScanResult | None = None
@@ -137,9 +145,16 @@ def create_app(
     current: list[Run] = []
     book = TradeBook(settings)
     tracker = Tracker(settings, book)
+    pool = ToolPool(settings)
+    judge: list[tuple[Screener, str | None]] = []  # one for all scans, so it can remember
+    names: list[tuple[float, list[str]]] = []
 
     def default_sources(mode: Mode, now: datetime) -> Sources:
-        return mock_sources(settings, now) if mode == "mock" else live_sources(settings, store)
+        if mode == "mock":
+            return mock_sources(settings, now)
+        if not judge:
+            judge.append(build_screener(settings))
+        return live_sources(settings, store, pool, judge[0])
 
     sources_for = make_sources or default_sources
 
@@ -167,10 +182,12 @@ def create_app(
         if settings.scan_track_seconds:
             background.append(asyncio.create_task(follow()))
         yield
+        await watch.close()
         for task in (*tasks, *background):
             task.cancel()
             with suppress(asyncio.CancelledError):
                 await task
+        await pool.close()
 
     app = FastAPI(
         title="Daily scan", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
@@ -187,6 +204,10 @@ def create_app(
             and urlsplit(origin).netloc != request.headers.get("host")
         ):
             return JSONResponse({"error": "another website may not start a scan"}, 403)
+        # A GET carries no Origin, but watching starts scans too, so ask where it comes from.
+        site = request.headers.get("sec-fetch-site", "same-origin")
+        if request.url.path.startswith("/api/") and site not in ("same-origin", "none"):
+            return JSONResponse({"error": "another website may not use this page"}, 403)
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'"
@@ -233,6 +254,16 @@ def create_app(
             },
         }
 
+    async def known_indices() -> list[str]:
+        if names and time.monotonic() - names[0][0] < INDEX_NAMES_SECONDS:
+            return names[0][1]
+        try:
+            found = await asyncio.to_thread(index_names, settings)
+        except ScanError:
+            return []
+        names[:] = [(time.monotonic(), found)]
+        return found
+
     async def record(run: Run, result: ScanResult) -> None:
         try:
             added = await book.add(trades_from(result))
@@ -251,12 +282,9 @@ def create_app(
 
     @app.get("/api/state")
     async def state() -> dict[str, Any]:
-        try:
-            indices = await asyncio.to_thread(index_names, settings)
-        except ScanError:
-            indices = []
-        run = current[0] if current else None
-        latest = {mode: load_result(settings, mode) for mode in ("live", "mock")}
+        indices = await known_indices()
+        run = next((run for run in current if not run.automatic), None)
+        latest = {"live": watch.latest(), "mock": latest_mock[0]}
         return {
             "running": run is not None,
             "run_id": run.id if run else None,
@@ -265,6 +293,7 @@ def create_app(
             "default_index": settings.scan_index,
             "latest": {mode: to_plain(r) if r else None for mode, r in latest.items()},
             "trades_today": trades_today(),
+            "watch_seconds": settings.scan_watch_seconds,
             "live_ready": {
                 "graph": bool(indices),
                 "prices": settings.nse_live_mcp_url is not None,
@@ -280,11 +309,18 @@ def create_app(
             now = now_ist()
             sources = sources_for(run.mode, now)
             result = await run_scan(run.id, run.mode, run.index, sources, run.emit, now)
-            path = save_result(result, settings, to_markdown(result))
-            run.emit("result", f"Report saved: {path.as_posix()}")
-            if run.mode == "live":
-                await record(run, result)
+            if run.automatic:
+                save_latest(result, settings)
+            else:
+                path = save_result(result, settings, to_markdown(result))
+                run.emit("result", f"Report saved: {path.as_posix()}")
+                if run.mode == "live":
+                    await record(run, result)
             run.result = result
+            if run.mode == "mock":
+                latest_mock[0] = result
+            elif not run.automatic:
+                watch.offer(result)
         except ScanError as exc:
             run.failure = str(exc)
             run.emit("run", run.failure, level="error")
@@ -293,21 +329,73 @@ def create_app(
             run.failure = f"The scan failed ({type(exc).__name__}). See the terminal for details."
             run.emit("run", run.failure, level="error")
         finally:
-            current.clear()
+            if run.result is None and run.failure is None:
+                run.failure = "The scan was stopped."
+            current.remove(run)
             run.finish()
+
+    def start(run: Run) -> asyncio.Task[None]:
+        current.append(run)
+        while len(runs) >= MAX_RUNS:
+            del runs[next(iter(runs))]
+        runs[run.id] = run
+        run.task = asyncio.create_task(execute(run))
+        tasks.add(run.task)
+        run.task.add_done_callback(tasks.discard)
+        return run.task
+
+    async def automatic_scan(index: str) -> ScanResult:
+        while current:  # a scan someone started goes first
+            running = current[0]
+            if running.task is not None:
+                await asyncio.wait({running.task})
+            if running.mode == "live" and running.index == index and running.result:
+                return running.result
+        run = Run("live", index, automatic=True)
+        await asyncio.wait({start(run)})
+        if run.result is None:
+            raise ScanError(run.failure or "The scan failed.")
+        return run.result
+
+    async def new_prices(result: ScanResult, now: datetime) -> ScanResult:
+        async with pool.open(_discard) as tools:
+            return await reprice(result, tools, now)
+
+    latest_mock = [load_result(settings, "mock")]
+    watch = Watch(
+        settings,
+        scan=automatic_scan,
+        reprice=new_prices,
+        market_open=tracker.market_open,
+        saved=load_result(settings, "live"),
+        now=lambda: now_ist(),
+    )
 
     @app.post("/api/scan", status_code=202)
     async def scan(body: ScanRequest) -> Response:
-        if current:
+        running = current[0] if current else None
+        if running is not None and not running.automatic:
             return JSONResponse({"error": "a scan is already running"}, 409)
+        if running is not None and running.task is not None:
+            if (running.mode, running.index) == (body.mode, body.index):
+                running.automatic = False  # the person's from here on, with report and trades
+                return JSONResponse({"run_id": running.id}, 202)
+            running.task.cancel()
+            await asyncio.wait({running.task})
+            if current:
+                return JSONResponse({"error": "a scan is already running"}, 409)
         run = Run(body.mode, body.index)
-        current.append(run)
-        runs.clear()  # only the newest run can be replayed
-        runs[run.id] = run
-        task = asyncio.create_task(execute(run))
-        tasks.add(task)
-        task.add_done_callback(tasks.discard)
+        start(run)
         return JSONResponse({"run_id": run.id}, 202)
+
+    @app.get("/api/live")
+    async def live(index: str = Query(min_length=1, max_length=100)) -> Response:
+        """Watch an index: open only while the page is in view."""
+        if not settings.scan_watch_seconds:
+            return JSONResponse({"error": "live updates are off (SCAN_WATCH_SECONDS=0)"}, 404)
+        if watch.full():
+            return JSONResponse({"error": "too many pages are open"}, 429)
+        return StreamingResponse(watch.stream(index), media_type="text/event-stream")
 
     @app.get("/api/runs/{run_id}/events")
     async def events(run_id: str, last_event_id: str = Header(default="0")) -> Response:

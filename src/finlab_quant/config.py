@@ -106,6 +106,9 @@ class Settings(BaseSettings):
     )
     scan_index: str = "Nifty 50"
     scan_poll_minutes: int = Field(default=15, ge=0, le=240)  # 0 switches collection off
+    # While the page is in view: prices this often, and a new scan this often. 0 seconds: off.
+    scan_watch_seconds: int = Field(default=60, ge=0, le=900)
+    scan_refresh_minutes: int = Field(default=5, ge=1, le=240)
     # Live price checks for paper trades while the market is open. 0 switches tracking off.
     scan_track_seconds: int = Field(default=60, ge=0, le=900)
     news_lookback_hours: int = Field(default=72, ge=1, le=24 * 120)

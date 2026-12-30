@@ -372,6 +372,14 @@ def serve(monkeypatch: pytest.MonkeyPatch, mcp: MCPServer) -> None:
     monkeypatch.setattr(mcp_tools, "_connector", connector)
 
 
+def allow(monkeypatch: pytest.MonkeyPatch, *tools: str) -> None:
+    monkeypatch.setattr(
+        mcp_tools,
+        "ALLOWED_TOOLS",
+        {server: names | set(tools) for server, names in mcp_tools.ALLOWED_TOOLS.items()},
+    )
+
+
 async def test_calls_failures_and_secrets(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     mcp = MCPServer("nse")
 
@@ -388,6 +396,7 @@ async def test_calls_failures_and_secrets(monkeypatch: pytest.MonkeyPatch, tmp_p
         return "SERVER-SECRET-TEXT"
 
     serve(monkeypatch, mcp)
+    allow(monkeypatch, "broken", "garbled", "missing")
     log = Log()
     options = settings(
         nse_live_mcp_url="https://live.example/mcp?key=URLKEY",
@@ -439,6 +448,7 @@ async def test_timeout_is_retried_once(
         return "{}"
 
     serve(monkeypatch, mcp)
+    allow(monkeypatch, "quote")
     monkeypatch.setattr(mcp_tools, "CALL_TIMEOUT", 0.2)
     async with open_tools(settings(nse_mcp_url="https://h.example/mcp"), Log()) as tools:
         if works:

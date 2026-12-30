@@ -7,7 +7,7 @@ const MOCK_KEY = "dailyScan.mock";
 const THEME_KEY = "dailyScan.theme";
 const EMPTY_NO_SCAN = "No scan yet. Press Run Daily Scan Now.";
 const EMPTY_NO_NEWS = "No tracked stock had material news in the last 24 hours.";
-const NO_TRADES_LIVE = "No closed paper trades yet. Each live scan's buy setups are followed during market hours while this page's server runs.";
+const NO_TRADES_LIVE = "No closed paper trades yet. The buy setups of each live scan you start are followed during market hours while this page's server runs.";
 const NO_TRADES_MOCK = "No closed sample trades yet.";
 const NO_BANK_ROCE = new Set(["BANK", "NBFC", "OTHER_FINANCIAL"]);
 const DEBT_NOT_USED = {
@@ -302,6 +302,13 @@ let tradesToday = null;   // trades_today from /api/state, when the server sends
 let pnlMode = "net";      // "net" or "gross"
 let calYear = null;
 
+let liveSource = null;    // open EventSource of the live window
+let livePaused = false;
+let liveState = null;     // the server's last "state" event
+let liveNextAt = 0;       // when the next refresh is due, in this page's clock
+let liveProblem = null;   // why nothing is being watched, if that is unexpected
+const MAX_CHANGES = 8;
+
 // ---- Mode, status and errors ----
 
 const modeNow = () => ($("mock").checked ? "mock" : "live");
@@ -564,6 +571,7 @@ function showResult(result) {
       return tr;
     }));
   }
+  renderPicks();
   updateBanner();
 }
 
@@ -579,6 +587,7 @@ function showEmpty() {
     setAgent("agent2", "idle");
   }
   tableMessage(EMPTY_NO_SCAN);
+  renderPicks();
   updateBanner();
 }
 
@@ -590,7 +599,10 @@ function showLatest() {
 
 function onModeChange() {
   saveMock($("mock").checked);
+  $("live-changes").replaceChildren();
+  $("live-changes").hidden = true;
   showLatest();
+  syncLive();
   loadTrades();
 }
 
@@ -695,10 +707,124 @@ function joinActiveRun(s) {
   attach(s.run_id);
 }
 
+// ---- Live window: the server renews prices and scans only while this stream is open ----
+
+const clock = (iso) => new Date(timeOf(iso)).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+
+function liveWanted() {
+  return modeNow() === "live" && !livePaused && document.visibilityState === "visible" && state?.watch_seconds > 0;
+}
+
+function closeLive() {
+  if (liveSource) liveSource.close();
+  liveSource = null;
+  liveState = null;
+}
+
+function syncLive() {
+  const index = $("index").value;
+  if (liveSource && (!liveWanted() || liveSource.index !== index)) closeLive();
+  if (!liveSource && liveWanted()) {
+    liveProblem = null;
+    const src = new EventSource(`/api/live?index=${encodeURIComponent(index)}`);
+    src.index = index;
+    liveSource = src;
+    src.addEventListener("result", (e) => {
+      const result = parseData(e.data);
+      if (!result || src !== liveSource) return;
+      latest.live = result;
+      showResult(result);
+    });
+    src.addEventListener("state", (e) => {
+      const told = parseData(e.data);
+      if (!told || src !== liveSource) return;
+      liveState = told;
+      liveNextAt = Date.now() + (told.next_in ?? 0) * 1000;
+      addChanges(told);
+      renderLiveStatus();
+    });
+    src.onerror = () => {
+      if (src !== liveSource) return;
+      liveState = null;
+      if (src.readyState === EventSource.CLOSED) {
+        liveSource = null;
+        liveProblem = "Live updates stopped. Reload the page to start them again.";
+      } else {
+        liveProblem = "Connection lost, trying again…";
+      }
+      renderLiveStatus();
+    };
+    src.onopen = () => {
+      liveProblem = null;
+      renderLiveStatus();
+    };
+  }
+  renderLiveStatus();
+}
+
+function addChanges(told) {
+  const list = $("live-changes");
+  for (const text of told.changes ?? []) {
+    list.prepend(el("li", {}, el("time", { textContent: clock(told.time) }), el("span", { textContent: text })));
+  }
+  while (list.childElementCount > MAX_CHANGES) list.lastElementChild.remove();
+  list.hidden = list.childElementCount === 0;
+}
+
+function renderLiveStatus() {
+  const mock = modeNow() === "mock";
+  const s = liveState;
+  let text = "Connecting…";
+  let dot = "";
+  if (mock) text = "Sample data, not live";
+  else if (!state?.watch_seconds) text = "Live updates are switched off";
+  else if (livePaused) text = "Paused";
+  else if (liveProblem) { text = liveProblem; dot = "bad"; }
+  else if (s?.phase === "scanning") { text = "Scanning news and prices…"; dot = "busy"; }
+  else if (s?.phase === "pricing") { text = "Updating prices…"; dot = "busy"; }
+  else if (s) {
+    const left = Math.max(0, Math.ceil((liveNextAt - Date.now()) / 1000));
+    text = `${s.market_open ? "Live" : "Market closed, last prices"} · checked ${clock(s.time)} · next check in ${left} s`;
+    dot = s.error ? "bad" : s.market_open ? "on" : "";
+  }
+  setText("live-status", text);
+  $("live-dot").className = `live-dot ${dot}`;
+  $("live-toggle").hidden = mock || !state?.watch_seconds;
+  $("live-toggle").textContent = livePaused ? "Resume" : "Pause";
+  $("live-toggle").setAttribute("aria-pressed", String(livePaused));
+  const error = !mock && !livePaused ? s?.error : null;
+  $("live-error").textContent = error ? `Last refresh failed: ${error} The results below are from the scan before.` : "";
+  $("live-error").hidden = !error;
+}
+
+const PICK_ORDER = ["In buy zone", "Wait for pullback", "Below buy zone", "Setup failed", "Data incomplete", "Expired"];
+
+function renderPicks() {
+  const rows = (displayed?.rows ?? []).filter((r) => r.levels)
+    .sort((a, b) => PICK_ORDER.indexOf(a.buy_status) - PICK_ORDER.indexOf(b.buy_status));
+  if (rows.length === 0) {
+    const text = displayed ? "No stock has a buy setup right now." : EMPTY_NO_SCAN;
+    $("live-rows").replaceChildren(el("tr", {}, el("td", { colSpan: 7, className: "empty", textContent: text })));
+  } else {
+    $("live-rows").replaceChildren(...rows.map((r) => el("tr", {},
+      el("td", {}, el("strong", { textContent: r.symbol })),
+      el("td", {}, badge(r.buy_status, BUY_TONE[r.buy_status])),
+      el("td", { className: "num" }, priceCell(r)),
+      el("td", { className: "num", textContent: `${fmtNum(r.levels.buy_low, 2)} – ${fmtNum(r.levels.buy_high, 2)}` }),
+      el("td", { className: "num", textContent: fmtNum(r.levels.target, 2) }),
+      el("td", { className: "num", textContent: fmtNum(r.levels.stop, 2) }),
+      el("td", { textContent: r.catalyst.summary }))));
+  }
+  const took = displayed?.timings ?? [];
+  setText("live-timings", took.length
+    ? `Last full scan: ${took.map((t) => `${t.step} ${(t.ms / 1000).toFixed(2)} s`).join(" · ")}`
+    : "");
+}
+
 // ---- Price refresh ----
 
 async function pollPrices() {
-  if (priceBusy || running || !displayed || displayed.mode !== "live" || document.visibilityState !== "visible") return;
+  if (liveSource || priceBusy || running || !displayed || displayed.mode !== "live" || document.visibilityState !== "visible") return;
   if (!displayed.rows.some((r) => r.levels)) return;
   const shown = displayed;
   priceBusy = true;
@@ -719,6 +845,7 @@ async function pollPrices() {
         els.set(row.symbol, fresh);
       }
     }
+    renderPicks();
   } catch {
     /* keep the last prices shown; the next tick retries */
   } finally {
@@ -1418,6 +1545,10 @@ async function init() {
     const log = $("log");
     follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
   });
+  $("index").addEventListener("change", syncLive);
+  $("live-toggle").addEventListener("click", () => { livePaused = !livePaused; syncLive(); });
+  document.addEventListener("visibilitychange", syncLive);
+  setInterval(renderLiveStatus, 1000);
   setInterval(pollPrices, PRICE_POLL_MS);
   setInterval(refreshEverything, TRADES_POLL_MS);
 
@@ -1444,6 +1575,7 @@ async function init() {
   } else {
     showLatest();
   }
+  syncLive();
   loadTrades();
 }
 
