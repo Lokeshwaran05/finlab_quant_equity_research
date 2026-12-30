@@ -263,6 +263,11 @@ def refresh(
         if row.end is None and row.company_id not in sector:
             industries[(row.company_id, row.sector)] = row.source
 
+    # NSE's files cover only the groups in GROUP_FILES. Rows of any other group were added by hand,
+    # so a refresh keeps them as they are.
+    members = rows_or_empty("group_members", folder)
+    by_hand = [row for row in members if row.group not in GROUP_FILES]
+
     def maker(model: Any, value: str, **extra: str) -> Any:
         return lambda key, source: model.model_validate(
             {"company_id": key[0], value: key[1], "from": today, "source": source, **extra}
@@ -278,6 +283,8 @@ def refresh(
     symbols = {c: r.symbol or c for c, r in companies.rows.items()}
     for name, wanted, make, value in plan:
         old = rows_or_empty(name, folder)
+        if name == "group_members":
+            old = [row for row in old if row.group in GROUP_FILES]
         result[name], started, ended = update(old, wanted, today, make, value)
         print(f"{name}: {len(started)} new, {len(ended)} ended")
         for text in (ended + started)[:15] if old else []:
@@ -285,7 +292,9 @@ def refresh(
             print(f"  {symbols[company]} {rest}")
     result["group_members"] = [
         row if row.note else row.model_copy(update={"note": companies.rows[row.company_id].name})
-        for row in result["group_members"]
+        for row in sorted(
+            result["group_members"] + by_hand, key=lambda r: (r.company_id, r.group, r.start)
+        )
     ]
     for note in companies.notes():
         print(f"companies: {note}")
@@ -293,7 +302,8 @@ def refresh(
     names = sorted(old_sectors | {name for _, name in industries})
     result["sectors"] = [SectorRow(name=n, app_sector=APP_SECTOR.get(n, "GENERAL")) for n in names]
     result["indices"] = read_rows("indices")
-    result["groups"] = [GroupRow(name=name) for name in GROUP_FILES]
+    old_groups = {row.name for row in rows_or_empty("groups", folder)}
+    result["groups"] = [GroupRow(name=name) for name in sorted(old_groups | set(GROUP_FILES))]
     result["companies"] = sorted(companies.rows.values(), key=lambda r: r.company_id)
     result["isins"] = sorted(companies.isins, key=lambda r: (r.company_id, r.first_seen))
     return result

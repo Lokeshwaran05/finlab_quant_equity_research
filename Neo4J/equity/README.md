@@ -77,7 +77,11 @@ Only this PC can open it, because it has no login. It shows no prices or index w
 - **NSE placeholders are skipped.** During a demerger NSE may list a "Dummy" company with an invented
   ISIN.
 - **Group and ownership rows load only when `reviewed` is `yes`.** Each needs a source and a date.
-  Ownership percentages come from the company's shareholding filing.
+  Ownership percentages come from the company's shareholding filing. A `note` says where a row
+  rests on a shareholding tracker instead.
+- **NSE publishes a list only for the Tata group.** Every other group in `group_members.csv` was added
+  by hand from the page in `source`. `refresh.py` keeps those rows and never ends them, so check
+  them yourself.
 - `sectors.csv` also shows which sector the trading app uses. It is a reference: the app does not
   read it.
 

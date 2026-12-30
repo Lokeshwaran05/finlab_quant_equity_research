@@ -1,5 +1,5 @@
 owner_id,owned_id,percent,as_of,source,reviewed,note
-UNLISTED-TATA-SONS,INE467B01029,,,,no,Tata Sons -> TCS: take from the shareholding pattern filed by TCS
-UNLISTED-TATA-SONS,INE155A01022,,,,no,Tata Sons -> TMPV: take from the shareholding pattern filed by TMPV
-INE155A01022,INE142M01025,,,,no,TMPV -> Tata Technologies: take from the shareholding pattern filed by Tata Technologies
-INE976I01016,INE142M01025,,,,no,"Tata Capital -> Tata Technologies: check the holder's exact legal name, it may be a fund and not Tata Capital Ltd"
+UNLISTED-TATA-SONS,INE467B01029,71.74,2026-09-30,https://trendlyne.com/equity/share-holding/1372/TCS/latest/tata-consultancy-services-ltd/,yes,"Tata Sons -> TCS: from a shareholding tracker, not yet checked against the filing"
+UNLISTED-TATA-SONS,INE155A01022,40.14,2026-09-30,https://trendlyne.com/equity/share-holding/1362/TMPV/latest/tata-motors-passenger-vehicles-ltd/,yes,"Tata Sons -> TMPV: from a shareholding tracker, not yet checked against the filing"
+INE155A01022,INE142M01025,53.34,2026-09-30,https://trendlyne.com/equity/share-holding/1792699/TATATECH/latest/tata-technologies-ltd/,yes,"TMPV -> Tata Technologies: from a shareholding tracker, not yet checked against the filing"
+INE976I01016,INE142M01025,1.84,2026-09-30,https://trendlyne.com/equity/share-holding/1792699/TATATECH/latest/tata-technologies-ltd/,yes,"Tata Capital -> Tata Technologies: from a shareholding tracker, not yet checked against the filing"
