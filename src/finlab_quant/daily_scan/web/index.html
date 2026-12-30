@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Equity Scan</title>
+<link rel="icon" href="data:,">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="title-block">
+    <h1 class="display">Daily Equity Scan</h1>
+    <p class="muted subtitle">Paper trades from scan setups · last scan <span id="last-scan">Loading…</span> · net P&amp;L after charges, at signal prices</p>
+  </div>
+  <div class="controls">
+    <label class="pill">Index
+      <select id="index" aria-describedby="index-hint"></select>
+    </label>
+    <label class="pill">Range
+      <select id="range" aria-label="Date range for trade statistics">
+        <option value="all">All time</option>
+        <option value="30">Last 30 days</option>
+        <option value="7">Last 7 days</option>
+      </select>
+    </label>
+    <label class="pill pill-check">
+      <input type="checkbox" id="mock">
+      Replay / Dry-Run Mock Mode
+    </label>
+    <button type="button" id="theme" class="pill pill-btn">Dark theme</button>
+    <button type="button" id="export" class="pill pill-btn">Export CSV</button>
+    <button type="button" id="run" class="primary">Run Daily Scan Now</button>
+  </div>
+  <p id="index-hint" class="sr-only">Choose the index to scan.</p>
+</header>
+
+<main class="page">
+  <div class="tabstrip">
+    <div class="tablist" role="tablist" aria-label="Dashboard sections">
+      <button type="button" role="tab" id="tab-overview" class="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
+      <button type="button" role="tab" id="tab-developer" class="tab tab-end" aria-selected="false" aria-controls="panel-developer" tabindex="-1">Developer</button>
+    </div>
+  </div>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <p id="error" class="error" role="alert" hidden></p>
+  <div id="mock-banner" class="banner" hidden>Mock mode: every catalyst and figure is a made-up sample.</div>
+  <ul id="warnings" class="warnings" aria-label="Warnings" hidden></ul>
+
+  <!-- ============ OVERVIEW ============ -->
+  <div id="panel-overview" class="tabpanel" role="tabpanel" aria-labelledby="tab-overview">
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="P&amp;L showing">
+        <span class="seg-label">P&amp;L showing</span>
+        <button type="button" data-pnl="net" aria-pressed="true">Net P&amp;L</button>
+        <button type="button" data-pnl="gross" aria-pressed="false">Gross P&amp;L</button>
+      </div>
+      <p id="summary-line" class="muted summary"></p>
+    </div>
+    <p id="trades-note" class="notice" hidden></p>
+
+    <section class="kpis" aria-label="Key figures">
+      <article class="card kpi">
+        <p class="kpi-label" id="k-net-label">Net P&amp;L</p>
+        <p class="kpi-value" id="k-net">–</p>
+        <p class="kpi-sub stack"><span>Gross <b id="k-gross">–</b></span><span>Charges <b id="k-charges">–</b></span></p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Profit factor</p>
+        <p class="kpi-value" id="k-pf">–</p>
+        <p class="kpi-sub" id="k-pf-sub">Gross wins ÷ gross losses</p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Trade win %</p>
+        <div class="ring-box" id="ring-win"></div>
+        <p class="kpi-sub" id="k-win-sub"></p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Current streak</p>
+        <p class="kpi-value" id="k-streak">–</p>
+        <p class="kpi-sub" id="k-streak-sub"></p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Trades</p>
+        <p class="kpi-value" id="k-trades">–</p>
+        <p class="kpi-sub" id="k-trades-sub"></p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Day win %</p>
+        <div class="ring-box" id="ring-day"></div>
+        <p class="kpi-sub" id="k-day-sub"></p>
+      </article>
+      <article class="card kpi">
+        <p class="kpi-label">Avg win / loss trade</p>
+        <p class="kpi-value" id="k-avg">–</p>
+        <div class="split-box" id="split-bar"></div>
+        <p class="kpi-sub" id="k-avg-sub"></p>
+      </article>
+    </section>
+
+    <section class="row3">
+      <article class="card">
+        <h2>Net P&amp;L by sector</h2>
+        <div id="sector-list" class="sector-list"></div>
+      </article>
+      <article class="card">
+        <h2>Daily net cumulative P&amp;L</h2>
+        <div id="cum-chart" class="chart"></div>
+      </article>
+      <article class="card">
+        <h2>Progress tracker</h2>
+        <div id="heatmap" class="heatmap-wrap"></div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>Loss</span><i class="sw h-n3"></i><i class="sw h-n2"></i><i class="sw h-n1"></i><i class="sw h-none"></i><i class="sw h-p1"></i><i class="sw h-p2"></i><i class="sw h-p3"></i><span>Profit</span>
+        </div>
+        <p class="kpi-sub" id="heat-count"></p>
+        <div class="rate-box" id="heat-rate"></div>
+      </article>
+    </section>
+
+    <section class="panels" aria-label="Scan agents">
+      <section class="panel" aria-labelledby="agent1-title-o">
+        <div class="panel-head">
+          <h2 id="agent1-title-o">Agent 1: catalysts and graph</h2>
+          <span class="state state-idle" data-agent="agent1">Idle</span>
+        </div>
+        <dl>
+          <div><dt>Stocks scanned</dt><dd data-field="a1-stocks">–</dd></div>
+          <div><dt>Filings in 24 hours</dt><dd data-field="a1-filings">–</dd></div>
+          <div><dt>Routine dropped</dt><dd data-field="a1-routine">–</dd></div>
+          <div><dt>Positive</dt><dd data-field="a1-positive">–</dd></div>
+          <div><dt>Negative</dt><dd data-field="a1-negative">–</dd></div>
+        </dl>
+      </section>
+      <section class="panel" aria-labelledby="agent2-title-o">
+        <div class="panel-head">
+          <h2 id="agent2-title-o">Agent 2: fundamentals and technicals</h2>
+          <span class="state state-idle" data-agent="agent2">Idle</span>
+        </div>
+        <dl>
+          <div><dt>Stocks received</dt><dd data-field="a2-received">–</dd></div>
+          <div><dt>Good</dt><dd data-field="a2-good">–</dd></div>
+          <div><dt>Mixed</dt><dd data-field="a2-mixed">–</dd></div>
+          <div><dt>Weak</dt><dd data-field="a2-weak">–</dd></div>
+          <div><dt>Incomplete</dt><dd data-field="a2-incomplete">–</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="block" aria-labelledby="results-title">
+      <div class="results-head">
+        <h2 id="results-title">Results</h2>
+        <p id="result-meta" class="muted"></p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scan suggestions">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">NSE Ticker</th>
+              <th scope="col">Catalyst Signal</th>
+              <th scope="col" class="num">Curr Mkt Price (₹)</th>
+              <th scope="col">Buy Price (₹) / When to Buy</th>
+              <th scope="col" class="num">Target Price (₹)</th>
+              <th scope="col" class="num">Stop Loss (₹)</th>
+              <th scope="col">Fundamental Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="7" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted fine">Every column, with the reasons, technicals and sources, is under Developer → Full Results.</p>
+    </section>
+
+    <section class="card block" aria-labelledby="today-title">
+      <div class="block-head">
+        <h2 id="today-title">Today's paper trades <span id="today-date" class="muted"></span></h2>
+        <div id="today-chips" class="chips"></div>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Today's paper trades">
+        <table class="simple">
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Entry</th>
+              <th scope="col" class="num">Exit</th>
+              <th scope="col" class="num" id="today-pnl-head">Net P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="today-rows">
+            <tr><td colspan="5" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="trade-foot" class="muted fine"></p>
+    </section>
+
+  </div>
+
+  <!-- ============ DEVELOPER ============ -->
+  <div id="panel-developer" class="tabpanel" role="tabpanel" aria-labelledby="tab-developer" hidden>
+    <div class="subtabs" role="tablist" aria-label="Developer views">
+      <button type="button" role="tab" id="sub-tab-days" class="pill-tab" aria-selected="true" aria-controls="sub-days" tabindex="0">Days &amp; Times</button>
+      <button type="button" role="tab" id="sub-tab-wins" class="pill-tab" aria-selected="false" aria-controls="sub-wins" tabindex="-1">Wins vs Losses</button>
+      <button type="button" role="tab" id="sub-tab-market" class="pill-tab" aria-selected="false" aria-controls="sub-market" tabindex="-1">Market Behaviour</button>
+      <button type="button" role="tab" id="sub-tab-calendar" class="pill-tab" aria-selected="false" aria-controls="sub-calendar" tabindex="-1">Calendar</button>
+      <button type="button" role="tab" id="sub-tab-results" class="pill-tab" aria-selected="false" aria-controls="sub-results" tabindex="-1">Full Results</button>
+      <button type="button" role="tab" id="sub-tab-log" class="pill-tab" aria-selected="false" aria-controls="sub-log" tabindex="-1">Live Log &amp; MCP</button>
+    </div>
+
+    <!-- Days & Times -->
+    <div id="sub-days" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-days">
+      <div class="grid2">
+        <article class="card">
+          <h2>Net P&amp;L by day of week</h2>
+          <div id="dow-chart" class="chart"></div>
+        </article>
+        <article class="card">
+          <h2>Day of week summary</h2>
+          <div class="table-wrap"><table class="simple"><thead><tr>
+            <th scope="col">Day</th><th scope="col" class="num">Days</th><th scope="col" class="num">Trades</th><th scope="col" class="num">W/L</th><th scope="col" class="num">Win %</th><th scope="col" class="num">Avg win</th><th scope="col" class="num">Avg loss</th><th scope="col" class="num">Net P&amp;L</th>
+          </tr></thead><tbody id="dow-rows"></tbody></table></div>
+        </article>
+      </div>
+      <div class="grid2">
+        <article class="card">
+          <h2>Net P&amp;L by entry time</h2>
+          <div id="et-chart" class="chart"></div>
+        </article>
+        <article class="card">
+          <h2>Entry time summary</h2>
+          <div class="table-wrap"><table class="simple"><thead><tr>
+            <th scope="col">Entry time</th><th scope="col" class="num">Trades</th><th scope="col" class="num">W/L</th><th scope="col" class="num">Win %</th><th scope="col" class="num">Avg/trade</th><th scope="col" class="num">Net P&amp;L</th>
+          </tr></thead><tbody id="et-rows"></tbody></table></div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Wins vs Losses -->
+    <div id="sub-wins" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-wins" hidden>
+      <div class="grid2">
+        <article class="card">
+          <div class="card-head"><h2>Wins</h2><span class="big pos" id="wins-count">–</span></div>
+          <dl class="stats" id="wins-stats"></dl>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Losses</h2><span class="big neg" id="losses-count">–</span></div>
+          <dl class="stats" id="losses-stats"></dl>
+        </article>
+      </div>
+      <div class="grid2">
+        <article class="card">
+          <h2>Cumulative net P&amp;L (wins)</h2>
+          <div id="wins-cum" class="chart"></div>
+        </article>
+        <article class="card">
+          <h2>Cumulative net P&amp;L (losses)</h2>
+          <div id="losses-cum" class="chart"></div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Market Behaviour -->
+    <div id="sub-market" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-market" hidden>
+      <article class="card">
+        <h2>Session window (by entry time)</h2>
+        <div id="session-chart" class="chart chart-tall"></div>
+      </article>
+      <div class="grid2">
+        <article class="card">
+          <h2>Session summary</h2>
+          <div class="table-wrap"><table class="simple"><thead><tr>
+            <th scope="col">Session</th><th scope="col" class="num">Trades</th><th scope="col" class="num">W/L</th><th scope="col" class="num">Win %</th><th scope="col" class="num">Avg/trade</th><th scope="col" class="num">Avg holding</th><th scope="col" class="num">Net P&amp;L</th>
+          </tr></thead><tbody id="session-rows"></tbody></table></div>
+        </article>
+        <article class="card">
+          <h2>By setup kind</h2>
+          <div class="table-wrap"><table class="simple"><thead><tr>
+            <th scope="col">Kind</th><th scope="col" class="num">Trades</th><th scope="col" class="num">W/L</th><th scope="col" class="num">Win %</th><th scope="col" class="num">Avg/trade</th><th scope="col" class="num">Net P&amp;L</th>
+          </tr></thead><tbody id="kind-rows"></tbody></table></div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div id="sub-calendar" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-calendar" hidden>
+      <article class="card">
+        <div class="card-head year-head">
+          <div class="year-nav">
+            <button type="button" class="pill-btn" id="cal-prev" aria-label="Previous year">‹</button>
+            <span class="year-label">Year <b id="cal-year">–</b></span>
+            <button type="button" class="pill-btn" id="cal-next" aria-label="Next year">›</button>
+          </div>
+          <p class="muted" id="cal-year-stats"></p>
+        </div>
+        <div class="chips" id="cal-months"></div>
+      </article>
+      <div id="cal-grid" class="cal-grid"></div>
+    </div>
+
+    <!-- Live Log & MCP -->
+    <!-- Full Results -->
+    <div id="sub-results" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-results" hidden>
+      <section class="block" aria-labelledby="results-full-title">
+        <div class="results-head">
+          <h2 id="results-full-title">Full results</h2>
+          <p id="result-meta-full" class="muted"></p>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scan results table, scroll horizontally for all columns">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">NSE Ticker</th>
+                <th scope="col">Catalyst Signal</th>
+                <th scope="col" class="num">Curr Mkt Price (₹)</th>
+                <th scope="col">Buy Price (₹) / When to Buy</th>
+                <th scope="col" class="num">Target Price (₹)</th>
+                <th scope="col" class="num">Stop Loss (₹)</th>
+                <th scope="col" class="num">P/E (Lower is Better)</th>
+                <th scope="col" class="num">Sector P/E (Benchmark)</th>
+                <th scope="col" class="num">ROCE % (Higher is Better)</th>
+                <th scope="col" class="num">Debt/Equity (Lower is Better)</th>
+                <th scope="col" class="num">ROE % (Higher is Better)</th>
+                <th scope="col">Technicals Summary</th>
+                <th scope="col">Fundamental Verdict</th>
+                <th scope="col">Why Stock is Performing Good/Bad</th>
+                <th scope="col">Verified Source</th>
+              </tr>
+            </thead>
+            <tbody id="rows-full">
+              <tr><td colspan="15" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="sub-log" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-log" hidden>
+      <section class="panels" aria-label="Scan agents, full">
+        <section class="panel" aria-labelledby="agent1-title-d">
+          <div class="panel-head">
+            <h2 id="agent1-title-d">Agent 1: catalysts and graph</h2>
+            <span class="state state-idle" data-agent="agent1">Idle</span>
+          </div>
+          <dl>
+            <div><dt>Stocks scanned</dt><dd data-field="a1-stocks">–</dd></div>
+            <div><dt>Filings in 24 hours</dt><dd data-field="a1-filings">–</dd></div>
+            <div><dt>Routine dropped</dt><dd data-field="a1-routine">–</dd></div>
+            <div><dt>Positive</dt><dd data-field="a1-positive">–</dd></div>
+            <div><dt>Negative</dt><dd data-field="a1-negative">–</dd></div>
+          </dl>
+        </section>
+        <section class="panel" aria-labelledby="agent2-title-d">
+          <div class="panel-head">
+            <h2 id="agent2-title-d">Agent 2: fundamentals and technicals</h2>
+            <span class="state state-idle" data-agent="agent2">Idle</span>
+          </div>
+          <dl>
+            <div><dt>Stocks received</dt><dd data-field="a2-received">–</dd></div>
+            <div><dt>Good</dt><dd data-field="a2-good">–</dd></div>
+            <div><dt>Mixed</dt><dd data-field="a2-mixed">–</dd></div>
+            <div><dt>Weak</dt><dd data-field="a2-weak">–</dd></div>
+            <div><dt>Incomplete</dt><dd data-field="a2-incomplete">–</dd></div>
+          </dl>
+        </section>
+      </section>
+      <section class="card block" aria-labelledby="log-title">
+        <h2 id="log-title">Live log</h2>
+        <div id="log" class="log" tabindex="0" role="log" aria-live="off" aria-label="Live log, newest at the bottom"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="note">
+    Buy, target and stop prices are fixed rules based on daily price swings (ATR), not forecasts or investment advice. They apply until the next scan. This page never places orders.
+  </footer>
+</main>
+</body>
+</html>

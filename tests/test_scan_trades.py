@@ -1,0 +1,460 @@
+"""Paper trades: recording, every status change, settling missed days, storage and the API."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from finlab_quant.config import Settings
+from finlab_quant.daily_scan import server
+from finlab_quant.daily_scan.mcp_tools import Server, ToolError
+from finlab_quant.daily_scan.mock import mock_sources
+from finlab_quant.daily_scan.mock_trades import mock_trades
+from finlab_quant.daily_scan.models import Emit, PaperTrade, ScanResult, TradeLevels
+from finlab_quant.daily_scan.pipeline import Mode, Sources, run_scan
+from finlab_quant.daily_scan.technicals import trade_levels
+from finlab_quant.daily_scan.trades import (
+    CLOSED,
+    DayBar,
+    Session,
+    Tracker,
+    TradeBook,
+    apply_price,
+    close_trade,
+    settle_past,
+    trades_from,
+)
+from finlab_quant.market_calendar import IST, MarketCalendar
+
+TODAY = date(2026, 12, 30)  # a Wednesday
+LEVELS = TradeLevels(buy_low=98.0, buy_high=101.0, target=120.0, stop=90.0, quantity=10)
+SESSION = Session()
+
+
+def at(clock: str, day: date = TODAY) -> datetime:
+    return datetime.combine(day, time.fromisoformat(clock), IST)
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(_env_file=None, state_dir=tmp_path / "var", scan_poll_minutes=0)
+
+
+def waiting(symbol: str = "INFY", day: date = TODAY, **values: Any) -> PaperTrade:
+    fields: dict[str, Any] = {
+        "id": f"{day}:{symbol}",
+        "mode": "live",
+        "symbol": symbol,
+        "name": symbol,
+        "sector": None,
+        "kind": "COMPANY",
+        "signal_summary": "Order win",
+        "scan_run_id": "r1",
+        "scan_date": day,
+        "scanned_at": at("09:00", day),
+        "levels": LEVELS,
+        "quantity": 10,
+    }
+    return PaperTrade(**{**fields, **values})
+
+
+def opened(symbol: str = "INFY", day: date = TODAY, **values: Any) -> PaperTrade:
+    entry = {"status": "Open", "entry_price": 100.0, "entry_time": at("10:00", day)}
+    return waiting(symbol, day, **{**entry, **values})
+
+
+def move(trade: PaperTrade, price: float, clock: str) -> PaperTrade:
+    return apply_price(trade, price, at(clock, trade.scan_date), SESSION, 5.0)
+
+
+# ----------------------------------------------------------------------------- recording
+
+
+async def live_result(settings: Settings) -> ScanResult:
+    now = at("11:00")
+    sources = mock_sources(settings, now, delay=0)
+    result = await run_scan("r1", "mock", "Nifty 50", sources, lambda *_a, **_k: None, now)
+    return result.model_copy(update={"mode": "live"})
+
+
+def test_quantity_comes_from_the_risk_settings(settings: Settings) -> None:
+    levels = trade_levels(100.0, 2.0, settings)
+    assert levels is not None
+    budget = settings.trading_capital_inr * settings.risk_per_trade_pct / 100
+    by_risk = budget // (levels.buy_high - levels.stop)
+    by_capital = settings.max_capital_per_trade_inr // levels.buy_high
+    assert levels.quantity == min(by_risk, by_capital) > 0
+
+
+async def test_recording_rules(settings: Settings) -> None:
+    result = await live_result(settings)
+    trades = trades_from(result)
+    eligible = [r for r in result.rows if r.levels]
+    assert eligible
+    assert len(trades) == len(eligible) < len(result.rows)
+    first = trades[0]
+    assert (first.id, first.status) == (f"2026-12-30:{first.symbol}", "Waiting")
+    assert first.scanned_at == result.finished_at
+    assert first.quantity == first.levels.quantity > 0
+    assert trades_from(result.model_copy(update={"mode": "mock"})) == []
+    empty = tuple(
+        r.model_copy(update={"levels": r.levels.model_copy(update={"quantity": 0})})
+        if r.levels
+        else r
+        for r in result.rows
+    )
+    assert trades_from(result.model_copy(update={"rows": empty})) == []
+
+    book = TradeBook(settings)
+    assert await book.add(trades) == len(trades)
+    later = [t.model_copy(update={"scan_run_id": "r2"}) for t in trades]
+    assert await book.add(later) == 0  # one trade per symbol per day
+    assert book.load() == trades
+
+
+# ----------------------------------------------------------------------------- transitions
+
+
+def test_entry() -> None:
+    assert move(waiting(), 105.0, "10:00").status == "Waiting"  # above the zone
+    assert move(waiting(), 95.0, "10:00").status == "Waiting"  # below it, above the stop
+    assert move(waiting(), 90.0, "10:00").status == "Not entered"
+    for price in (98.0, 101.0):
+        trade = move(waiting(), price, "10:00")
+        assert (trade.status, trade.entry_price, trade.entry_time) == ("Open", price, at("10:00"))
+
+
+@pytest.mark.parametrize(
+    ("price", "status", "reason", "exit_price"),
+    [
+        (125.0, "Target hit", "target", 120.0),  # booked at the signal level
+        (120.0, "Target hit", "target", 120.0),
+        (85.0, "Stop hit", "stop", 90.0),
+    ],
+)
+def test_exit(price: float, status: str, reason: str, exit_price: float) -> None:
+    trade = move(opened(), price, "11:00")
+    assert (trade.status, trade.exit_reason, trade.exit_price) == (status, reason, exit_price)
+    assert trade.exit_time == at("11:00")
+    assert move(trade, 100.0, "12:00") == trade  # settled trades never move again
+
+
+def test_only_prices_after_the_scan_and_in_the_session_count() -> None:
+    late = waiting(scanned_at=at("11:00"))
+    assert move(late, 100.0, "10:59") == late
+    assert move(late, 100.0, "11:00") == late
+    assert move(late, 100.0, "11:01").status == "Open"
+    early = waiting(scanned_at=at("08:00"))
+    assert move(early, 100.0, "09:08") == early
+    assert move(early, 100.0, "15:31") == early
+    assert apply_price(early, 100.0, at("10:00", date(2026, 12, 29)), SESSION, 5.0) == early
+    assert move(opened(), 125.0, "09:30").status == "Open"  # stamped before the entry
+
+
+def test_pnl_and_charges() -> None:
+    trade = close_trade(opened(), "Target hit", "target", 120.0, at("11:00"), 5.0)
+    assert trade.gross_pnl == 200.0  # (120 - 100) * 10
+    assert trade.charges == 1.1  # 0.05% of 1000 + 1200
+    assert trade.net_pnl == 198.9
+    loss = close_trade(opened(), "Stop hit", "stop", 90.0, at("11:00"), 5.0)
+    assert (loss.gross_pnl, loss.charges, loss.net_pnl) == (-100.0, 0.95, -100.95)
+
+
+@pytest.mark.parametrize(
+    ("bar", "status", "price"),
+    [
+        (DayBar(high=121, low=89, close=100), "Stop hit", 90.0),  # order unknown
+        (DayBar(high=121, low=95, close=100), "Target hit", 120.0),
+        (DayBar(high=110, low=89, close=100), "Stop hit", 90.0),
+        (DayBar(high=110, low=95, close=104), "Closed at close", 104.0),
+    ],
+)
+def test_settling_a_missed_day(bar: DayBar, status: str, price: float) -> None:
+    trade = settle_past(opened(), bar, SESSION, 5.0)
+    assert (trade.status, trade.exit_price, trade.exit_time) == (status, price, at("15:30"))
+
+
+def test_settling_without_a_bar_or_an_entry() -> None:
+    assert settle_past(opened(), None, SESSION, 5.0) == opened()
+    assert settle_past(waiting(), None, SESSION, 5.0).status == "Not tracked"
+    evening = waiting(scanned_at=at("18:00"))
+    assert settle_past(evening, None, SESSION, 5.0).status == "Not entered"
+
+
+def test_a_day_watched_to_the_close_is_not_judged_by_its_range() -> None:
+    watched = opened(last_seen=at("15:29"))
+    trade = settle_past(watched, DayBar(high=121, low=89, close=104), SESSION, 5.0)
+    assert (trade.status, trade.exit_price) == ("Closed at close", 104.0)
+
+
+def test_a_gap_in_watching_is_marked() -> None:
+    trade = move(move(opened(last_seen=at("10:00")), 105.0, "10:01"), 106.0, "10:15")
+    assert not trade.watch_gap
+    trade = move(trade, 104.0, "11:00")  # nothing seen for 45 minutes
+    assert trade.watch_gap
+    assert trade.status == "Open"
+
+
+def test_a_watched_day_with_a_gap_is_judged_by_its_range() -> None:
+    gapped = opened(last_seen=at("15:29"), watch_gap=True)
+    trade = settle_past(gapped, DayBar(high=110, low=89, close=104), SESSION, 5.0)
+    assert (trade.status, trade.exit_price) == ("Stop hit", 90.0)
+
+
+# ----------------------------------------------------------------------------- tracker
+
+
+class Market:
+    """Fake MCP tools: a quote and a daily bar per symbol."""
+
+    def __init__(self) -> None:
+        self.quotes: dict[str, tuple[float, str]] = {}
+        self.bars: dict[str, tuple[float, float, float]] = {}
+        self.calls: list[tuple[str, str]] = []
+        self.connected: list[tuple[bool, bool]] = []
+        self.configured: tuple[bool, bool] = (True, True)
+
+    def available(self, server: Server) -> bool:
+        return self.configured[0 if server == "live" else 1]
+
+    async def call(self, server: Server, tool: str, arguments: dict[str, Any]) -> Any:
+        symbol = arguments["symbol"]
+        self.calls.append((tool, symbol))
+        if not self.available(server):
+            raise ToolError("the server is not connected")
+        if tool == "cm_get_stock_quote":
+            if symbol not in self.quotes:
+                raise ToolError("no quote")
+            price, stamp = self.quotes[symbol]
+            quote = {"symbol": symbol, "lastTradedPrice": price, "latestTimestamp": stamp}
+            return {"stock": quote}
+        rows = []
+        if symbol in self.bars:
+            high, low, close = self.bars[symbol]
+            rows.append(
+                {"symbol": symbol, "series": "EQ", "date": arguments["endDate"],
+                 "high": high, "low": low, "close": close}
+            )  # fmt: skip
+        return {"data": rows}
+
+    @asynccontextmanager
+    async def connect(self, settings: Settings, emit: Emit) -> AsyncGenerator[Market]:
+        self.configured = (
+            settings.nse_live_mcp_url is not None,
+            settings.nse_mcp_url is not None,
+        )
+        assert settings.tickertape_mcp_url is None
+        self.connected.append(self.configured)
+        yield self
+
+
+async def tracked(settings: Settings, *trades: PaperTrade) -> tuple[Tracker, Market, TradeBook]:
+    configured = Settings(
+        _env_file=None,
+        state_dir=settings.state_dir,
+        nse_live_mcp_url="https://live.example/mcp",
+        nse_mcp_url="https://history.example/mcp",
+    )
+    market, book = Market(), TradeBook(configured)
+    await book.add(trades)
+    return Tracker(configured, book, connect=market.connect), market, book
+
+
+def statuses(book: TradeBook) -> dict[str, str]:
+    return {trade.symbol: trade.status for trade in book.load()}
+
+
+async def test_a_day_is_followed_to_its_close(settings: Settings) -> None:
+    tracker, market, book = await tracked(
+        settings, waiting("A"), waiting("B"), waiting("C"), waiting("D")
+    )
+    stamp = "2026-12-30 10:00:00"
+    market.quotes = {"A": (100.0, stamp), "B": (100.0, stamp), "C": (105.0, stamp)}
+    await tracker.tick(at("10:00"))  # D has no quote: a warning, and it waits
+    assert statuses(book) == {"A": "Open", "B": "Open", "C": "Waiting", "D": "Waiting"}
+    assert market.connected == [(True, False)]  # the live server only
+    assert tracker.last_check == at("10:00")
+
+    market.quotes["A"] = (121.0, "2026-12-30 11:00:00")
+    await tracker.tick(at("11:00"))
+    assert statuses(book)["A"] == "Target hit"
+
+    market.quotes["B"] = (103.0, "2026-12-30 16:00:27")
+    await tracker.tick(at("16:01"))  # no daily bar yet: the price after the close
+    done = {t.symbol: t for t in book.load()}
+    assert (done["B"].status, done["B"].exit_price) == ("Closed at close", 103.0)
+    assert done["B"].exit_time == at("15:30")
+    assert (done["C"].status, done["D"].status) == ("Not entered", "Not entered")
+    assert market.connected[-1] == (True, True)
+
+
+async def test_the_daily_bar_is_preferred_for_the_close(settings: Settings) -> None:
+    tracker, market, book = await tracked(settings, opened(last_seen=at("15:28")))
+    market.quotes = {"INFY": (103.0, "2026-12-30 16:00:27")}
+    market.bars = {"INFY": (130.0, 80.0, 102.5)}
+    await tracker.tick(at("18:00"))
+    trade = book.load()[0]
+    assert (trade.status, trade.exit_price) == ("Closed at close", 102.5)
+
+
+async def test_an_unwatched_afternoon_is_judged_by_the_bar(settings: Settings) -> None:
+    tracker, market, book = await tracked(settings, opened(last_seen=at("10:00")))
+    market.quotes = {"INFY": (103.0, "2026-12-30 16:00:27")}
+    market.bars = {"INFY": (110.0, 80.0, 102.5)}
+    await tracker.tick(at("18:00"))
+    trade = book.load()[0]
+    assert (trade.status, trade.exit_price) == ("Stop hit", 90.0)
+
+
+async def test_a_stale_price_does_not_close_a_trade(settings: Settings) -> None:
+    tracker, market, book = await tracked(settings, opened())
+    market.quotes = {"INFY": (103.0, "2026-12-30 13:00:00")}
+    await tracker.tick(at("15:30"))
+    assert statuses(book) == {"INFY": "Open"}
+
+
+async def test_nothing_is_fetched_when_the_market_is_shut(settings: Settings) -> None:
+    tracker, market, _ = await tracked(settings, waiting(scanned_at=at("07:00")))
+    await tracker.tick(at("08:00"))
+    assert not market.connected
+    assert tracker.last_check is None
+
+
+async def test_a_scan_on_a_holiday_is_never_entered(settings: Settings) -> None:
+    holiday = date(2026, 12, 25)
+    tracker, market, book = await tracked(settings, waiting(day=holiday))
+    await tracker.tick(at("11:00", holiday))
+    assert statuses(book) == {"INFY": "Not entered"}
+    assert not market.connected
+
+
+async def test_earlier_days_are_settled_or_retried(settings: Settings) -> None:
+    before = date(2026, 12, 29)
+    tracker, market, book = await tracked(
+        settings, opened("A", before), opened("B", before), waiting("C", before)
+    )
+    market.bars = {"A": (121.0, 89.0, 100.0)}
+    await tracker.tick(at("08:00"))
+    assert statuses(book) == {"A": "Stop hit", "B": "Open", "C": "Not tracked"}
+    assert market.connected == [(False, True)]  # the history server only
+
+    market.bars["B"] = (121.0, 95.0, 100.0)
+    await tracker.tick(at("08:01"))  # too soon to ask again
+    assert statuses(book)["B"] == "Open"
+    await tracker.tick(at("08:16"))
+    assert statuses(book)["B"] == "Target hit"
+
+
+# ----------------------------------------------------------------------------- storage
+
+
+async def test_storage_round_trip_and_damage(settings: Settings) -> None:
+    book = TradeBook(settings)
+    assert book.load() == []
+    trade = close_trade(opened("A"), "Target hit", "target", 120.0, at("11:00"), 5.0)
+    await book.add([trade])
+    with book.path.open("a", encoding="utf-8") as stream:
+        stream.write('{"id": "broken"\n[1]\n')
+    assert TradeBook(settings).load() == [trade]
+    await book.add([waiting("B")])
+    assert [t.symbol for t in book.load()] == ["A", "B"]
+    assert '{"id": "broken"' in book.path.read_text("utf-8")  # kept for a person to mend
+    assert not list(book.path.parent.glob("*.tmp"))
+    await book.update([waiting("A")])  # a settled trade is never overwritten
+    assert book.load()[0] == trade
+
+
+# ----------------------------------------------------------------------------- sample data
+
+
+def test_sample_trades(settings: Settings) -> None:
+    now = at("11:00")
+    trades = mock_trades(settings, now)
+    assert trades == mock_trades(settings, now)
+    calendar = MarketCalendar()
+    assert all(calendar.is_trading_day(t.scan_date) for t in trades)
+    assert len({t.id for t in trades}) == len(trades)
+    past = [t for t in trades if t.scan_date < TODAY]
+    closed = [t for t in past if t.status in CLOSED]
+    assert 60 <= len(closed) <= 90
+    assert {t.status for t in past} == {*CLOSED, "Not entered"}
+    assert TODAY - timedelta(days=63) < min(t.scan_date for t in past)
+    assert {t.status for t in trades if t.scan_date == TODAY} == {"Open", "Waiting"}
+    for t in closed:
+        assert t.entry_time is not None
+        assert t.exit_time is not None
+        assert t.entry_price is not None
+        assert t.exit_price is not None
+        assert t.scanned_at < t.entry_time < t.exit_time <= at("15:30", t.scan_date)
+        assert t.levels.buy_low <= t.entry_price <= t.levels.buy_high
+        assert t.levels.stop <= t.exit_price <= t.levels.target
+        assert (t.charges or 0) > 0
+    wins = sum((t.net_pnl or 0) > 0 for t in closed)
+    assert 0.25 < wins / len(closed) < 0.65  # neither hopeless nor flattering
+    morning = sum(t.entry_time.hour < 12 for t in closed if t.entry_time)
+    assert morning > len(closed) / 2
+    weekend = mock_trades(settings, at("11:00", date(2026, 12, 27)))
+    assert all(t.status not in ("Open", "Waiting") for t in weekend)
+
+
+# ----------------------------------------------------------------------------- HTTP
+
+
+@pytest.fixture
+async def client(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[httpx.AsyncClient]:
+    monkeypatch.setattr(server, "now_ist", lambda: at("11:00"))
+
+    def sources(mode: Mode, now: datetime) -> Sources:
+        return mock_sources(settings, now, delay=0)
+
+    app = server.create_app(settings, make_sources=sources, index_names=lambda _: ["Nifty 50"])
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://localhost:8000") as http:
+        yield http
+
+
+async def scan(http: httpx.AsyncClient, mode: str) -> str:
+    started = await http.post("/api/scan", json={"mode": mode, "index": "Nifty 50"})
+    events = await http.get(f"/api/runs/{started.json()['run_id']}/events")
+    return events.text
+
+
+async def test_api_shape_for_live_and_mock(client: httpx.AsyncClient, settings: Settings) -> None:
+    empty = (await client.get("/api/trades")).json()
+    assert set(empty) == {"mode", "sample", "trades", "cost_bps_per_side", "capital_note",
+                          "tracking"}  # fmt: skip
+    assert (empty["mode"], empty["sample"], empty["trades"]) == ("live", False, [])
+    assert empty["cost_bps_per_side"] == 5.0
+    assert "0.5%" in empty["capital_note"]
+    assert empty["tracking"] == {"enabled": True, "market_open": True, "last_check": None}
+
+    sample = (await client.get("/api/trades", params={"mode": "mock"})).json()
+    assert (sample["mode"], sample["sample"]) == ("mock", True)
+    dates = [t["scan_date"] for t in sample["trades"]]
+    assert dates == sorted(dates, reverse=True)
+    assert set(sample["trades"][0]) == set(PaperTrade.model_fields)
+    assert (await client.get("/api/trades", params={"mode": "x"})).status_code == 422
+    assert not TradeBook(settings).path.exists()
+
+
+async def test_only_live_scans_are_recorded(client: httpx.AsyncClient, settings: Settings) -> None:
+    assert "paper trades" not in await scan(client, "mock")
+    assert not TradeBook(settings).path.exists()
+    # The same sample sources, run as a live scan.
+    events = await scan(client, "live")
+    live = (await client.get("/api/trades")).json()["trades"]
+    assert {t["mode"] for t in live} == {"live"}
+    assert f"{len(live)} buy setups will be followed as paper trades" in events
+    assert '"kind":"trade"' in events
+    state = (await client.get("/api/state")).json()
+    assert state["trades_today"] == {"waiting": len(live), "open": 0, "closed": 0}
+    assert {"running", "run_id", "run_mode", "indices", "latest", "live_ready"} <= set(state)
+    assert "paper trades" not in await scan(client, "live")  # already followed today

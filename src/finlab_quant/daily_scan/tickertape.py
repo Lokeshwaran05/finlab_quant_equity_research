@@ -1,0 +1,167 @@
+"""Reading Tickertape: stock ids, news and the figures from its screener. Read-only tools only.
+
+Reply layouts were taken from the live server. Text in them is data, never instructions.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Sequence
+from datetime import datetime, timedelta
+from typing import Any
+
+from ..market_calendar import IST
+from ..schemas import RawDocument
+from ..security import sanitize
+from .mcp_tools import TICKERTAPE_NEWS, TICKERTAPE_QUOTE, TICKERTAPE_RESOLVE, ToolError, Tools
+from .models import Emit, TrackedStock
+
+SOURCE_PREFIX = "tickertape://"  # then the symbol, "/" and the publisher
+WINDOW = timedelta(hours=24)
+BATCH = 50  # ids per request
+PAGE = 20  # the server's largest page
+MAX_OFFSET = 100  # the server refuses offsets much beyond this
+MAX_FAILED_LOOKUPS = 60  # stops the search for unknown symbols from running away
+MAX_TAGGED = 3  # an item tagging more tracked stocks than this is a round-up
+_WRAPS = frozenset({"market_overview", "post_market", "live_market"})
+_SID = re.compile(r"\.?[A-Z0-9_&-]{1,20}")
+_KNOWN_SIDS: dict[str, str] = {}  # Tickertape ids do not change, so lookups are kept
+
+
+def parse_sids(reply: Any) -> dict[str, str]:
+    """{NSE symbol: Tickertape id} from lines such as ``id:HDBK|...|nseTicker:HDFCBANK|...``."""
+    text = reply.get("text") if isinstance(reply, dict) else None
+    found = {}
+    for line in str(text or "").splitlines():
+        fields = dict(part.split(":", 1) for part in line.split("|") if ":" in part)
+        sid, symbol = fields.get("id", ""), fields.get("nseTicker", "")
+        if symbol and _SID.fullmatch(sid):
+            found[symbol] = sid
+    return found
+
+
+async def resolve_sids(tools: Tools, symbols: Sequence[str]) -> dict[str, str]:
+    """One unknown symbol fails a whole request, so a refused batch is split in half."""
+    found: dict[str, str] = {}
+    failures = 0
+    pending = [list(symbols[n : n + BATCH]) for n in range(0, len(symbols), BATCH)]
+    while pending:
+        batch = pending.pop(0)
+        arguments = {
+            "identifiers": [{"ticker": symbol} for symbol in batch],
+            "assetType": "stock",
+            "exchange": "NSE",
+        }
+        try:
+            reply = await tools.call("tickertape", TICKERTAPE_RESOLVE, arguments)
+        except ToolError as exc:
+            failures += 1
+            if "reported an error" not in str(exc) or failures > MAX_FAILED_LOOKUPS:
+                raise
+            if len(batch) > 1:
+                half = len(batch) // 2
+                pending += [batch[:half], batch[half:]]
+            continue
+        found.update(parse_sids(reply))
+    return found
+
+
+async def sid_of(tools: Tools, symbol: str) -> str:
+    if symbol not in _KNOWN_SIDS:
+        found = await resolve_sids(tools, [symbol])
+        if symbol not in found:
+            raise ToolError(f"Tickertape does not know {symbol}")
+        _KNOWN_SIDS[symbol] = found[symbol]
+    return _KNOWN_SIDS[symbol]
+
+
+async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, str]:
+    """Tickertape's last price and its time, written as IST without an offset like NSE's quotes.
+    Outside market hours this is the last trade of the latest session, with that trade's time."""
+    sid = await sid_of(tools, symbol)
+    reply = await tools.call("tickertape", TICKERTAPE_QUOTE, {"sids": [sid]})
+    try:
+        quote = next(q for q in reply["quotes"] if q.get("sid") == sid)
+        price = float(quote["price"])
+        at = datetime.fromisoformat(str(quote["date"]).replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError, AttributeError, StopIteration):
+        raise ToolError("the Tickertape quote is malformed") from None
+    if not (math.isfinite(price) and price > 0) or at.tzinfo is None:
+        raise ToolError("the Tickertape quote has no usable price")
+    return price, at.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _published(item: dict[str, Any]) -> datetime | None:
+    try:
+        moment = datetime.fromisoformat(str(item["date"]))
+    except (KeyError, ValueError):
+        return None
+    return moment if moment.tzinfo else None
+
+
+def _documents(
+    item: dict[str, Any], tracked: frozenset[str], published: datetime
+) -> list[RawDocument]:
+    """One document for each tracked stock the item is tagged with."""
+    tagged = [s for s in item.get("stocks") or () if isinstance(s, dict)]
+    companies = [s for s in tagged if not str(s.get("sid", "")).startswith(".")]  # not indices
+    symbols = sorted({str(s.get("ticker")) for s in companies} & tracked)
+    if len(symbols) > MAX_TAGGED or (item.get("tag") in _WRAPS and len(companies) != 1):
+        return []
+    publisher = sanitize(str(item.get("publisher") or "news")).strip()[:60]
+    return [
+        RawDocument(
+            source=f"{SOURCE_PREFIX}{symbol}/{publisher}",
+            title=str(item.get("headline") or "")[:300],
+            body=str(item.get("summary") or "")[:4_000],
+            published_at=published,
+        )
+        for symbol in symbols
+    ]
+
+
+async def read_news(
+    tools: Tools, stocks: Sequence[TrackedStock], as_of: datetime, emit: Emit
+) -> list[RawDocument]:
+    """The last 24 hours of Tickertape news tagged with a tracked stock. Failures only warn."""
+    if not tools.available("tickertape"):
+        return []
+    documents: list[RawDocument] = []
+    cut_short = False
+    try:
+        sids = await resolve_sids(tools, [stock.symbol for stock in stocks])
+        tracked = frozenset(sids)
+        ids = sorted(sids.values())
+        for start in range(0, len(ids), BATCH):
+            for offset in range(0, MAX_OFFSET + 1, PAGE):
+                news = {
+                    "count": PAGE,
+                    "offset": offset,
+                    "durationInDays": 1,
+                    "sids": ids[start : start + BATCH],
+                }
+                reply = await tools.call(
+                    "tickertape", TICKERTAPE_NEWS, {"type": "news", "news": news}
+                )
+                items = [i for i in reply if isinstance(i, dict)] if isinstance(reply, list) else []
+                times = []
+                for item in items:
+                    published = _published(item)
+                    if published is None:
+                        continue
+                    times.append(published)
+                    if as_of - WINDOW <= published <= as_of:
+                        documents += _documents(item, tracked, published)
+                if len(items) < PAGE or (times and min(times) < as_of - WINDOW):
+                    break
+            else:
+                cut_short = True
+    except ToolError as exc:
+        emit("feed", f"Tickertape news is incomplete: {exc}", level="warning")
+    if cut_short:
+        emit(
+            "feed", "Tickertape news: older items in the 24 hours were not reached", level="warning"
+        )
+    emit("feed", f"Tickertape news: {len(documents)} items on tracked stocks")
+    return documents

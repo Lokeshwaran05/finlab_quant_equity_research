@@ -6,11 +6,12 @@ restart path relies on it to avoid sending the same order twice.
 
 from __future__ import annotations
 
-import fcntl
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+
+from .file_lock import locked
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS approvals (
@@ -63,8 +64,10 @@ class StateStore:
     def exclusive(self, name: str) -> Iterator[None]:
         """Cross-process lock. The OS releases it if the holder dies. Raises if it is taken."""
         self._locks.mkdir(exist_ok=True)
-        with (self._locks / f"{name}.lock").open("w") as handle:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with (
+            (self._locks / f"{name}.lock").open("w") as handle,
+            locked(handle.fileno(), blocking=False),
+        ):
             yield
 
     def close(self) -> None:
