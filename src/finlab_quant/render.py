@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
+import pandas as pd
 from rich.console import Group, RenderableType
 from rich.panel import Panel
 from rich.table import Table
@@ -14,6 +15,7 @@ from rich.text import Text
 from .indicators import signal_strength
 from .schemas import ApprovalRequest, ExecutionReport, TradeProposal, to_plain
 from .security import sanitize
+from .strategy_test import summarise, verdict
 
 _DECISION_STYLE = {"BUY": "bold green", "SELL": "bold red", "HOLD": "dim"}
 
@@ -167,3 +169,19 @@ def report_line(report: ExecutionReport) -> str:
         line += f"  {report.quantity} @ {report.entry_price:,.2f} -> {report.exit_price:,.2f}"
         line += f"  gross P&L INR {report.gross_pnl:,.2f}"
     return f"{line}  {report.detail}".rstrip()
+
+
+def strategy_table(results: Mapping[str, pd.DataFrame]) -> Table:
+    table = Table(title="Average result of a trade, percent of the money in it, after costs")
+    for heading in ("Strategy", "Trades", "Won", "Win", "Loss", "Average", "Likely between",
+                    "Against market", "Half 1", "Half 2", "Reading"):  # fmt: skip
+        table.add_column(heading, justify="left" if heading in ("Strategy", "Reading") else "right")
+    for name, trades in results.items():
+        s = summarise(trades)
+        table.add_row(
+            name, f"{s.trades:,}", f"{s.won:.0f}%", f"{s.average_win:+.2f}",
+            f"{s.average_loss:+.2f}", f"{s.average:+.2f}", f"{s.low:+.2f} to {s.high:+.2f}",
+            f"{s.against_market:+.2f}", f"{s.first_half:+.2f}", f"{s.second_half:+.2f}",
+            verdict(s),
+        )  # fmt: skip
+    return table

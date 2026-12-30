@@ -9,7 +9,7 @@ import json
 import os
 import secrets
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from getpass import getpass
 from pathlib import Path
 
@@ -23,12 +23,22 @@ from .demo_data import DEMO_AS_OF, DEMO_TICKERS, write_demo
 from .hitl_gateway import create_webhook_app, prompt_for_decision
 from .llm import ReasonerError
 from .market_calendar import IST, now_ist
+from .nse_history import FIRST_DAY, HistoryError, download, load
 from .orchestrator import StageLockedError, Supervisor
-from .render import proposals_json, proposals_table, report_line
+from .render import proposals_json, proposals_table, report_line, strategy_table
 from .runtime import ConfigurationError, Core, open_core, open_supervisor
 from .schemas import ExecutionMode, TradeProposal
 from .sectors import UnknownTickerError
 from .security import configure_logging
+from .strategy_test import (
+    COMBINATION,
+    account,
+    by_strategy,
+    combined,
+    market_account,
+    run_daily,
+    run_intraday,
+)
 
 console = Console()
 USER_ERRORS = (
@@ -36,6 +46,7 @@ USER_ERRORS = (
     AuditIntegrityError,
     ConfigurationError,
     EngineLockError,
+    HistoryError,
     ReasonerError,
     StageLockedError,
     UnknownTickerError,
@@ -78,6 +89,16 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--as-of", type=_ist, help="BACKTEST decision time in IST, ISO 8601")
     run.add_argument("--review", action="store_true", help="go straight to the approval prompt")
     run.set_defaults(handler=lambda a, s: asyncio.run(_run(a, s)))
+
+    rules = commands.add_parser(
+        "test-strategies", help="test the rule-based strategies on NSE prices; no orders"
+    )
+    rules.add_argument("--first", type=date.fromisoformat, default=FIRST_DAY)
+    rules.add_argument("--last", type=date.fromisoformat, help="yesterday, if left out")
+    rules.add_argument("--shares", type=int, default=200, help="most traded shares each month")
+    rules.add_argument("--offline", action="store_true", help="use only prices already stored")
+    rules.add_argument("--bars", type=Path, help="folder of 15-minute NSE_*.csv files instead")
+    rules.set_defaults(handler=_test_strategies)
 
     review = commands.add_parser("review", help="approve or reject queued proposals here")
     review.set_defaults(handler=lambda _a, s: asyncio.run(_review(s)))
@@ -124,6 +145,47 @@ def _parser() -> argparse.ArgumentParser:
     login.add_argument("--env-file", type=Path, default=Path(".env"))
     login.set_defaults(handler=_kite_login)
     return parser
+
+
+def _test_strategies(args: argparse.Namespace, settings: Settings) -> int:
+    folder = settings.data_dir / "nse_daily"
+    if args.bars:
+        trades = run_intraday(args.bars)
+    else:
+        last = args.last or now_ist().date() - timedelta(days=1)
+        if not args.offline:
+            console.print("Fetching NSE's daily files; the first time takes a few minutes.")
+            download(folder, args.first, last)
+        universe = load(folder, args.first, last, most_traded=args.shares)
+        trades = run_daily(universe)
+    if trades.empty:
+        console.print("No trades. The rules need at least 60 bars per share.", style="yellow")
+        return 1
+    console.print(strategy_table(by_strategy(trades)))
+    if not args.bars:
+        days = universe.days[universe.days >= trades["entry_day"].min()]
+        console.print(
+            f"Trades from {days[0].date()} to {days[-1].date()}. An account holding ten at most:"
+        )
+        results = {
+            **{name: account(rows, universe, days) for name, rows in by_strategy(trades).items()},
+            " + ".join(COMBINATION): account(combined(trades), universe, days),
+            "Always holding the average share, before costs": market_account(universe, days),
+        }
+        for name, result in results.items():
+            console.print(
+                f"  {name}: {result.yearly:+.1f}% a year, worst fall {result.worst_fall:.1f}%"
+                + (f", {result.taken:,} trades" if result.taken else ""),
+                markup=False,
+            )
+        for note in universe.breaks:
+            console.print(f"History cut: {note}", style="dim", markup=False)
+    folder.mkdir(parents=True, exist_ok=True)
+    kept = folder / "trades.csv"
+    trades.to_csv(kept, index=False)
+    console.print(f"All {len(trades):,} trades: {kept}", markup=False)
+    console.print("Past results of simple rules. Not a forecast and not advice.")
+    return 0
 
 
 def _ist(text: str) -> datetime:
