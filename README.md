@@ -169,6 +169,37 @@ uv run finlab-quant run --mode PAPER --tickers NSE:INFY,NSE:TCS
 `serve` accepts approvals and runs approved trades. To approve in the terminal instead, use
 `finlab-quant review`. Whichever one accepted the approval must keep running until the trade closes.
 
+### Test the rule-based strategies
+
+`strategies.py` holds fixed buy and sell rules. They are for testing only: the agents do not use them
+and they cannot place orders. All of them buy first, since shares cannot be sold short overnight.
+
+| Strategy | Buy | Sell | Bars |
+| --- | --- | --- | --- |
+| Range breakout | Open after a close above the 20-day high | Close below the 10-day low, 2 ATR stop or 60 days | Daily |
+| Turn of the month | Close of the second-last trading day | Close of the new month's third trading day | Daily |
+| Snap back | Open 0.5 to 1.5 ATR below yesterday's close | Yesterday's close, an equal stop, or the day's close | Daily |
+| Morning breakout (daily stand-in) | 0.5 ATR above the open | The day's close, or a stop 1 ATR lower | Daily |
+| SuperTrend | Open after SuperTrend turns up | It turns down, or 3 ATR stop | Daily |
+| EMA ribbon | Open after EMA 9 > 21 > 50 | EMA 9 below 21, or 3 ATR stop | Daily |
+| Opening range breakout | Close above the 9:15-9:45 high, before 13:00 | That half hour's low, or the day's close | 15-minute |
+| Late-day momentum | 14:45, if up 1% on the day | The day's close | 15-minute |
+
+```bash
+uv run --extra graph finlab-quant test-strategies
+```
+
+This downloads NSE's public daily files since October 2019 to `DATA_DIR/nse_daily` (a few minutes the
+first time), adjusts prices for splits and bonuses, and tests the daily rules on the 200 most traded
+shares. That list is drawn up again each month from earlier turnover, so shares that later collapsed
+stay in. Results are after costs (0.24% for a trade held overnight, 0.085% within a day) and 0.05%
+slippage each way. `Against market` compares each trade with the average listed share over the same time;
+turn of the month, which buys the whole list, is compared with as many ordinary days.
+Dividends and rights issues are not adjusted for.
+
+NSE publishes no free 15-minute history. To test those two rules, save bars as described under
+"Backtest a decision" and run `test-strategies --bars FOLDER`.
+
 ### Other commands
 
 | Command | Purpose |
@@ -370,7 +401,8 @@ Check these yourself. They could not be confirmed against a live account or the 
 - On native Windows the tests pass, but the trading commands have not been used there with a broker.
   Windows also ignores the owner-only file permissions set on the store and audit log.
 - Intraday (MIS) equity trades only. One entry, one stop and one target per trade.
-- A backtest replays one decision time on one day. There is no multi-day portfolio simulator.
+- A backtest replays one decision time on one day. `test-strategies` covers years, but
+  only for the fixed rules, not for the agents' decisions.
 - Masking reduces, but cannot rule out, the LLM recognising a company from its figures.
 - Feeds supply titles and descriptions. PDF attachments are not read.
 - Limits apply per trade, per day and per business group. There is no cap on total or per-sector

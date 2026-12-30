@@ -91,9 +91,9 @@ class HistoricalDataSource:
             stem = ticker.replace(":", "_")
             bars_path, ticks_path = directory / f"{stem}.csv", directory / f"{stem}.ticks.csv"
             if bars_path.exists():
-                frames[ticker] = _read_timed_csv(bars_path)
+                frames[ticker] = read_timed_csv(bars_path)
             if ticks_path.exists():
-                recorded = _read_timed_csv(ticks_path)
+                recorded = read_timed_csv(ticks_path)
                 moments = pd.DatetimeIndex(recorded.index).to_pydatetime()
                 ticks[ticker] = list(
                     zip(moments, recorded["last_price"].astype(float).tolist(), strict=True)
@@ -158,7 +158,7 @@ class HistoricalDataSource:
             raise InsufficientDataError(f"no stored bars for {ticker}") from None
 
 
-def _read_timed_csv(path: Path) -> pd.DataFrame:
+def read_timed_csv(path: Path) -> pd.DataFrame:
     frame = pd.read_csv(path)
     index = pd.DatetimeIndex(pd.to_datetime(frame.pop("timestamp"), format="ISO8601"))
     frame.index = index.tz_localize(IST) if index.tz is None else index.tz_convert(IST)
