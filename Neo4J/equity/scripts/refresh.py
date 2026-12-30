@@ -285,6 +285,8 @@ def refresh(
         old = rows_or_empty(name, folder)
         if name == "group_members":
             old = [row for row in old if row.group in GROUP_FILES]
+        if name == "in_sector":  # NSE's own sector replaces one still waiting for review
+            old = [r for r in old if r.reviewed == "yes" or r.end or r.company_id not in sector]
         result[name], started, ended = update(old, wanted, today, make, value)
         print(f"{name}: {len(started)} new, {len(ended)} ended")
         for text in (ended + started)[:15] if old else []:

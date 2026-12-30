@@ -258,6 +258,37 @@ def test_the_newest_file_decides_name_and_industry(tmp_path: Path) -> None:
     assert [r.sector for r in common.read_rows("in_sector", tmp_path)] == ["Services"]
 
 
+def test_a_sector_waiting_for_review_is_not_loaded(source: Path) -> None:
+    (row,) = common.read_rows("in_sector", source)
+    assert row.reviewed == "yes"
+    common.write_rows("in_sector", [row.model_copy(update={"reviewed": "no"})], source)
+    assert "IN_SECTOR" not in {k for k, n in common.read_source(source).counts().items() if n}
+
+
+def test_a_refresh_keeps_a_waiting_sector_until_nse_names_one(tmp_path: Path) -> None:
+    equities = [listing("BBB", "INE000B01019")]
+    files = nse_files(ind_nifty50list=[listing("AAA", "INE000A01011")])
+    for name, rows in refresh.refresh(files, tmp_path, "2026-01-01", equities).items():
+        common.write_rows(name, rows, tmp_path)
+    draft = common.InSectorRow.model_validate(
+        {
+            "company_id": "INE000B01019",
+            "sector": "Services",
+            "from": "2026-01-02",
+            "source": "own classification: https://example.com",
+            "reviewed": "no",
+        }
+    )
+    common.write_rows("in_sector", [*common.read_rows("in_sector", tmp_path), draft], tmp_path)
+    apply(tmp_path, files, "2026-02-01")
+    assert draft in common.read_rows("in_sector", tmp_path)
+
+    both = [listing("AAA", "INE000A01011"), listing("BBB", "INE000B01019", "Services")]
+    apply(tmp_path, nse_files(ind_nifty50list=both), "2026-04-01")
+    (row,) = [r for r in common.read_rows("in_sector", tmp_path) if r.company_id == "INE000B01019"]
+    assert (row.sector, row.start, row.reviewed) == ("Services", "2026-04-01", "yes")
+
+
 def test_companies_outside_every_index_are_added_without_a_sector(tmp_path: Path) -> None:
     files = nse_files(ind_nifty50list=[listing("AAA", "INE000A01011")])
     # AAA's new ISIN is in NSE's company list before it is in the index files.
