@@ -6,9 +6,10 @@ State between the nodes is plain JSON. Every step reports to ``emit``, which fee
 from __future__ import annotations
 
 import asyncio
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Sequence
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, suppress
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -22,8 +23,8 @@ from finlab_quant.schemas import RawDocument, from_plain, to_plain
 
 from .catalysts import FilingArchive, Screener, build_screener, collect, run_agent1
 from .graph import read_tracked
-from .mcp_tools import Server, Tools, open_tools
-from .models import Catalyst, Emit, ScanResult, ScanRow, TrackedStock
+from .mcp_tools import Server, ToolPool, Tools, open_tools
+from .models import Catalyst, Emit, ScanResult, ScanRow, StepTime, TrackedStock
 from .screener import run_agent2
 from .tickertape import read_news
 
@@ -65,8 +66,14 @@ def filing_archive(settings: Settings) -> FilingArchive:
     return FilingArchive(settings.state_dir / SCAN_DIR / "filings.jsonl")
 
 
-def live_sources(settings: Settings, archive: FilingArchive) -> Sources:
-    screener, warning = build_screener(settings)
+def live_sources(
+    settings: Settings,
+    archive: FilingArchive,
+    pool: ToolPool | None = None,
+    judge: tuple[Screener, str | None] | None = None,
+) -> Sources:
+    """``pool`` and ``judge`` are given by a server that scans again and again."""
+    screener, warning = judge or build_screener(settings)
 
     async def documents(now: datetime, emit: Emit) -> list[RawDocument]:
         return await collect(settings, archive, now, emit)
@@ -77,7 +84,7 @@ def live_sources(settings: Settings, archive: FilingArchive) -> Sources:
         documents=documents,
         gap=archive.gap,
         screener=screener,
-        open_tools=lambda emit: open_tools(settings, emit),
+        open_tools=pool.open if pool else lambda emit: open_tools(settings, emit),
         warnings=(warning,) if warning else (),
     )
 
@@ -91,7 +98,14 @@ async def run_scan(
     for warning in sources.warnings:
         emit("run", warning, level="warning")
 
+    begun = time.perf_counter()
+    timings: list[StepTime] = []
+
+    def took(step: str, started: float) -> None:
+        timings.append(StepTime(step=step, ms=round((time.perf_counter() - started) * 1000)))
+
     async def graph(state: _State) -> _State:
+        started = time.perf_counter()
         stocks = await asyncio.to_thread(sources.tracked, index, as_of.date())
         sectors = Counter(stock.sector or "No sector" for stock in stocks)
         emit(
@@ -99,12 +113,23 @@ async def run_scan(
             f"{index}: {len(stocks)} companies in {len(sectors)} sectors",
             {"sectors": dict(sectors.most_common()), "symbols": [s.symbol for s in stocks]},
         )
+        took("Company graph", started)
         return {"stocks": [to_plain(stock) for stock in stocks]}
 
     async def agent1(state: _State, tools: Tools) -> _State:
         stocks = [from_plain(TrackedStock, stock) for stock in state["stocks"]]
-        documents = [*await sources.documents(as_of, emit)]
-        documents += await sources.news(tools, stocks, as_of, emit)
+        started = time.perf_counter()
+        tagged = asyncio.create_task(_as_list(sources.news(tools, stocks, as_of, emit)))
+        try:
+            documents = [*await sources.documents(as_of, emit)]
+            documents += await tagged
+        finally:
+            if not tagged.done():
+                tagged.cancel()
+                with suppress(asyncio.CancelledError):
+                    await tagged
+        took("Filings and news", started)
+        started = time.perf_counter()
         warnings = []
         if gap := sources.gap(as_of):
             warnings.append(gap)
@@ -117,6 +142,7 @@ async def run_scan(
             emit,
             max_concurrent=settings.max_concurrent_agents,
         )
+        took("Judging the news", started)
         payload = [to_plain(catalyst) for catalyst in found.catalysts]
         emit(
             "handoff",
@@ -131,7 +157,6 @@ async def run_scan(
 
     async def agent2(state: _State, tools: Tools) -> _State:
         stocks = {s["symbol"]: from_plain(TrackedStock, s) for s in state["stocks"]}
-        rows = []
         warnings = list(state["warnings"])
         missing = [
             what
@@ -141,14 +166,24 @@ async def run_scan(
         ]
         if missing:
             warnings.append(f"Not connected, so shown as n/a: {'; '.join(missing)}.")
-        for data in state["catalysts"]:
+        started = time.perf_counter()
+        slots = asyncio.Semaphore(settings.max_concurrent_agents)
+
+        async def one(data: dict[str, Any]) -> dict[str, Any]:
             catalyst = from_plain(Catalyst, data)
-            stock = stocks[catalyst.symbol]
-            row = await run_agent2(stock, catalyst, tools, settings, as_of, emit)
-            rows.append(to_plain(row))
-        return {"rows": rows, "warnings": warnings}
+            async with slots:
+                row = await run_agent2(
+                    stocks[catalyst.symbol], catalyst, tools, settings, as_of, emit
+                )
+            return to_plain(row)
+
+        async with asyncio.TaskGroup() as group:  # the rows keep the order of the news
+            tasks = [group.create_task(one(data)) for data in state["catalysts"]]
+        took("Prices, fundamentals and levels", started)
+        return {"rows": [task.result() for task in tasks], "warnings": warnings}
 
     async with sources.open_tools(emit) as tools:  # one session per server for the whole scan
+        took("Connecting", begun)
 
         async def news_step(state: _State) -> _State:
             return await agent1(state, tools)
@@ -166,6 +201,12 @@ async def run_scan(
         workflow.add_edge("agent2", END)
         final: Any = await workflow.compile().ainvoke({})
 
+    took("Total", begun)
+    emit(
+        "run",
+        "Time taken: " + ", ".join(f"{t.step} {t.ms:,} ms" for t in timings),
+        {"timings": [to_plain(t) for t in timings]},
+    )
     rows = tuple(from_plain(ScanRow, row) for row in final.get("rows", []))
     result = ScanResult(
         run_id=run_id,
@@ -179,16 +220,31 @@ async def run_scan(
         routine_dropped=final["counts"]["routine"],
         rows=rows,
         warnings=(*sources.warnings, *final["warnings"]),
+        timings=tuple(timings),
     )
     emit("result", f"Scan finished: {len(rows)} rows", level="success")
     return result
 
 
-def save_result(result: ScanResult, settings: Settings, report: str) -> Path:
-    """The latest result per mode, for the page, and a dated Markdown report."""
+async def _as_list(work: Awaitable[Sequence[RawDocument]]) -> list[RawDocument]:
+    return [*await work]
+
+
+def save_latest(result: ScanResult, settings: Settings) -> None:
+    """The latest result per mode, for the page."""
     folder = settings.state_dir / SCAN_DIR
-    (folder / "reports").mkdir(parents=True, exist_ok=True)
-    (folder / f"latest_{result.mode}.json").write_text(result.model_dump_json(), "utf-8")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"latest_{result.mode}.json"
+    partial = path.with_suffix(".tmp")
+    partial.write_text(result.model_dump_json(), "utf-8")
+    partial.replace(path)  # never half a file, even if the server is stopped here
+
+
+def save_result(result: ScanResult, settings: Settings, report: str) -> Path:
+    """The latest result, and a dated Markdown report."""
+    save_latest(result, settings)
+    folder = settings.state_dir / SCAN_DIR
+    (folder / "reports").mkdir(exist_ok=True)
     path = folder / "reports" / f"{result.as_of:%Y-%m-%d_%H%M%S}_{result.mode}.md"
     path.write_text(report, "utf-8")
     return path

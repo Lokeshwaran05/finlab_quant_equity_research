@@ -131,6 +131,13 @@ class ScanRow(StrictModel):
     peers: tuple[str, ...] = ()
 
 
+class StepTime(StrictModel):
+    """How long one step of a scan took."""
+
+    step: str
+    ms: int = Field(ge=0)
+
+
 class ScanResult(StrictModel):
     run_id: str
     mode: Literal["live", "mock"]
@@ -143,6 +150,7 @@ class ScanResult(StrictModel):
     routine_dropped: int
     rows: tuple[ScanRow, ...]
     warnings: tuple[str, ...] = ()
+    timings: tuple[StepTime, ...] = ()
 
 
 class Event(StrictModel):
