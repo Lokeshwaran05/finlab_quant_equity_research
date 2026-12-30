@@ -21,6 +21,8 @@ from finlab_quant.indicators import (
     InsufficientDataError,
     Reading,
     atr,
+    composite,
+    signal_strength,
 )
 from finlab_quant.market_calendar import IST
 from finlab_quant.market_data import nse_tick_size
@@ -35,7 +37,6 @@ MIN_SESSIONS = 120
 MAX_CHUNKS = 12
 MAX_AGE = timedelta(days=7)
 MAX_DAILY_MOVE = 0.40  # a larger one-day move is taken to be an unadjusted corporate action
-TREND_THRESHOLD = 0.2
 SERIES = ("EQ", "BE")
 # Actions filed as "OTHER" that leave the price series comparable. Anything else is refused.
 HARMLESS_ACTIONS = ("annual general meeting", "agm", "egm", "buy back", "buyback", "interest")
@@ -176,21 +177,18 @@ def read_technicals(bars: pd.DataFrame, sector: str | None) -> Technicals:
     if not np.isfinite([*values.values(), average_range]).all() or average_range <= 0:
         raise InsufficientDataError("indicators are undefined on these bars")
     signals = [r.signal for r in readings.values() if r.signal is not None]
-    score = float(np.clip(sum(signals) / len(signals), -1.0, 1.0))
-    trend: Trend = "Neutral"
-    if score >= TREND_THRESHOLD:
-        trend = "Bullish"
-    elif score <= -TREND_THRESHOLD:
-        trend = "Bearish"
+    strength = signal_strength(signals)
+    trend: Trend = strength.direction
     phrases = [p for name, r in readings.items() if (p := _phrase(name, r))]
     return Technicals(
         trend=trend,
-        score=score,
+        score=composite(signals),
         summary=f"{trend}: {', '.join(phrases)}",
         atr=average_range,
         last_close=float(data.close[-1]),
         last_session=bars.index[-1].date().isoformat(),
         values=values,
+        strength=strength,
     )
 
 

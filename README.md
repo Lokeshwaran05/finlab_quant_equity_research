@@ -71,6 +71,15 @@ and no way to express a price, a quantity or an approval. Those come from code a
 
 Indicators are implemented here because neither `ta` nor `pandas-ta` had a current stable release.
 
+### Signal strength
+
+The directional indicator signals (-1 to +1, ATR has none) are averaged with equal weights. The size
+of that average is shown as a percentage: under 20 is Neutral, 20 to 49 is Weak, 50 or more is Strong,
+and the sign gives Bullish or Bearish. Beside it is how many indicators lean the same way, for example
+"Weak bearish, 24%, 3 of 4 indicators agree". It appears in the daily scan and in approval requests.
+It summarises the indicators only: it is not a probability of being right, the cut-offs have not been
+tested against history, and no order or gate depends on it beyond the average it is made from.
+
 ## Safety model
 
 **Approval**

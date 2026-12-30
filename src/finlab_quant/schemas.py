@@ -46,6 +46,17 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(strict=True, frozen=True, extra="forbid")
 
 
+class SignalStrength(StrictModel):
+    """How far the indicators lean one way. A summary of the signals, not a probability."""
+
+    direction: Literal["Bullish", "Bearish", "Neutral"]
+    label: Literal["Strong", "Weak", "Neutral"]
+    percent: int = Field(ge=0, le=100)
+    agreeing: int = Field(ge=0)  # indicators that lean the same way as the average
+    total: int = Field(ge=1)
+    text: str
+
+
 M = TypeVar("M", bound=BaseModel)
 
 
