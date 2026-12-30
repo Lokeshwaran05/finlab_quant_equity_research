@@ -1,0 +1,406 @@
+"""Buy setups followed as paper trades on the day of their scan. No order is ever placed.
+
+A trade moves only on live prices stamped after its scan. Exits are booked at the signal's own
+target and stop. Days the dashboard missed are settled from the daily bar.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+import os
+import tempfile
+from asyncio import Lock
+from collections.abc import Callable, Iterable
+from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
+from typing import Any
+
+from ..config import Settings
+from ..market_calendar import IST, CalendarUnavailableError, MarketCalendar
+from .mcp_tools import ToolError, Tools, open_tools
+from .models import Emit, ExitReason, PaperTrade, ScanResult, TradeStatus
+from .screener import live_quote
+from .technicals import SERIES
+
+log = logging.getLogger(__name__)
+
+UNSETTLED: tuple[TradeStatus, ...] = ("Waiting", "Open")
+CLOSED: tuple[TradeStatus, ...] = ("Target hit", "Stop hit", "Closed at close")
+# A price this close to the end of the session stands for the close.
+CLOSE_TOLERANCE = timedelta(minutes=5)
+# Longer than the slowest check (SCAN_TRACK_SECONDS is at most 15 minutes) plus a missed one.
+WATCH_GAP = timedelta(minutes=20)
+PAST_RETRY = timedelta(minutes=15)  # between tries for a daily bar of an earlier day
+
+
+# --------------------------------------------------------------------------- recording
+
+
+def trades_from(result: ScanResult) -> list[PaperTrade]:
+    """One waiting trade for every row of a live scan that has levels and a quantity."""
+    if result.mode != "live":
+        return []
+    day = result.as_of.astimezone(IST).date()
+    return [
+        PaperTrade(
+            id=f"{day.isoformat()}:{row.symbol}",
+            mode="live",
+            symbol=row.symbol,
+            name=row.name,
+            sector=row.sector,
+            kind=row.kind,
+            signal_summary=row.catalyst.summary,
+            scan_run_id=result.run_id,
+            scan_date=day,
+            scanned_at=result.finished_at,  # the levels are not visible before this
+            levels=row.levels,
+            quantity=row.levels.quantity,
+        )
+        for row in result.rows
+        if row.levels and row.levels.quantity > 0
+    ]
+
+
+# --------------------------------------------------------------------------- storage
+
+
+class TradeBook:
+    """The live trades, one JSON object per line, rewritten atomically."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.path = settings.state_dir / "daily_scan" / "trades_live.json"
+        self._lock = Lock()
+
+    def load(self) -> list[PaperTrade]:
+        return self._read()[0]
+
+    async def add(self, trades: Iterable[PaperTrade]) -> int:
+        """Keeps the first trade per symbol and scan date. Returns how many were new."""
+        async with self._lock:
+            kept, damaged = self._read()
+            known = {trade.id for trade in kept}
+            new = [trade for trade in trades if trade.id not in known]
+            if new:
+                self._write([*kept, *new], damaged)
+            return len(new)
+
+    async def update(self, changed: Iterable[PaperTrade]) -> None:
+        async with self._lock:
+            by_id = {trade.id: trade for trade in changed}
+            kept, damaged = self._read()
+            merged = [by_id.get(t.id, t) if t.status in UNSETTLED else t for t in kept]
+            if merged != kept:
+                self._write(merged, damaged)
+
+    def _read(self) -> tuple[list[PaperTrade], list[str]]:
+        """Trades, and the lines that could not be read. Other I/O errors are not hidden."""
+        try:
+            text = self.path.read_text("utf-8", errors="replace")
+        except FileNotFoundError:
+            return [], []
+        trades, damaged = [], []
+        for line in text.split("\n"):
+            if not line.strip():
+                continue
+            try:
+                trades.append(PaperTrade.model_validate_json(line))
+            except ValueError:
+                log.warning("skipped a damaged line in %s", self.path.name)
+                damaged.append(line)
+        return trades, damaged
+
+    def _write(self, trades: list[PaperTrade], damaged: list[str]) -> None:
+        # Damaged lines are written back, so that nothing is lost for good.
+        lines = [*(trade.model_dump_json() for trade in trades), *damaged]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        handle, temporary = tempfile.mkstemp(dir=self.path.parent, suffix=".tmp")
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as stream:
+                stream.write("".join(f"{line}\n" for line in lines))
+            os.replace(temporary, self.path)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+
+
+# --------------------------------------------------------------------------- transitions
+
+
+@dataclass(frozen=True, slots=True)
+class Session:
+    opens: time = time(9, 15)
+    closes: time = time(15, 30)
+
+    def start(self, day: date) -> datetime:
+        return datetime.combine(day, self.opens, IST)
+
+    def end(self, day: date) -> datetime:
+        return datetime.combine(day, self.closes, IST)
+
+
+def _money(value: float) -> float:
+    return round(value, 2)
+
+
+def close_trade(
+    trade: PaperTrade,
+    status: TradeStatus,
+    reason: ExitReason,
+    price: float,
+    at: datetime,
+    cost_bps_per_side: float,
+) -> PaperTrade:
+    """Book the exit of an open trade, with its P&L and charges."""
+    if trade.entry_price is None:
+        raise ValueError(f"{trade.id} was never entered")
+    gross = _money((price - trade.entry_price) * trade.quantity)
+    notional = (trade.entry_price + price) * trade.quantity
+    charges = _money(cost_bps_per_side / 10_000 * notional)
+    return trade.model_copy(
+        update={
+            "status": status,
+            "exit_reason": reason,
+            "exit_price": price,
+            "exit_time": at,
+            "gross_pnl": gross,
+            "charges": charges,
+            "net_pnl": _money(gross - charges),
+        }
+    )
+
+
+def apply_price(
+    trade: PaperTrade, price: float, at: datetime, session: Session, cost_bps: float
+) -> PaperTrade:
+    """Move a trade on one live price. Prices from before the scan or outside the day's session
+    change nothing."""
+    day = trade.scan_date
+    if (
+        trade.status not in UNSETTLED
+        or at <= trade.scanned_at
+        or not session.start(day) <= at <= session.end(day)
+        or (trade.entry_time is not None and at < trade.entry_time)
+        or (trade.last_seen is not None and at < trade.last_seen)
+    ):
+        return trade
+    update: dict[str, Any] = {"last_seen": at}
+    gap = trade.last_seen is not None and at - trade.last_seen > WATCH_GAP
+    if trade.entry_time is not None and gap:
+        update["watch_gap"] = True
+    seen = trade.model_copy(update=update)
+    levels = trade.levels
+    if trade.status == "Waiting":
+        if price <= levels.stop:
+            return seen.model_copy(update={"status": "Not entered"})
+        if levels.buy_low <= price <= levels.buy_high:
+            return seen.model_copy(
+                update={"status": "Open", "entry_price": price, "entry_time": at}
+            )
+        return seen
+    if price >= levels.target:
+        return close_trade(seen, "Target hit", "target", levels.target, at, cost_bps)
+    if price <= levels.stop:
+        return close_trade(seen, "Stop hit", "stop", levels.stop, at, cost_bps)
+    return seen
+
+
+@dataclass(frozen=True, slots=True)
+class DayBar:
+    high: float
+    low: float
+    close: float
+
+
+def settle_past(
+    trade: PaperTrade, bar: DayBar | None, session: Session, cost_bps: float
+) -> PaperTrade:
+    """A trade of an earlier day. Without the day's bar an open trade stays open."""
+    end = session.end(trade.scan_date)
+    if trade.status == "Waiting":
+        status: TradeStatus = "Not tracked" if trade.scanned_at < end else "Not entered"
+        return trade.model_copy(update={"status": status})
+    if trade.status != "Open" or bar is None:
+        return trade
+    # If prices were watched up to the close, neither level was reached: the bar's high and low
+    # may come from before the entry. Otherwise the bar is all there is.
+    watched = (
+        not trade.watch_gap
+        and trade.last_seen is not None
+        and trade.last_seen >= end - CLOSE_TOLERANCE
+    )
+    if not watched:
+        # With both levels inside one bar the order is unknown: count the stop.
+        if bar.low <= trade.levels.stop:
+            return close_trade(trade, "Stop hit", "stop", trade.levels.stop, end, cost_bps)
+        if bar.high >= trade.levels.target:
+            return close_trade(trade, "Target hit", "target", trade.levels.target, end, cost_bps)
+    return close_trade(trade, "Closed at close", "close", bar.close, end, cost_bps)
+
+
+# --------------------------------------------------------------------------- market data
+
+
+def quote_time(stamp: str | None) -> datetime | None:
+    """The quote's own timestamp. The server writes IST without an offset."""
+    try:
+        at = datetime.fromisoformat(stamp or "")
+    except ValueError:
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=IST)
+
+
+async def day_bar(tools: Tools, symbol: str, day: date) -> DayBar | None:
+    """The daily bar of ``day``, or None if the history server does not have it yet."""
+    reply = await tools.call(
+        "history",
+        "get_stock_history",
+        {"symbol": symbol, "months": 1, "endDate": day.isoformat()},
+    )
+    found: dict[str, Any] = {}
+    try:
+        for row in reply["data"]:
+            if (
+                row["date"] == day.isoformat()
+                and row["symbol"] == symbol
+                and row["series"] in SERIES
+                and (not found or row["series"] == "EQ")
+            ):
+                found = row
+        if not found:
+            return None
+        high, low, close = (float(found[name]) for name in ("high", "low", "close"))
+    except (KeyError, TypeError, ValueError):
+        raise ToolError("the daily bar is malformed") from None
+    if not all(math.isfinite(v) and v > 0 for v in (high, low, close)) or not low <= close <= high:
+        raise ToolError("the daily bar has no usable prices")
+    return DayBar(high, low, close)
+
+
+# --------------------------------------------------------------------------- tracker
+
+Connect = Callable[[Settings, Emit], AbstractAsyncContextManager[Tools]]
+
+
+def _discard(*_: Any, **__: Any) -> None:
+    """Tracking is not part of a run, so its tool calls are not shown."""
+
+
+class Tracker:
+    """One ``tick`` moves every unsettled trade as far as the data at that moment allows."""
+
+    def __init__(
+        self,
+        settings: Settings,
+        book: TradeBook,
+        *,
+        connect: Connect = open_tools,
+        calendar: MarketCalendar | None = None,
+    ) -> None:
+        self.settings, self.book = settings, book
+        self.last_check: datetime | None = None
+        self._connect = connect
+        self._calendar = calendar or MarketCalendar(
+            open_time=settings.market_open, close_time=settings.market_close
+        )
+        self._session = Session(settings.market_open, settings.market_close)
+        self._past_tried: datetime | None = None
+
+    def market_open(self, now: datetime) -> bool:
+        try:
+            return self._calendar.is_open(now)
+        except CalendarUnavailableError:
+            return False
+
+    def _can_trade(self, trade: PaperTrade) -> bool:
+        """False if no session is left after the scan."""
+        try:
+            trading_day = self._calendar.is_trading_day(trade.scan_date)
+        except CalendarUnavailableError as exc:
+            log.warning("paper trades: %s", exc)
+            return True
+        return trading_day and trade.scanned_at < self._session.end(trade.scan_date)
+
+    async def tick(self, now: datetime) -> None:
+        now = now.astimezone(IST)
+        today = now.date()
+        cost = self.settings.sim_cost_bps_per_side
+        changed: dict[str, PaperTrade] = {}
+        quoting: list[PaperTrade] = []
+        past: list[PaperTrade] = []
+        for trade in self.book.load():
+            if trade.status not in UNSETTLED:
+                continue
+            if trade.scan_date < today:
+                if trade.status == "Waiting":
+                    changed[trade.id] = settle_past(trade, None, self._session, cost)
+                else:
+                    past.append(trade)
+                continue
+            over = now >= self._session.end(today) or not self._can_trade(trade)
+            if over and trade.status == "Waiting":
+                changed[trade.id] = trade.model_copy(update={"status": "Not entered"})
+            elif over or self.market_open(now):
+                quoting.append(trade)
+
+        if past and self._past_tried and now - self._past_tried < PAST_RETRY:
+            past = []
+        if quoting or past:
+            closing = now >= self._session.end(today)
+            unused: dict[str, Any] = {}
+            if not quoting:  # Tickertape is only asked for prices
+                unused["nse_live_mcp_url"] = None
+                unused["tickertape_mcp_url"] = None
+            if not (past or closing):
+                unused["nse_mcp_url"] = None
+            async with self._connect(self.settings.model_copy(update=unused), _discard) as tools:
+                for trade in quoting:
+                    changed[trade.id] = await self._follow(tools, trade, closing)
+                if past:
+                    self._past_tried = now
+                    for trade in past:
+                        bar = await self._bar(tools, trade)
+                        changed[trade.id] = settle_past(trade, bar, self._session, cost)
+            self.last_check = now
+        if changed:
+            await self.book.update(changed.values())
+
+    async def _follow(self, tools: Tools, trade: PaperTrade, closing: bool) -> PaperTrade:
+        """A trade of today: apply the live price, and after the close, book the close."""
+        cost = self.settings.sim_cost_bps_per_side
+        price, at = None, None
+        try:
+            price, stamp = await live_quote(tools, trade.symbol)
+            at = quote_time(stamp)
+        except ToolError as exc:
+            log.warning("paper trades: no live price for %s: %s", trade.symbol, exc)
+        if price is not None and at is not None:
+            trade = apply_price(trade, price, at, self._session, cost)
+        if not closing or trade.status != "Open":
+            return trade
+        end = self._session.end(trade.scan_date)
+        bar = await self._bar(tools, trade)
+        if bar is not None:
+            # A gap in watching means a level may have been passed: judge it as a missed day.
+            return settle_past(trade, bar, self._session, cost)
+        if trade.watch_gap:
+            return trade  # only the day's bar can settle it: try again
+        if (
+            price is not None
+            and at is not None
+            and at.date() == trade.scan_date
+            and at >= end - CLOSE_TOLERANCE
+            and at > trade.scanned_at
+        ):
+            return close_trade(trade, "Closed at close", "close", price, end, cost)
+        return trade  # no closing price yet: try again
+
+    async def _bar(self, tools: Tools, trade: PaperTrade) -> DayBar | None:
+        if not tools.available("history"):
+            return None
+        try:
+            return await day_bar(tools, trade.symbol, trade.scan_date)
+        except ToolError as exc:
+            log.warning("paper trades: no daily bar for %s: %s", trade.symbol, exc)
+            return None

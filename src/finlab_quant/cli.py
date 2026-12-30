@@ -105,6 +105,15 @@ def _parser() -> argparse.ArgumentParser:
     audit.add_argument("--expected-head", help="head hash recorded elsewhere earlier")
     audit.set_defaults(handler=_audit_verify)
 
+    scan = commands.add_parser("daily-scan", help="open the daily scan dashboard; no orders")
+    scan.add_argument("--port", type=int, default=8000)
+    scan.set_defaults(handler=_daily_scan)
+
+    tickertape = commands.add_parser(
+        "tickertape-login", help="sign in to Tickertape in your browser (market data only)"
+    )
+    tickertape.set_defaults(handler=_tickertape_login)
+
     login = commands.add_parser("kite-login", help="exchange a request token for today's session")
     login.add_argument("--env-file", type=Path, default=Path(".env"))
     login.set_defaults(handler=_kite_login)
@@ -114,6 +123,35 @@ def _parser() -> argparse.ArgumentParser:
 def _ist(text: str) -> datetime:
     moment = datetime.fromisoformat(text)
     return moment.replace(tzinfo=IST) if moment.tzinfo is None else moment.astimezone(IST)
+
+
+def _daily_scan(args: argparse.Namespace, _settings: Settings) -> None:
+    from .daily_scan.server import serve  # imported here so trading commands never load it
+
+    serve(args.port)
+
+
+def _tickertape_login(_args: argparse.Namespace, _settings: Settings) -> int:
+    # Imported here so trading commands never load them.
+    from .daily_scan.graph import load_settings
+    from .daily_scan.models import ScanError
+    from .daily_scan.tickertape_auth import sign_in
+
+    try:
+        settings = load_settings()  # the same files the dashboard reads
+        url = settings.tickertape_mcp_url
+        if url is None:
+            raise ScanError("set TICKERTAPE_MCP_URL=https://mcp.tickertape.in/mcp in .env first")
+        configure_logging([*settings.secret_values()])
+        asyncio.run(sign_in(settings, url.get_secret_value()))
+    except ScanError as exc:
+        console.print(str(exc), style="red", markup=False)
+        return 1
+    except Exception as exc:  # the message could quote a token, so only its kind is shown
+        console.print(f"Tickertape sign-in failed ({type(exc).__name__})", style="red")
+        return 1
+    console.print("Signed in to Tickertape. The daily scan will use it.")
+    return 0
 
 
 # --------------------------------------------------------------------------- trading commands

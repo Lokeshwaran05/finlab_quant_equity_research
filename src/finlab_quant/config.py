@@ -10,7 +10,7 @@ from datetime import time
 from pathlib import Path
 from typing import Final, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REQUIRE_HUMAN_APPROVAL: Final[bool] = True
@@ -80,6 +80,34 @@ class Settings(BaseSettings):
     )
     nse_mcp_url: SecretStr | None = None  # secret because some servers put a key in the URL
     nse_mcp_token: SecretStr | None = None
+    # Daily scan only: live prices and fundamentals.
+    nse_live_mcp_url: SecretStr | None = None
+    nse_live_mcp_token: SecretStr | None = None
+    tickertape_mcp_url: SecretStr | None = None
+    tickertape_mcp_token: SecretStr | None = None
+    # Read by the daily scan as well as FEED_URLS and NSE's announcements.
+    scan_official_feeds: list[str] = Field(
+        default_factory=lambda: [
+            "https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml",
+            "https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml",
+            "https://www.rbi.org.in/pressreleases_rss.xml",
+            # "reg=3" keeps the English releases; without it PIB redirects to Hindi.
+            "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3&reg=3",
+        ]
+    )
+    # Newspapers: shown as news reports, not filings. Only these papers' domains are accepted.
+    scan_news_feeds: list[str] = Field(
+        default_factory=lambda: [
+            "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+            "https://economictimes.indiatimes.com/news/company/rssfeeds/2143429.cms",
+            "https://www.livemint.com/rss/companies",
+            "https://www.thehindubusinessline.com/companies/feeder/default.rss",
+        ]
+    )
+    scan_index: str = "Nifty 50"
+    scan_poll_minutes: int = Field(default=15, ge=0, le=240)  # 0 switches collection off
+    # Live price checks for paper trades while the market is open. 0 switches tracking off.
+    scan_track_seconds: int = Field(default=60, ge=0, le=900)
     news_lookback_hours: int = Field(default=72, ge=1, le=24 * 120)
 
     # --- Risk ---
@@ -120,6 +148,17 @@ class Settings(BaseSettings):
     sim_slippage_bps: float = Field(default=2.0, ge=0)
     sim_cost_bps_per_side: float = Field(default=5.0, ge=0)
 
+    @property
+    def tickertape_store(self) -> Path:
+        """Where ``finlab-quant tickertape-login`` keeps the sign-in."""
+        return self.state_dir / "daily_scan" / "tickertape_oauth"
+
+    @property
+    def tickertape_tool(self) -> str | None:
+        """The built-in fundamentals tool, once there is a token or a saved sign-in."""
+        signed_in = self.tickertape_mcp_token or (self.tickertape_store / "oauth.sqlite3").is_file()
+        return "in_screen_stocks_read" if signed_in else None
+
     @field_validator("require_human_approval")
     @classmethod
     def _approval_cannot_be_disabled(cls, value: bool) -> bool:
@@ -135,13 +174,16 @@ class Settings(BaseSettings):
                 raise ValueError(f"approver key for {approver!r} must be at least 24 characters")
         return value
 
-    @field_validator("nse_mcp_url")
+    @field_validator("nse_mcp_url", "nse_live_mcp_url", "tickertape_mcp_url")
     @classmethod
-    def _mcp_url_is_encrypted(cls, value: SecretStr | None) -> SecretStr | None:
+    def _mcp_url_is_encrypted(
+        cls, value: SecretStr | None, info: ValidationInfo
+    ) -> SecretStr | None:
         if value is not None and not value.get_secret_value().startswith(
             ("https://", "http://127.0.0.1:", "http://localhost:")
         ):
-            raise ValueError("NSE_MCP_URL must use https (http only on localhost)")
+            name = str(info.field_name).upper()
+            raise ValueError(f"{name} must use https (http only on localhost)")
         return value
 
     @field_validator("slack_webhook_url")
@@ -181,6 +223,10 @@ class Settings(BaseSettings):
             self.slack_webhook_url,
             self.nse_mcp_url,
             self.nse_mcp_token,
+            self.nse_live_mcp_url,
+            self.nse_live_mcp_token,
+            self.tickertape_mcp_url,
+            self.tickertape_mcp_token,
             self.neo4j_password,
             *self.hitl_approver_keys.values(),
         ]

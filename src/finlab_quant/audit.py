@@ -8,7 +8,6 @@ Removing lines from the *end* leaves a valid shorter chain; detect that by compa
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import hmac
 import json
@@ -18,6 +17,7 @@ from typing import Any
 
 from pydantic import SecretStr
 
+from .file_lock import locked
 from .market_calendar import now_ist
 from .schemas import AuditRecord, canonical_json
 
@@ -38,9 +38,10 @@ class AuditTrail:
 
     def append(self, event: str, subject: str, payload: dict[str, Any]) -> AuditRecord:
         """Durably add one record. The lock lets the CLI and webhook processes share a file."""
-        descriptor = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o600)
-        with os.fdopen(descriptor, "r+b") as handle:
-            fcntl.flock(handle, fcntl.LOCK_EX)
+        # Without O_BINARY, Windows would write CRLF line endings.
+        flags = os.O_RDWR | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+        descriptor = os.open(self.path, flags, 0o600)
+        with os.fdopen(descriptor, "r+b") as handle, locked(descriptor):
             last = _last_record(handle)
             unsigned = {
                 "sequence": last.sequence + 1 if last else 0,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -305,7 +306,8 @@ class TestAuditTrail:
 
     def test_intact_log_verifies(self, log: Path) -> None:
         assert verify_audit_log(log, AUDIT_KEY) == 4
-        assert log.stat().st_mode & 0o077 == 0
+        if os.name == "posix":  # Windows has no such permission bits
+            assert log.stat().st_mode & 0o077 == 0
 
     @pytest.mark.parametrize(
         "tamper",
@@ -459,7 +461,8 @@ class TestSecretsAndCli:
 
     def test_init_env_then_demo_then_verify(self, capsys: pytest.CaptureFixture[str]) -> None:
         assert cli.main(["init-env", "--approver", "asha"]) == 0
-        assert Path(".env").stat().st_mode & 0o077 == 0
+        if os.name == "posix":
+            assert Path(".env").stat().st_mode & 0o077 == 0
         assert cli.main(["init-env"]) == 1  # never overwrites existing keys
         for _ in range(2):  # a repeat run must not trip over the first one's state
             capsys.readouterr()

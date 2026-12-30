@@ -8,7 +8,7 @@ executes them through Zerodha Kite Connect **only after a human approves each on
 
 ## Try it offline
 
-Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), and Linux or macOS. No broker account, API
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and Linux, macOS or Windows. No broker account, API
 key or market data.
 
 ```bash
@@ -183,6 +183,83 @@ The strategy LLM reads them as background and approvers see them. They do not ch
 quantities or risk checks. If the server is down, analysis continues without them. The server must
 offer the tools `get_market_breadth` and `get_index_history`. Sign-in by OAuth is not supported.
 
+### Daily scan dashboard
+
+```bash
+uv run --extra graph finlab-quant daily-scan
+```
+
+This opens a local page at <http://localhost:8000>. It lists stocks with material news in the last 24
+hours, with prices, fundamentals and technicals. It is separate from trading and places no orders.
+Tick **Replay / Dry-Run Mock Mode** to try it with made-up data and no connections.
+
+1. **Agent 1** reads the chosen index from the Neo4j company graph and matches the last 24 hours of
+   filings and news to it. It drops routine notices and keeps material good or bad news.
+2. **Agent 2** adds figures from the MCP servers and judges them by fixed rules. It uses no LLM.
+
+| Source | Counts as | Matched to a company by |
+| --- | --- | --- |
+| NSE announcements, results, board meetings, corporate actions | Official | Company name |
+| SEBI, RBI and PIB releases | Official | Full name in the title, or sector |
+| Economic Times, Mint, BusinessLine | News report, not a filing | Name in the headline |
+| Tickertape news (needs sign-in) | News report, not a filing | The stock tagged on the item |
+
+Fixed wording rules score dividends, buybacks, mergers, acquisitions, demergers, launches, licences,
+orders, ratings, results, resignations, whistleblower complaints, regulator bans, strikes and fires,
+and promoter sales or pledges. Unknown wording scores nothing, and no rule judges the size of an
+event. A dividend or buyback from the corporate-actions feed counts only before its ex-date.
+
+**Sector news.** An RBI repo-rate change, or a PIB title that names a sector and a scheme, duty, tax
+change or ban, gives that sector's stocks a weak catalyst marked "Sector news:". It goes only to
+stocks with no news of their own, at most 10 per sector (alphabetically).
+
+| Setting | Gives | If missing |
+| --- | --- | --- |
+| `NEO4J_PASSWORD` | Stocks to scan | A live scan cannot run |
+| `NSE_LIVE_MCP_URL` | Current price | n/a |
+| `NSE_MCP_URL` | Technicals, sector P/E, price levels | n/a |
+| `TICKERTAPE_MCP_URL` and a sign-in | Tickertape news and fundamentals | n/a, and no buy setups |
+| `SCAN_OFFICIAL_FEEDS`, `SCAN_NEWS_FEEDS` | Releases and newspapers | Built-in lists |
+| `LLM_MODEL` and `ANTHROPIC_API_KEY` | Claude reads filings and attachments | Keyword rules, which cannot judge size |
+
+**Tickertape sign-in.** Set `TICKERTAPE_MCP_URL=https://mcp.tickertape.in/mcp`, then run
+`uv run finlab-quant tickertape-login` and sign in in the browser. It asks for the `market_data`
+permission only (no portfolio or trading), and the scan calls three read-only tools. The tokens are
+kept in `daily_scan/tickertape_oauth/` under the state directory; delete that folder to sign out.
+Tickertape gives no GNPA or NIM, so **banks and NBFCs show "Incomplete"** and get no buy setup.
+
+Fundamentals are compared with these limits:
+
+| Metric | Good | Neutral up to |
+| --- | --- | --- |
+| P/E | At or below the sector's | 15% above it |
+| ROCE, ROE | 15% or more | Down to 10% |
+| Debt/equity | 0.5 or less | 1.5 |
+| ROE, banks and NBFCs | 12% or more | Down to 8% |
+| GNPA, banks and NBFCs | 2% or less | 4% |
+| NIM, banks and NBFCs | 3% or more | Down to 2.5% |
+
+Banks and NBFCs are never judged on debt/equity. A promoter pledge above 20% counts against a stock.
+
+Buy, target and stop prices appear only for good news with a "Good" verdict and a bullish trend. They
+use the last completed daily close and its average daily range (ATR): buy from 0.25 ATR below to 0.10
+above, stop 1.5 ATR below that zone, target at twice the risk. They are rules, not forecasts.
+
+**Paper trades.** Each buy setup of a live scan is followed on the day of the scan as a paper trade;
+no order is placed. It starts when a live price stamped after the scan is inside the buy zone, and is
+dropped if the stop is reached first or the day ends. It ends at the target or the stop, booked at
+those signal levels rather than the price seen, or else at that day's close. The quantity follows
+`RISK_PER_TRADE_PCT`, `TRADING_CAPITAL_INR` and `MAX_CAPITAL_PER_TRADE_INR`, and charges are
+`SIM_COST_BPS_PER_SIDE` of each side. Tracking needs the dashboard running during market hours (every
+`SCAN_TRACK_SECONDS`, 0 turns it off), and a price that touches a level between two checks is missed.
+For a day it missed, an untaken setup shows "Not tracked", and an open trade is settled from the
+daily bar, counting the stop if the bar reached both levels. Mock mode shows made-up trades.
+
+Limits: BSE filings, call transcripts and email newsletters are not read, and the graph holds no
+supply-chain links. A headline that uses an unlisted short name is missed. The NSE announcements
+feed restarts at midnight and newspaper feeds hold only their latest items, so a full 24 hours needs
+the dashboard left running; it collects every `SCAN_POLL_MINUTES`, and the page names any gap.
+
 ### Slack alerts
 
 Create an [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)
@@ -236,8 +313,8 @@ Check these yourself. They could not be confirmed against a live account or the 
   ([forum post](https://kite.trade/forum/discussion/15912/preparing-to-comply-with-sebis-retail-algo-rules)).
 - **Session times.** New entries stop at 14:45 and positions close at 15:05. Exchange closing times
   changed twice in 2026, so confirm them, along with Zerodha's own MIS square-off time.
-- **Feeds.** The NSE results and SEBI feeds are configured but have not been fetched. For
-  corporate announcements, copy the URL from [NSE's RSS page](https://www.nseindia.com/static/rss-feed)
+- **Feeds.** The NSE results and SEBI feeds were last checked on 30 December 2026. The results feed
+  held only three old items. For corporate announcements in the trading commands, copy the URL from [NSE's RSS page](https://www.nseindia.com/static/rss-feed)
   into `FEED_URLS`.
 - **Symbol list.** `src/finlab_quant/data/EQUITY_L.csv` is NSE's list of equity symbols. It has no
   sector column, so the engine does not read it. Tests use it to check built-in tickers and masking.
@@ -247,8 +324,8 @@ Check these yourself. They could not be confirmed against a live account or the 
 
 ## Limitations
 
-- The trading commands need Linux, macOS or WSL: they use a file lock that native Windows lacks. The
-  company graph scripts do run on native Windows.
+- On native Windows the tests pass, but the trading commands have not been used there with a broker.
+  Windows also ignores the owner-only file permissions set on the store and audit log.
 - Intraday (MIS) equity trades only. One entry, one stop and one target per trade.
 - A backtest replays one decision time on one day. There is no multi-day portfolio simulator.
 - Masking reduces, but cannot rule out, the LLM recognising a company from its figures.
