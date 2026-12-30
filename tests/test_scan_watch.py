@@ -21,12 +21,13 @@ from finlab_quant.config import Settings
 from finlab_quant.llm import ScreeningContext
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import ScreenerOutput
-from live_dashboard import mcp_tools, server
+from live_dashboard import mcp_tools, pipeline, server
 from live_dashboard.catalysts import _ClaudeScreener
 from live_dashboard.mcp_tools import ALLOWED_TOOLS, REMEMBER_SECONDS, ToolError, ToolPool
 from live_dashboard.mock import MockTools, mock_sources
 from live_dashboard.models import ScanError, ScanResult
 from live_dashboard.pipeline import Mode, Sources, run_scan
+from live_dashboard.screener import run_agent2
 from live_dashboard.trades import TradeBook
 from live_dashboard.watch import Watch, as_shown, changes, reprice
 
@@ -58,21 +59,39 @@ def with_status(result: ScanResult, symbol: str, status: Any) -> ScanResult:
 # ----------------------------------------------------------------------------- results
 
 
-async def test_the_scan_is_timed_and_works_side_by_side(settings: Settings) -> None:
-    slow = mock_sources(settings, NOW, delay=0.02)
-    result = await run_scan("r", "mock", "x", slow, quiet, NOW)
-    steps = {t.step: t.ms for t in result.timings}
-    assert {"Company graph", "Filings and news", "Total"} <= set(steps)
-    # Nine stocks, one after the other, would need nine times the longest chain of calls.
-    one_by_one = await run_scan(
-        "r",
-        "mock",
-        "x",
-        mock_sources(settings.model_copy(update={"max_concurrent_agents": 1}), NOW, delay=0.02),
-        quiet,
-        NOW,
-    )
-    assert steps["Total"] < one_by_one.timings[-1].ms / 2
+class Busy:
+    """Counts how many calls are in progress at once, so the speed of the PC does not matter."""
+
+    def __init__(self, work: Callable[..., Any]) -> None:
+        self._work, self._now, self.most = work, 0, 0
+
+    async def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        self._now += 1
+        self.most = max(self.most, self._now)
+        try:
+            return await self._work(*args, **kwargs)
+        finally:
+            self._now -= 1
+
+
+async def test_the_scan_is_timed_and_works_side_by_side(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scan(at_once: int) -> tuple[ScanResult, int, int]:
+        limited = settings.model_copy(update={"max_concurrent_agents": at_once})
+        sources = mock_sources(limited, NOW, delay=0.02)
+        news, figures = Busy(sources.screener.screen), Busy(run_agent2)
+        monkeypatch.setattr(sources.screener, "screen", news)
+        monkeypatch.setattr(pipeline, "run_agent2", figures)
+        result = await run_scan("r", "mock", "x", sources, quiet, NOW)
+        return result, news.most, figures.most
+
+    result, *together = await scan(4)
+    assert {"Company graph", "Filings and news", "Total"} <= {t.step for t in result.timings}
+    assert len(result.rows) > 4  # enough stocks to reach the limit
+    assert together == [4, 4]  # each agent works on as many as allowed, and no more
+    one_by_one, *alone = await scan(1)
+    assert alone == [1, 1]
     assert [r.symbol for r in result.rows] == [r.symbol for r in one_by_one.rows]
 
 
