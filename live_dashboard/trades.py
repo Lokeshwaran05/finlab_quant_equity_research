@@ -18,8 +18,9 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
-from ..config import Settings
-from ..market_calendar import IST, CalendarUnavailableError, MarketCalendar
+from finlab_quant.config import Settings
+from finlab_quant.market_calendar import IST, CalendarUnavailableError, MarketCalendar
+
 from .mcp_tools import ToolError, Tools, open_tools
 from .models import Emit, ExitReason, PaperTrade, ScanResult, TradeStatus
 from .screener import live_quote

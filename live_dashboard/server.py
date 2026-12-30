@@ -22,10 +22,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from ..config import Settings
-from ..market_calendar import now_ist
-from ..schemas import to_plain
-from ..security import configure_logging
+from finlab_quant.config import Settings
+from finlab_quant.market_calendar import now_ist
+from finlab_quant.schemas import to_plain
+from finlab_quant.security import configure_logging
+
 from .catalysts import FilingArchive, collect
 from .graph import load_settings, read_index_names
 from .mcp_tools import open_tools

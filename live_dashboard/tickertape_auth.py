@@ -20,7 +20,8 @@ from mcp.client.oauth import (
     authorize_in_browser,
 )
 
-from ..config import Settings
+from finlab_quant.config import Settings
+
 from .models import ScanError
 
 SCOPE = "market_data"

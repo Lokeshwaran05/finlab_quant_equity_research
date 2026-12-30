@@ -12,14 +12,15 @@ import httpx
 import pytest
 
 from finlab_quant.config import Settings
-from finlab_quant.daily_scan import server
-from finlab_quant.daily_scan.mcp_tools import Server, ToolError
-from finlab_quant.daily_scan.mock import mock_sources
-from finlab_quant.daily_scan.mock_trades import mock_trades
-from finlab_quant.daily_scan.models import Emit, PaperTrade, ScanResult, TradeLevels
-from finlab_quant.daily_scan.pipeline import Mode, Sources, run_scan
-from finlab_quant.daily_scan.technicals import trade_levels
-from finlab_quant.daily_scan.trades import (
+from finlab_quant.market_calendar import IST, MarketCalendar
+from live_dashboard import server
+from live_dashboard.mcp_tools import Server, ToolError
+from live_dashboard.mock import mock_sources
+from live_dashboard.mock_trades import mock_trades
+from live_dashboard.models import Emit, PaperTrade, ScanResult, TradeLevels
+from live_dashboard.pipeline import Mode, Sources, run_scan
+from live_dashboard.technicals import trade_levels
+from live_dashboard.trades import (
     CLOSED,
     DayBar,
     Session,
@@ -30,7 +31,6 @@ from finlab_quant.daily_scan.trades import (
     settle_past,
     trades_from,
 )
-from finlab_quant.market_calendar import IST, MarketCalendar
 
 TODAY = date(2026, 12, 30)  # a Wednesday
 LEVELS = TradeLevels(buy_low=98.0, buy_high=101.0, target=120.0, stop=90.0, quantity=10)

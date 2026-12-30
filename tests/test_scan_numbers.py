@@ -15,10 +15,11 @@ from mcp import Client
 from mcp.server import MCPServer
 
 from finlab_quant.config import Settings
-from finlab_quant.daily_scan import mcp_tools
-from finlab_quant.daily_scan.fundamentals import judge, read_fundamentals
-from finlab_quant.daily_scan.mcp_tools import Server, ToolError, open_tools
-from finlab_quant.daily_scan.models import (
+from finlab_quant.market_calendar import IST
+from live_dashboard import mcp_tools
+from live_dashboard.fundamentals import judge, read_fundamentals
+from live_dashboard.mcp_tools import Server, ToolError, open_tools
+from live_dashboard.models import (
     Catalyst,
     Fundamentals,
     ScanRow,
@@ -26,14 +27,13 @@ from finlab_quant.daily_scan.models import (
     TrackedStock,
     TradeLevels,
 )
-from finlab_quant.daily_scan.screener import live_quote, refresh_status, run_agent2
-from finlab_quant.daily_scan.technicals import (
+from live_dashboard.screener import live_quote, refresh_status, run_agent2
+from live_dashboard.technicals import (
     buy_status,
     daily_bars,
     read_technicals,
     trade_levels,
 )
-from finlab_quant.market_calendar import IST
 
 NOW = datetime(2026, 12, 30, 11, 30, tzinfo=IST)
 TODAY = NOW.date()

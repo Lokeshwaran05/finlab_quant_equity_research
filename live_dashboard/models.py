@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from ..schemas import Finite, SignedUnit, StrictModel
+from finlab_quant.schemas import Finite, SignedUnit, StrictModel
 
 Kind = Literal["COMPANY", "BANK", "NBFC", "OTHER_FINANCIAL"]
 Signal = Literal["Positive", "Negative"]

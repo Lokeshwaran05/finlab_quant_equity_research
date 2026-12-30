@@ -13,13 +13,21 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..config import Settings
-from ..indicators import BAR_COLUMNS, INDICATORS, Bars, InsufficientDataError, Reading, atr
-from ..market_calendar import IST
-from ..market_data import nse_tick_size
-from ..risk import compute_bounds
-from ..schemas import InstrumentSnapshot, Sector
-from ..sectors import SECTOR_PROFILES
+from finlab_quant.config import Settings
+from finlab_quant.indicators import (
+    BAR_COLUMNS,
+    INDICATORS,
+    Bars,
+    InsufficientDataError,
+    Reading,
+    atr,
+)
+from finlab_quant.market_calendar import IST
+from finlab_quant.market_data import nse_tick_size
+from finlab_quant.risk import compute_bounds
+from finlab_quant.schemas import InstrumentSnapshot, Sector
+from finlab_quant.sectors import SECTOR_PROFILES
+
 from .mcp_tools import ToolError, Tools
 from .models import BuyStatus, Technicals, TradeLevels, Trend
 

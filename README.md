@@ -193,6 +193,20 @@ This opens a local page at <http://localhost:8000>. It lists stocks with materia
 hours, with prices, fundamentals and technicals. It is separate from trading and places no orders.
 Tick **Replay / Dry-Run Mock Mode** to try it with made-up data and no connections.
 
+Its code is in [`live_dashboard/`](live_dashboard/), with its tests in `tests/test_scan_*.py`. It uses
+the shared settings, feeds, calendar, indicators and risk rules in `src/finlab_quant/`.
+
+| File | Integration |
+| --- | --- |
+| `graph.py` | Neo4j: tracked stocks, sectors and peers |
+| `catalysts.py`, `rules.py` | NSE/SEBI filings, NSE, RBI and PIB feeds, newspapers; keyword rules |
+| `mcp_tools.py` | MCP client for NSE live, NSE history and Tickertape |
+| `tickertape.py`, `tickertape_auth.py` | Tickertape news, figures and prices; OAuth sign-in |
+| `screener.py`, `technicals.py`, `fundamentals.py` | Agent 2: prices, ATR levels, ratio checks |
+| `pipeline.py` | The LangGraph run of both agents |
+| `trades.py` | Paper-trade tracking |
+| `server.py`, `web/` | FastAPI server, live log stream and the page |
+
 1. **Agent 1** reads the chosen index from the Neo4j company graph and matches the last 24 hours of
    filings and news to it. It drops routine notices and keeps material good or bad news.
 2. **Agent 2** adds figures from the MCP servers and judges them by fixed rules. It uses no LLM.

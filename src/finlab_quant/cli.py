@@ -126,16 +126,16 @@ def _ist(text: str) -> datetime:
 
 
 def _daily_scan(args: argparse.Namespace, _settings: Settings) -> None:
-    from .daily_scan.server import serve  # imported here so trading commands never load it
+    from live_dashboard.server import serve  # imported here so trading commands never load it
 
     serve(args.port)
 
 
 def _tickertape_login(_args: argparse.Namespace, _settings: Settings) -> int:
     # Imported here so trading commands never load them.
-    from .daily_scan.graph import load_settings
-    from .daily_scan.models import ScanError
-    from .daily_scan.tickertape_auth import sign_in
+    from live_dashboard.graph import load_settings
+    from live_dashboard.models import ScanError
+    from live_dashboard.tickertape_auth import sign_in
 
     try:
         settings = load_settings()  # the same files the dashboard reads

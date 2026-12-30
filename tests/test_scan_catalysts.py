@@ -13,12 +13,12 @@ import pytest
 from pydantic import SecretStr
 
 from finlab_quant.config import Settings
-from finlab_quant.daily_scan import catalysts as C
-from finlab_quant.daily_scan.graph import classify, read_index_names, read_tracked
-from finlab_quant.daily_scan.models import ScanError, TrackedStock
 from finlab_quant.llm import ScreeningContext
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument, ScreenerOutput
+from live_dashboard import catalysts as C
+from live_dashboard.graph import classify, read_index_names, read_tracked
+from live_dashboard.models import ScanError, TrackedStock
 
 NOW = datetime(2026, 12, 30, 14, 0, tzinfo=IST)
 ACME = TrackedStock(symbol="ACME", name="Acme Widgets Ltd.", sector="Capital Goods")

@@ -20,7 +20,8 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.types import CONNECTION_CLOSED, REQUEST_TIMEOUT, TextContent
 from pydantic import SecretStr
 
-from ..config import Settings
+from finlab_quant.config import Settings
+
 from .models import Emit
 from .tickertape_auth import stored_auth
 

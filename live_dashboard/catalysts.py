@@ -25,12 +25,13 @@ from xml.etree import ElementTree
 
 import httpx
 
-from ..config import Settings
-from ..feeds import FeedResult, RssFeed, _mentions
-from ..llm import ClaudeReasoner, ScreeningContext
-from ..market_calendar import IST
-from ..schemas import RawDocument, ScreenerOutput
-from ..security import FENCE_TAG, fence, sanitize, scan_for_injection
+from finlab_quant.config import Settings
+from finlab_quant.feeds import FeedResult, RssFeed, _mentions
+from finlab_quant.llm import ClaudeReasoner, ScreeningContext
+from finlab_quant.market_calendar import IST
+from finlab_quant.schemas import RawDocument, ScreenerOutput
+from finlab_quant.security import FENCE_TAG, fence, sanitize, scan_for_injection
+
 from .models import Catalyst, Emit, ScanError, SourceRef, TrackedStock
 from .rules import (
     ALIASES,

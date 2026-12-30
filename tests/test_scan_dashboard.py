@@ -15,12 +15,12 @@ import httpx
 import pytest
 
 from finlab_quant.config import Settings
-from finlab_quant.daily_scan import server
-from finlab_quant.daily_scan.mock import mock_sources
-from finlab_quant.daily_scan.models import ScanError, ScanResult, TrackedStock
-from finlab_quant.daily_scan.pipeline import Mode, Sources, run_scan
-from finlab_quant.daily_scan.report import COLUMNS, to_markdown
 from finlab_quant.market_calendar import IST
+from live_dashboard import server
+from live_dashboard.mock import mock_sources
+from live_dashboard.models import ScanError, ScanResult, TrackedStock
+from live_dashboard.pipeline import Mode, Sources, run_scan
+from live_dashboard.report import COLUMNS, to_markdown
 
 NOW = datetime(2026, 12, 28, 11, 0, tzinfo=IST)
 

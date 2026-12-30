@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from ..config import Settings
+from finlab_quant.config import Settings
+
 from .mcp_tools import TICKERTAPE_SCREEN, Tools
 from .models import Check, Fundamentals, FundamentalView, Kind, Quality, Verdict
 from .tickertape import resolve_sids

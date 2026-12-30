@@ -12,8 +12,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from ..config import Settings
-from ..market_calendar import IST
+from finlab_quant.config import Settings
+from finlab_quant.market_calendar import IST
+
 from .models import Kind, ScanError, TrackedStock
 
 MAX_PEERS = 8

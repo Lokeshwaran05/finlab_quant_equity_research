@@ -15,15 +15,15 @@ import httpx2
 import pytest
 
 from finlab_quant.config import Settings
-from finlab_quant.daily_scan import catalysts as C
-from finlab_quant.daily_scan import tickertape_auth
-from finlab_quant.daily_scan.mcp_tools import Server, ToolError, _McpTools
-from finlab_quant.daily_scan.models import ScanError, TrackedStock
-from finlab_quant.daily_scan.rules import score_filing, sector_news
-from finlab_quant.daily_scan.tickertape import parse_sids, read_news, resolve_sids
 from finlab_quant.feeds import parse_rss
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument
+from live_dashboard import catalysts as C
+from live_dashboard import tickertape_auth
+from live_dashboard.mcp_tools import Server, ToolError, _McpTools
+from live_dashboard.models import ScanError, TrackedStock
+from live_dashboard.rules import score_filing, sector_news
+from live_dashboard.tickertape import parse_sids, read_news, resolve_sids
 
 NOW = datetime(2026, 12, 30, 17, 0, tzinfo=IST)
 ET = "https://economictimes.indiatimes.com/news/company/rssfeeds/2143429.cms"

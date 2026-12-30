@@ -9,8 +9,9 @@ from __future__ import annotations
 import random
 from datetime import date, datetime, time, timedelta
 
-from ..config import Settings
-from ..market_calendar import IST, CalendarUnavailableError, MarketCalendar
+from finlab_quant.config import Settings
+from finlab_quant.market_calendar import IST, CalendarUnavailableError, MarketCalendar
+
 from .mock import STOCKS
 from .models import ExitReason, PaperTrade, TrackedStock, TradeStatus
 from .technicals import trade_levels

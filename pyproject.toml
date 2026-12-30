@@ -56,7 +56,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/finlab_quant"]
+packages = ["src/finlab_quant", "live_dashboard"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -79,7 +79,7 @@ ignore = ["S101"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["finlab_quant"]
+packages = ["finlab_quant", "live_dashboard"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]

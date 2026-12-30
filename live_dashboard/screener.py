@@ -8,9 +8,10 @@ from collections.abc import Awaitable
 from datetime import date, datetime, timedelta
 from typing import TypeVar
 
-from ..config import Settings
-from ..indicators import InsufficientDataError
-from ..market_calendar import IST
+from finlab_quant.config import Settings
+from finlab_quant.indicators import InsufficientDataError
+from finlab_quant.market_calendar import IST
+
 from .fundamentals import judge, read_fundamentals
 from .mcp_tools import ToolError, Tools
 from .models import (
