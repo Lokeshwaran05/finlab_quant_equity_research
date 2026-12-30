@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from finlab_quant.schemas import Finite, SignedUnit, StrictModel
+from finlab_quant.schemas import Finite, SignalStrength, SignedUnit, StrictModel
 
 Kind = Literal["COMPANY", "BANK", "NBFC", "OTHER_FINANCIAL"]
 Signal = Literal["Positive", "Negative"]
@@ -102,6 +102,7 @@ class Technicals(StrictModel):
     last_close: float = Field(gt=0, allow_inf_nan=False)
     last_session: str
     values: dict[str, Finite] = Field(default_factory=dict)
+    strength: SignalStrength | None = None  # None in results saved by an older version
 
 
 class TradeLevels(StrictModel):

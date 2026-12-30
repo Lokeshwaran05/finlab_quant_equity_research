@@ -103,6 +103,17 @@ async def test_report_has_the_agreed_columns(settings: Settings) -> None:
     assert all(len(re.split(r"(?<!\\)\|", row)) == len(COLUMNS) + 2 for row in rows)
 
 
+async def test_report_shows_the_signal_strength(settings: Settings) -> None:
+    result, _ = await mock_scan(settings)
+    shown = [row.technicals for row in result.rows if row.technicals]
+    assert shown
+    text = to_markdown(result)
+    for technicals in shown:
+        assert technicals.strength is not None
+        assert technicals.strength.direction == technicals.trend
+        assert f"{technicals.strength.text}. {technicals.summary}" in text
+
+
 def test_the_page_has_the_agreed_columns_and_no_inline_code() -> None:
     page = (server.WEB / "index.html").read_text("utf-8")
     script = (server.WEB / "app.js").read_text("utf-8")

@@ -32,6 +32,13 @@ def _number(value: float | None, digits: int = 1) -> str:
     return "n/a" if value is None else f"{value:,.{digits}f}"
 
 
+def _technicals(row: ScanRow) -> str:
+    if row.technicals is None:
+        return "n/a"
+    strength = row.technicals.strength
+    return f"{strength.text}. {row.technicals.summary}" if strength else row.technicals.summary
+
+
 def cells(row: ScanRow) -> list[str]:
     f, levels = row.fundamentals, row.levels
     source = row.catalyst.sources[0]
@@ -56,7 +63,7 @@ def cells(row: ScanRow) -> list[str]:
         "Not used" if row.kind in NOT_USED else _number(f.roce),
         debt,
         _number(f.roe),
-        row.technicals.summary if row.technicals else "n/a",
+        _technicals(row),
         row.view.verdict,
         row.why,
         f"{link}, {source.published_at:%d %b %Y %H:%M}",

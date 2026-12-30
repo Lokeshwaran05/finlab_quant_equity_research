@@ -498,6 +498,9 @@ function buildRow(row, compact = false) {
   const technicals = row.technicals
     ? el("div", { className: "cell-stack" },
       badge(row.technicals.trend, TREND_TONE[row.technicals.trend]),
+      row.technicals.strength
+        ? el("div", {}, el("strong", { className: "inline", textContent: row.technicals.strength.text }))
+        : "",
       el("div", { textContent: row.technicals.summary }),
       el("small", { className: "sub", textContent: `Close ₹${fmtNum(row.technicals.last_close, 2)} · ATR ₹${fmtNum(row.technicals.atr, 2)} · ${row.technicals.last_session}` }))
     : el("span", { className: "na", textContent: "n/a" });

@@ -11,6 +11,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+from .indicators import signal_strength
 from .schemas import ApprovalRequest, ExecutionReport, TradeProposal, to_plain
 from .security import sanitize
 
@@ -20,6 +21,12 @@ _DECISION_STYLE = {"BUY": "bold green", "SELL": "bold red", "HOLD": "dim"}
 def _plain(text: str) -> Text:
     """Collapse whitespace and strip control codes so untrusted text cannot fake the UI."""
     return Text(" ".join(sanitize(text).split()))
+
+
+def _lean(request: ApprovalRequest) -> str:
+    if not request.signals:
+        return "n/a"
+    return signal_strength(request.signals.values()).text
 
 
 def proposals_table(proposals: Sequence[TradeProposal]) -> Table:
@@ -80,6 +87,7 @@ def approval_panel(request: ApprovalRequest) -> Panel:
         ("Strategy", p.algo_strategy),
         ("Fundamentals", _plain(p.fundamental_summary)),
         ("Rationale", _plain(request.rationale)),
+        ("Indicator lean", _lean(request)),
         ("Signals", ", ".join(f"{k} {v:+.2f}" for k, v in request.signals.items())),
         ("Indicators", ", ".join(f"{k}={v:,.2f}" for k, v in p.indicator_values.items())),
         ("Proposal", p.proposal_id),
@@ -132,6 +140,7 @@ def slack_message(request: ApprovalRequest) -> dict[str, Any]:
             f"Capital: INR {bounds.quantity * high:,.2f}\n"
             f"Loss at stop: INR {at_risk:,.2f} (a price gap can make it larger)\n"
             f"Confidence: {p.confidence_score:.2f}\n"
+            f"Indicator lean: {_lean(request)}\n"
             f"Risk checks: {risk}"
         ),
         section(f"Fundamentals: {p.fundamental_summary}"),

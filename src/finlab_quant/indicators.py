@@ -9,20 +9,23 @@ The value at bar *t* depends only on bars up to *t*.
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
-from .schemas import Sector, TechnicalReport
+from .schemas import Sector, SignalStrength, TechnicalReport
 from .sectors import SECTOR_PROFILES
 
 Array = npt.NDArray[np.float64]
 BAR_COLUMNS = ("open", "high", "low", "close", "volume")
 MIN_BARS = 80  # Ichimoku needs 52 bars plus a 26-bar displacement.
+# Size of the average signal at which a lean counts as weak, and as strong.
+WEAK_SIGNAL, STRONG_SIGNAL = 0.2, 0.5
 
 
 class InsufficientDataError(ValueError):
@@ -231,6 +234,42 @@ def _clip(value: float) -> float:
     return float(np.clip(value, -1.0, 1.0))
 
 
+def composite(signals: Collection[float]) -> float:
+    """Plain average of the directional signals, -1..+1."""
+    return _clip(sum(signals) / len(signals))
+
+
+def signal_strength(signals: Collection[float]) -> SignalStrength:
+    """The average signal as a percentage with a Strong, Weak or Neutral label."""
+    score = composite(signals)
+    size = round(abs(score), 9)  # so that an average of exactly 0.2 is not read as 0.1999...
+    percent = round(size * 100)
+    agreeing = int(sum(value * score > 0 for value in signals))  # signals may be NumPy floats
+    direction: Literal["Bullish", "Bearish", "Neutral"] = "Neutral"
+    label: Literal["Strong", "Weak", "Neutral"] = "Neutral"
+    # Rounding must not lift the number into the band above its label.
+    if size < WEAK_SIGNAL:
+        percent = min(percent, round(WEAK_SIGNAL * 100) - 1)
+        text = f"Neutral, {percent}%"
+    else:
+        direction = "Bullish" if score > 0 else "Bearish"
+        label = "Strong" if size >= STRONG_SIGNAL else "Weak"
+        if label == "Weak":
+            percent = min(percent, round(STRONG_SIGNAL * 100) - 1)
+        text = (
+            f"{label} {direction.lower()}, {percent}%, "
+            f"{agreeing} of {len(signals)} indicators agree"
+        )
+    return SignalStrength(
+        direction=direction,
+        label=label,
+        percent=percent,
+        agreeing=agreeing,
+        total=len(signals),
+        text=text,
+    )
+
+
 def _read_vwap(b: Bars) -> Reading:
     level = vwap(b)[-1]
     return Reading({"VWAP": level}, _clip((b.close[-1] / level - 1.0) / 0.01))
@@ -361,7 +400,7 @@ def compute_profile(ticker: str, sector: Sector, frame: pd.DataFrame) -> Technic
         last_close=float(bars.close[-1]),
         values=values,
         signals=signals,
-        composite_score=_clip(sum(signals.values()) / len(signals)),
+        composite_score=composite(signals.values()),
         volatility=volatility,
         bars_hash=_hash_bars(frame),
     )
