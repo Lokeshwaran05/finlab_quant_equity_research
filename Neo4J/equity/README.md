@@ -76,7 +76,9 @@ Only this PC can open it, because it has no login. It shows no prices or index w
   those are ignored.
 - **NSE placeholders are skipped.** During a demerger NSE may list a "Dummy" company with an invented
   ISIN.
-- **Group and ownership rows load only when `reviewed` is `yes`.** Each needs a source and a date.
+- **Group, ownership and sector rows load only when `reviewed` is `yes`.** Each needs a source and a
+  date. Sectors from NSE's files are marked `yes`. A source starting with "own classification" is ours,
+  not NSE's: it is added by hand as `no`, and set to `yes` once approved.
   Ownership percentages come from the company's shareholding filing. A `note` says where a row
   rests on a shareholding tracker instead.
 - **NSE publishes a list only for the Tata group.** Every other group in `group_members.csv` was added

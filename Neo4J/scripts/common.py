@@ -108,10 +108,6 @@ class Period(Span):
     company_id: Text
 
 
-class InSectorRow(Period):
-    sector: Text
-
-
 class CapRow(Period):
     cap: CapName
 
@@ -139,6 +135,13 @@ class MemberRow(Period):
 class Reviewed(Row):
     reviewed: Literal["yes", "no"]
     note: str | None = None
+
+
+class InSectorRow(Reviewed, Period):
+    """NSE's own sectors need no review. A sector added by hand waits as ``reviewed=no``."""
+
+    sector: Text
+    reviewed: Literal["yes", "no"] = "yes"
 
 
 class PartOfRow(Reviewed, Period):
@@ -587,7 +590,8 @@ def _read_companies(folder: Path) -> Snapshot:
         snap.add(kind, (row.company_id, end, row.start), {"to": row.end, "source": row.source})
 
     for row in read_rows("in_sector", folder):
-        period("IN_SECTOR", row.sector, row)
+        if row.reviewed == "yes":
+            period("IN_SECTOR", row.sector, row)
     for row in read_rows("caps", folder):
         period("HAS_CAP", row.cap, row)
     for row in read_rows("index_members", folder):
