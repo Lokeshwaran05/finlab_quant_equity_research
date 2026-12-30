@@ -90,6 +90,15 @@ button { cursor: pointer; }
 
 .status { min-height: 1.45em; margin: 0 0 10px; color: var(--muted); font-size: 14px; }
 .error { margin: 0 0 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--neg); border-radius: 12px; color: var(--neg-ink); }
+.live { margin-bottom: 16px; }
+.live-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.live-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--muted); }
+.live-dot.on { background: var(--pos); }
+.live-dot.busy { background: var(--accent); }
+.live-dot.bad { background: var(--neg); }
+.live-changes { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.live-changes li { padding: 4px 0; border-top: 1px solid var(--line); }
+.live-changes time { color: var(--muted); margin-right: 8px; }
 .banner { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--warn-ink); font-weight: 600; }
 .notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--text); font-size: 14px; }
 .warnings { margin: 0 0 14px; padding: 10px 14px 10px 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--warn-ink); font-size: 14px; }

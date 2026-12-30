@@ -53,6 +53,37 @@
   <!-- ============ OVERVIEW ============ -->
   <div id="panel-overview" class="tabpanel" role="tabpanel" aria-labelledby="tab-overview">
 
+    <section class="card live" aria-labelledby="live-title">
+      <div class="block-head">
+        <h2 id="live-title"><span id="live-dot" class="live-dot" aria-hidden="true"></span>Suggestions now</h2>
+        <div class="live-tools">
+          <span id="live-status" class="muted">Not watching</span>
+          <button type="button" id="live-toggle" class="pill pill-btn" aria-pressed="false">Pause</button>
+        </div>
+      </div>
+      <p id="live-error" class="notice" hidden></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Stocks with a buy setup">
+        <table class="simple">
+          <thead>
+            <tr>
+              <th scope="col">Stock</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Price (₹)</th>
+              <th scope="col" class="num">Buy zone (₹)</th>
+              <th scope="col" class="num">Target (₹)</th>
+              <th scope="col" class="num">Stop (₹)</th>
+              <th scope="col">Why</th>
+            </tr>
+          </thead>
+          <tbody id="live-rows">
+            <tr><td colspan="7" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul id="live-changes" class="live-changes" aria-label="Recent changes" aria-live="polite" hidden></ul>
+      <p id="live-timings" class="muted fine"></p>
+    </section>
+
     <div class="toolbar">
       <div class="segmented" role="group" aria-label="P&amp;L showing">
         <span class="seg-label">P&amp;L showing</span>

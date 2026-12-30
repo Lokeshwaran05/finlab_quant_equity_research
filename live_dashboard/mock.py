@@ -239,9 +239,7 @@ class _SlowRules(SubjectRules):
         return await super().screen(context)
 
 
-def mock_sources(settings: Settings, now: datetime, *, delay: float = 0.15) -> Sources:
-    offline = settings.model_copy(update={"max_concurrent_agents": 1})
-
+def mock_sources(settings: Settings, now: datetime, *, delay: float = 0.02) -> Sources:
     async def documents(at: datetime, emit: Emit) -> Sequence[RawDocument]:
         await asyncio.sleep(delay)
         filings = [*_filings(at), *_news(at)]
@@ -253,7 +251,7 @@ def mock_sources(settings: Settings, now: datetime, *, delay: float = 0.15) -> S
         yield MockTools(now, emit, delay)
 
     return Sources(
-        settings=offline,
+        settings=settings,
         tracked=lambda _index, _today: STOCKS,
         documents=documents,
         gap=lambda _at: None,

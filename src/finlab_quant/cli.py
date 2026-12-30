@@ -109,6 +109,12 @@ def _parser() -> argparse.ArgumentParser:
     scan.add_argument("--port", type=int, default=8000)
     scan.set_defaults(handler=_daily_scan)
 
+    check = commands.add_parser(
+        "scan-check", help="time every connection of the daily scan, then two scans; saves nothing"
+    )
+    check.add_argument("--index", help="index to scan, if not SCAN_INDEX")
+    check.set_defaults(handler=_scan_check)
+
     tickertape = commands.add_parser(
         "tickertape-login", help="sign in to Tickertape in your browser (market data only)"
     )
@@ -129,6 +135,12 @@ def _daily_scan(args: argparse.Namespace, _settings: Settings) -> None:
     from live_dashboard.server import serve  # imported here so trading commands never load it
 
     serve(args.port)
+
+
+def _scan_check(args: argparse.Namespace, _settings: Settings) -> int:
+    from live_dashboard.checkup import main  # imported here so trading commands never load it
+
+    return main(args.index)
 
 
 def _tickertape_login(_args: argparse.Namespace, _settings: Settings) -> int:
