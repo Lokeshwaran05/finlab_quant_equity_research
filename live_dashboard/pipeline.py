@@ -150,7 +150,7 @@ async def run_scan(
         payload = [to_plain(catalyst) for catalyst in found.catalysts]
         emit(
             "handoff",
-            f"Agent 1 passes {len(payload)} stocks to Agent 2",
+            f"News Scan passes {len(payload)} stocks to Stock Checks",
             {"catalysts": payload},
         )
         return {

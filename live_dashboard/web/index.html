@@ -13,7 +13,7 @@
 <header class="topbar">
   <div class="title-block">
     <h1 class="display">Daily Equity Scan</h1>
-    <p class="muted subtitle">Paper trades from scan setups · last scan <span id="last-scan">Loading…</span> · net P&amp;L after charges, at signal prices</p>
+    <p class="muted subtitle">Simulated trades · last scan <span id="last-scan">Loading…</span></p>
   </div>
   <div class="controls">
     <label class="pill">Index
@@ -28,11 +28,11 @@
     </label>
     <label class="pill pill-check">
       <input type="checkbox" id="mock">
-      Replay / Dry-Run Mock Mode
+      Demo Mode
     </label>
     <button type="button" id="theme" class="pill pill-btn">Dark theme</button>
     <button type="button" id="export" class="pill pill-btn">Export CSV</button>
-    <button type="button" id="run" class="primary">Run Daily Scan Now</button>
+    <button type="button" id="run" class="primary">Run Scan</button>
   </div>
   <p id="index-hint" class="sr-only">Choose the index to scan.</p>
 </header>
@@ -59,12 +59,12 @@
         <span class="logs-label">Search stock</span>
         <input type="search" id="overview-search" placeholder="Symbol or company" autocomplete="off" spellcheck="false">
       </label>
-      <p class="muted fine search-note">Filters Suggestions, Results and Today's paper trades.</p>
+      <p class="muted fine search-note">Filters Buy Setups, Latest Scan and Today's Trades.</p>
     </div>
 
     <section class="card live" aria-labelledby="live-title">
       <div class="block-head">
-        <h2 id="live-title"><span id="live-dot" class="live-dot" aria-hidden="true"></span>Suggestions now</h2>
+        <h2 id="live-title"><span id="live-dot" class="live-dot" aria-hidden="true"></span>Buy Setups</h2>
         <div class="live-tools">
           <span id="live-status" class="muted">Not watching</span>
           <button type="button" id="live-toggle" class="pill pill-btn" aria-pressed="false">Pause</button>
@@ -78,10 +78,10 @@
               <th scope="col">Stock</th>
               <th scope="col">Status</th>
               <th scope="col" class="num">Price (₹)</th>
-              <th scope="col" class="num">Buy zone (₹)</th>
+              <th scope="col" class="num">Buy Zone (₹)</th>
               <th scope="col" class="num">Target (₹)</th>
-              <th scope="col" class="num">Stop (₹)</th>
-              <th scope="col">Why</th>
+              <th scope="col" class="num">Stop Loss (₹)</th>
+              <th scope="col">Reason</th>
             </tr>
           </thead>
           <tbody id="live-rows">
@@ -162,56 +162,28 @@
       </article>
     </section>
 
-    <section class="panels" aria-label="Scan agents">
-      <section class="panel" aria-labelledby="agent1-title-o">
-        <div class="panel-head">
-          <h2 id="agent1-title-o">Agent 1: catalysts and graph</h2>
-          <span class="state state-idle" data-agent="agent1">Idle</span>
-        </div>
-        <dl>
-          <div><dt>Stocks scanned</dt><dd data-field="a1-stocks">–</dd></div>
-          <div><dt>Filings in 24 hours</dt><dd data-field="a1-filings">–</dd></div>
-          <div><dt>Routine dropped</dt><dd data-field="a1-routine">–</dd></div>
-          <div><dt>Positive</dt><dd data-field="a1-positive">–</dd></div>
-          <div><dt>Negative</dt><dd data-field="a1-negative">–</dd></div>
-        </dl>
-      </section>
-      <section class="panel" aria-labelledby="agent2-title-o">
-        <div class="panel-head">
-          <h2 id="agent2-title-o">Agent 2: fundamentals and technicals</h2>
-          <span class="state state-idle" data-agent="agent2">Idle</span>
-        </div>
-        <dl>
-          <div><dt>Stocks received</dt><dd data-field="a2-received">–</dd></div>
-          <div><dt>Good</dt><dd data-field="a2-good">–</dd></div>
-          <div><dt>Mixed</dt><dd data-field="a2-mixed">–</dd></div>
-          <div><dt>Weak</dt><dd data-field="a2-weak">–</dd></div>
-          <div><dt>Incomplete</dt><dd data-field="a2-incomplete">–</dd></div>
-        </dl>
-      </section>
-    </section>
-
     <section class="block" aria-labelledby="results-title">
       <div class="results-head">
-        <h2 id="results-title">Results</h2>
+        <h2 id="results-title">Latest Scan</h2>
         <p id="result-meta" class="muted"></p>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Scan suggestions">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Latest scan results">
         <table>
           <thead>
             <tr>
-              <th scope="col">NSE Ticker</th>
-              <th scope="col">Catalyst Signal</th>
-              <th scope="col" class="num">Curr Mkt Price (₹)</th>
-              <th scope="col">Buy Price (₹) / When to Buy</th>
-              <th scope="col" class="num">Target Price (₹)</th>
+              <th scope="col">Stock</th>
+              <th scope="col">News Signal</th>
+              <th scope="col" class="num">Price (₹)</th>
+              <th scope="col">Buy Zone (₹)</th>
+              <th scope="col" class="num">Target (₹)</th>
               <th scope="col" class="num">Stop Loss (₹)</th>
-              <th scope="col">Paper Trade</th>
-              <th scope="col">Fundamental Verdict</th>
+              <th scope="col">Trade Status</th>
+              <th scope="col">Fundamentals</th>
+              <th scope="col" class="order">Buy</th>
             </tr>
           </thead>
           <tbody id="rows">
-            <tr><td colspan="8" class="empty">Loading…</td></tr>
+            <tr><td colspan="9" class="empty">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -220,23 +192,23 @@
 
     <section class="card block" aria-labelledby="today-title">
       <div class="block-head">
-        <h2 id="today-title">Today's paper trades <span id="today-date" class="muted"></span></h2>
+        <h2 id="today-title">Today's Trades <span id="today-date" class="muted"></span></h2>
         <div id="today-chips" class="chips"></div>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Today's paper trades">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Today's Trades">
         <table class="simple">
           <thead>
             <tr>
-              <th scope="col">Symbol</th>
+              <th scope="col">Stock</th>
               <th scope="col">Status</th>
-              <th scope="col" class="num">Last</th>
-              <th scope="col" class="num">Entry</th>
-              <th scope="col" class="num">Exit</th>
+              <th scope="col" class="num">Price (₹)</th>
+              <th scope="col" class="num">Entry (₹)</th>
+              <th scope="col" class="num">Exit (₹)</th>
               <th scope="col" class="num" id="today-pnl-head">Net P&amp;L</th>
             </tr>
           </thead>
           <tbody id="today-rows">
-            <tr><td colspan="5" class="empty">Loading…</td></tr>
+            <tr><td colspan="6" class="empty">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -253,7 +225,7 @@
       <button type="button" role="tab" id="sub-tab-wins" class="pill-tab" aria-selected="false" aria-controls="sub-wins" tabindex="-1">Wins vs Losses</button>
       <button type="button" role="tab" id="sub-tab-market" class="pill-tab" aria-selected="false" aria-controls="sub-market" tabindex="-1">Market Behaviour</button>
       <button type="button" role="tab" id="sub-tab-calendar" class="pill-tab" aria-selected="false" aria-controls="sub-calendar" tabindex="-1">Calendar</button>
-      <button type="button" role="tab" id="sub-tab-log" class="pill-tab" aria-selected="false" aria-controls="sub-log" tabindex="-1">Live Log &amp; MCP</button>
+      <button type="button" role="tab" id="sub-tab-log" class="pill-tab" aria-selected="false" aria-controls="sub-log" tabindex="-1">Live Log</button>
     </div>
 
     <!-- Days & Times -->
@@ -351,7 +323,7 @@
     <div id="sub-results" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-results">
       <section class="block" aria-labelledby="results-full-title">
         <div class="results-head">
-          <h2 id="results-full-title">Full results</h2>
+          <h2 id="results-full-title">Full Results</h2>
           <p id="result-meta-full" class="muted" aria-live="polite"></p>
         </div>
         <div class="logs-filters" role="search" aria-label="Filter the full results">
@@ -364,33 +336,34 @@
             <select id="full-date"><option value="">All dates</option></select>
           </label>
         </div>
-        <p class="muted fine">Every scan is kept, newest first. A stock's newest line of today has a live price; older lines keep the price of their scan. A stock is added again only when something changed.</p>
+        <p class="muted fine">All saved scans, newest first; only a stock's newest line of today has a live price. ↓ lower is better · ↑ higher is better.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Scan results table, scroll horizontally for all columns">
           <table>
             <thead>
               <tr>
-                <th scope="col">Date / Time &amp; Index</th>
-                <th scope="col">NSE Ticker</th>
-                <th scope="col">Catalyst Signal</th>
-                <th scope="col">Buy Setup Checks</th>
-                <th scope="col" class="num">Curr Mkt Price (₹)</th>
-                <th scope="col">Buy Price (₹) / When to Buy</th>
-                <th scope="col" class="num">Target Price (₹)</th>
+                <th scope="col">Scanned</th>
+                <th scope="col">Stock</th>
+                <th scope="col">News Signal</th>
+                <th scope="col">Buy Checks</th>
+                <th scope="col" class="num">Price (₹)</th>
+                <th scope="col">Buy Zone (₹)</th>
+                <th scope="col" class="num">Target (₹)</th>
                 <th scope="col" class="num">Stop Loss (₹)</th>
-                <th scope="col">Paper Trade</th>
-                <th scope="col" class="num">P/E (Lower is Better)</th>
-                <th scope="col" class="num">Sector P/E (Benchmark)</th>
-                <th scope="col" class="num">ROCE % (Higher is Better)</th>
-                <th scope="col" class="num">Debt/Equity (Lower is Better)</th>
-                <th scope="col" class="num">ROE % (Higher is Better)</th>
-                <th scope="col">Technicals Summary</th>
-                <th scope="col">Fundamental Verdict</th>
-                <th scope="col">Why Stock is Performing Good/Bad</th>
-                <th scope="col">Verified Source</th>
+                <th scope="col">Trade Status</th>
+                <th scope="col" class="num" title="Lower is better">P/E ↓</th>
+                <th scope="col" class="num">Sector P/E</th>
+                <th scope="col" class="num" title="Higher is better">ROCE % ↑</th>
+                <th scope="col" class="num" title="Lower is better">Debt/Equity ↓</th>
+                <th scope="col" class="num" title="Higher is better">ROE % ↑</th>
+                <th scope="col">Technicals</th>
+                <th scope="col">Fundamentals</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Source</th>
+                <th scope="col" class="order">Buy</th>
               </tr>
             </thead>
             <tbody id="rows-full">
-              <tr><td colspan="18" class="empty">Loading…</td></tr>
+              <tr><td colspan="19" class="empty">Loading…</td></tr>
             </tbody>
           </table>
         </div>
@@ -399,10 +372,10 @@
     </div>
 
     <div id="sub-log" class="subpanel" role="tabpanel" aria-labelledby="sub-tab-log" hidden>
-      <section class="panels" aria-label="Scan agents, full">
+      <section class="panels" aria-label="Scan steps">
         <section class="panel" aria-labelledby="agent1-title-d">
           <div class="panel-head">
-            <h2 id="agent1-title-d">Agent 1: catalysts and graph</h2>
+            <h2 id="agent1-title-d">News Scan</h2>
             <span class="state state-idle" data-agent="agent1">Idle</span>
           </div>
           <dl>
@@ -415,7 +388,7 @@
         </section>
         <section class="panel" aria-labelledby="agent2-title-d">
           <div class="panel-head">
-            <h2 id="agent2-title-d">Agent 2: fundamentals and technicals</h2>
+            <h2 id="agent2-title-d">Stock Checks</h2>
             <span class="state state-idle" data-agent="agent2">Idle</span>
           </div>
           <dl>
@@ -428,20 +401,20 @@
         </section>
       </section>
       <section class="card block" aria-labelledby="log-title">
-        <h2 id="log-title">Live log</h2>
+        <h2 id="log-title">Live Log</h2>
         <div id="log" class="log" tabindex="0" role="log" aria-live="off" aria-label="Live log, newest at the bottom"></div>
       </section>
     </div>
   </div>
 
-  <!-- ============ LOGS (every paper trade) ============ -->
+  <!-- ============ LOGS (every trade and scan) ============ -->
   <div id="panel-logs" class="tabpanel" role="tabpanel" aria-labelledby="tab-logs" hidden>
     <section class="card block" aria-labelledby="logs-title">
       <div class="block-head">
-        <h2 id="logs-title">Paper trade log</h2>
+        <h2 id="logs-title">Trade Log</h2>
         <p id="logs-count" class="muted logs-count" aria-live="polite"></p>
       </div>
-      <div class="logs-filters" role="search" aria-label="Filter paper trades">
+      <div class="logs-filters" role="search" aria-label="Filter trades">
         <label class="logs-field">
           <span class="logs-label">Search stock</span>
           <input type="search" id="logs-search" list="logs-symbols" placeholder="Symbol or company" autocomplete="off" spellcheck="false">
@@ -459,15 +432,15 @@
         </label>
         <button type="button" id="logs-clear" class="pill pill-btn logs-clear">Clear</button>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Paper trade log, scroll horizontally for all columns">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Trade log, scroll horizontally for all columns">
         <table class="simple logs-table">
           <thead>
             <tr>
               <th scope="col">Date</th>
               <th scope="col">Stock</th>
               <th scope="col">Status</th>
-              <th scope="col" class="num">Buy zone (₹)</th>
-              <th scope="col" class="num">Last (₹)</th>
+              <th scope="col" class="num">Buy Zone (₹)</th>
+              <th scope="col" class="num">Price (₹)</th>
               <th scope="col" class="num">Entry time</th>
               <th scope="col" class="num">Entry (₹)</th>
               <th scope="col" class="num">Exit time</th>
@@ -488,7 +461,7 @@
 
     <section class="card block" aria-labelledby="scanlog-title">
       <div class="block-head">
-        <h2 id="scanlog-title">Scan results log</h2>
+        <h2 id="scanlog-title">Scan History</h2>
         <p id="scanlog-count" class="muted logs-count" aria-live="polite"></p>
       </div>
       <div class="logs-filters" role="search" aria-label="Choose a saved scan">
@@ -505,24 +478,24 @@
           <select id="scanlog-scan"></select>
         </label>
       </div>
-      <p class="muted">Every scan started with <b>Run Daily Scan Now</b> is kept here by date, with the prices as they were then. All scans of a day are joined into one list: a stock is added again only when its price, buy status, signal, verdict or levels changed. Pick one scan to see all of it. An automatic scan is kept only when it finds a new or changed stock, not for a moved price.</p>
+      <p class="muted fine">A day's scans in one list, at the prices of each scan. ↓ lower is better · ↑ higher is better.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Saved scan results, scroll horizontally for all columns">
         <table>
           <thead>
             <tr>
-                <th scope="col">Date / Time &amp; Index</th>
-                <th scope="col">NSE Ticker</th>
-                <th scope="col">Catalyst Signal</th>
-                <th scope="col" class="num">Curr Mkt Price (₹)</th>
-                <th scope="col">Buy Price (₹) / When to Buy</th>
-                <th scope="col" class="num">Target Price (₹)</th>
+                <th scope="col">Scanned</th>
+                <th scope="col">Stock</th>
+                <th scope="col">News Signal</th>
+                <th scope="col" class="num">Price (₹)</th>
+                <th scope="col">Buy Zone (₹)</th>
+                <th scope="col" class="num">Target (₹)</th>
                 <th scope="col" class="num">Stop Loss (₹)</th>
-                <th scope="col" class="num">P/E (Lower is Better)</th>
-                <th scope="col" class="num">Sector P/E (Benchmark)</th>
-                <th scope="col" class="num">ROCE % (Higher is Better)</th>
-                <th scope="col" class="num">Debt/Equity (Lower is Better)</th>
-                <th scope="col" class="num">ROE % (Higher is Better)</th>
-                <th scope="col">Fundamental Verdict</th>
+                <th scope="col" class="num" title="Lower is better">P/E ↓</th>
+                <th scope="col" class="num">Sector P/E</th>
+                <th scope="col" class="num" title="Higher is better">ROCE % ↑</th>
+                <th scope="col" class="num" title="Lower is better">Debt/Equity ↓</th>
+                <th scope="col" class="num" title="Higher is better">ROE % ↑</th>
+                <th scope="col">Fundamentals</th>
               </tr>
           </thead>
           <tbody id="scanlog-rows">

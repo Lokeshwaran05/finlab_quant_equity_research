@@ -293,7 +293,7 @@ async def test_a_person_takes_over_or_replaces_an_automatic_scan(
             assert started.status_code == 202
             log = (await http.get(f"/api/runs/{started.json()['run_id']}/events")).text
             assert "event: result" in log
-            assert ("press Start paper trade" in log) is trades
+            assert ("press Buy" in log) is trades
             await stream.aclose()
 
 

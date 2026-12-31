@@ -527,9 +527,9 @@ async def test_api_shape_for_live_and_mock(client: httpx.AsyncClient, settings: 
 async def test_a_trade_starts_only_when_a_person_asks(
     client: httpx.AsyncClient, settings: Settings
 ) -> None:
-    assert "Start paper trade" not in await scan(client, "mock")
+    assert "press Buy" not in await scan(client, "mock")
     events = await scan(client, "live")  # the same sample sources, run as a live scan
-    assert "press Start paper trade" in events
+    assert "press Buy" in events
     assert not TradeBook(settings).path.exists()  # the scan itself starts nothing
 
     shown = (await client.get("/api/state")).json()["latest"]["live"]

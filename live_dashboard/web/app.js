@@ -6,9 +6,9 @@ const TRADES_POLL_MS = 60000;
 const MAX_LOG_LINES = 1000;
 const MOCK_KEY = "dailyScan.mock";
 const THEME_KEY = "dailyScan.theme";
-const EMPTY_NO_SCAN = "No scan yet. Press Run Daily Scan Now.";
+const EMPTY_NO_SCAN = "No scan yet. Press Run Scan.";
 const EMPTY_NO_NEWS = "No tracked stock had material news in the last 24 hours.";
-const NO_TRADES_LIVE = "No closed paper trades yet. Press Start paper trade on a buy setup in Results: it is followed during market hours while this page's server runs.";
+const NO_TRADES_LIVE = "No closed trades yet. Press Buy on a buy setup to start one.";
 const NO_TRADES_MOCK = "No closed sample trades yet.";
 const NO_BANK_ROCE = new Set(["BANK", "NBFC", "OTHER_FINANCIAL"]);
 const DEBT_NOT_USED = {
@@ -298,7 +298,7 @@ let runSource = null;    // open EventSource for the active run
 let lastSeq = 0;
 let follow = true;       // auto-scroll the log unless the user scrolled up
 let priceBusy = false;
-let resultRows = [];      // Overview -> Results: { tr, make } for the cells kept live
+let resultRows = [];      // Overview -> Latest Scan: { tr, make } for the cells kept live
 let fullRows = [];        // the same for the live lines of Developer -> Full Results
 let emptyNote = "Loading…"; // what Results says when it has no rows
 const seenRows = new Map(); // symbol -> its newest scan row of today, for pinned stocks
@@ -363,7 +363,7 @@ function updateBanner() {
 function setRunning(on) {
   running = on;
   $("run").disabled = on;
-  $("run").textContent = on ? "Scanning…" : "Run Daily Scan Now";
+  $("run").textContent = on ? "Scanning…" : "Run Scan";
   updateBanner();
 }
 
@@ -527,7 +527,7 @@ function liveCell(name, content, className = "") {
   return cell;
 }
 
-const liveCells = (row) => ({ price: () => priceCell(row), buy: () => buyCell(row), trade: () => tradeCell(row) });
+const liveCells = (row) => ({ price: () => priceCell(row), buy: () => buyCell(row), trade: () => tradeCell(row), order: () => orderCell(row) });
 
 function refreshCells(names) {
   for (const { tr, make } of [...resultRows, ...fullRows]) {
@@ -564,21 +564,28 @@ function tradeOf(row) {
   return tradesPayload.trades.find((t) => t.id === `${dayOf(row)}:${row.symbol}`) ?? null;
 }
 
-const tradeBadge = (trade) => badge(`Paper trade: ${trade.status}`, STATUS_TONE[trade.status]);
+const tradeBadge = (trade) => badge(trade.status, STATUS_TONE[trade.status]);
+
+const naNote = (text) => el("span", { className: "na", textContent: text });
+const shownTrade = (row) => (row.logged_latest === false ? null : tradeOf(row));
 
 function tradeCell(row) {
-  const note = (text) => el("span", { className: "na", textContent: text });
-  const trade = row.logged_latest === false ? null : tradeOf(row);
-  if (trade) return tradeBadge(trade);
-  if (!row.levels || !(row.levels.quantity > 0)) return note("–");
-  if (modeNow() === "mock") return note("Live scans only");
-  if (row.frozen) return note("–");
-  if (row.buy_status === "Expired" || row.buy_status === "Setup failed") return note(row.buy_status);
+  const trade = shownTrade(row);
+  return trade ? tradeBadge(trade) : naNote("Not started");
+}
+
+// The last column: a paper trade starts only from this button.
+function orderCell(row) {
+  if (shownTrade(row)) return naNote("Started");
+  if (!row.levels || !(row.levels.quantity > 0)) return naNote("No buy setup");
+  if (modeNow() === "mock") return naNote("Live scans only");
+  if (row.frozen) return naNote("Older scan");
+  if (row.buy_status === "Expired" || row.buy_status === "Setup failed") return naNote(row.buy_status);
   const busy = startingTrades.has(row.symbol);
   const button = el("button", { type: "button", className: "trade-start", disabled: busy,
-    textContent: busy ? "Starting…" : "Start paper trade",
-    title: `Follow ${row.symbol} as a paper trade of ${count(row.levels.quantity)} shares. No order is placed.` });
-  button.setAttribute("aria-label", `Start paper trade for ${row.symbol}`);
+    textContent: busy ? "Starting…" : "Buy",
+    title: `Simulated trade of ${count(row.levels.quantity)} ${row.symbol} shares. No real order is placed.` });
+  button.setAttribute("aria-label", `Buy ${row.symbol} as a simulated trade`);
   button.addEventListener("click", () => startTrade(row));
   return button;
 }
@@ -586,16 +593,16 @@ function tradeCell(row) {
 async function startTrade(row) {
   if (startingTrades.has(row.symbol)) return;
   startingTrades.add(row.symbol);
-  refreshCells(["trade"]);
+  refreshCells(["trade", "order"]);
   try {
     await api("/api/trades", { method: "POST", body: JSON.stringify({ run_id: runOf(row), symbol: row.symbol }) });
-    setStatus(`Paper trade started for ${row.symbol}. It stays on top of Results and is in Logs.`);
+    setStatus(`Simulated trade started for ${row.symbol}. It stays on top of Latest Scan and is in Logs.`);
   } catch (err) {
     showError(`${row.symbol}: ${err.message}`);
   } finally {
     await loadTrades();
     startingTrades.delete(row.symbol);
-    refreshCells(["trade"]);
+    refreshCells(["trade", "order"]);
   }
 }
 
@@ -673,7 +680,7 @@ function buildRow(row, layout) {
     el("td", { className: "num" }, row.levels ? levelCell(row, row.levels.stop) : el("span", { className: "na", textContent: "–" })),
   ];
   if (layout !== "log") head.push(liveCell("trade", tradeCell(row)));
-  if (layout === "compact") return el("tr", {}, ...head, el("td", {}, verdict));
+  if (layout === "compact") return el("tr", {}, ...head, el("td", {}, verdict), liveCell("order", orderCell(row), "order"));
   if (layout === "full") head.splice(2, 0, el("td", {}, checksCell(row)));
   head.unshift(loggedCell(row));
   const numbers = [
@@ -691,10 +698,11 @@ function buildRow(row, layout) {
     el("td", {}, technicals),
     el("td", {}, verdict),
     el("td", {}, el("span", { textContent: row.why || "–" })),
-    el("td", {}, sourceCell(row)));
+    el("td", {}, sourceCell(row)),
+    liveCell("order", orderCell(row), "order"));
 }
 
-// ---- Overview -> Results: stocks with a paper trade today stay on top, whatever the latest scan found ----
+// ---- Overview -> Latest Scan: stocks with a paper trade today stay on top, whatever the latest scan found ----
 
 const PIN_ORDER = ["Open", "Waiting"]; // then the finished ones
 
@@ -733,7 +741,8 @@ function pinnedRow(id) {
     el("td", { className: "num" }, levelCell(trade, trade.levels.target)),
     el("td", { className: "num" }, levelCell(trade, trade.levels.stop)),
     liveCell("trade", make.trade()),
-    el("td", {}, row ? badge(row.view.verdict, VERDICT_TONE[row.view.verdict]) : el("span", { className: "na", textContent: "–" })));
+    el("td", {}, row ? badge(row.view.verdict, VERDICT_TONE[row.view.verdict]) : naNote("–")),
+    el("td", { className: "order" }, naNote("Started")));
   return { tr, make };
 }
 
@@ -751,7 +760,7 @@ function renderResults() {
   ];
   pinsShown = pinsKey();
   $("rows").replaceChildren(...(resultRows.length ? resultRows.map((r) => r.tr)
-    : [emptyRow(8, query && (displayed?.rows.length || pins.length) ? "No stock matches this search." : emptyNote)]));
+    : [emptyRow(9, query && (displayed?.rows.length || pins.length) ? "No stock matches this search." : emptyNote)]));
 }
 
 function tableMessage(text) {
@@ -761,7 +770,7 @@ function tableMessage(text) {
 
 // ---- Developer -> Full Results: every kept scan, newest first ----
 
-const FULL_COLUMNS = 18;
+const FULL_COLUMNS = 19;
 const FULL_STEP = 300;
 let fullLimit = FULL_STEP;
 let fullSeq = 0;
@@ -1109,7 +1118,7 @@ function applyQuote(row) {
   if (status && row.levels && sameLevels(row.levels, levels)) row.buy_status = status;
 }
 
-// Live prices for the paper trades, the stocks in Results and the live lines of Full Results.
+// Live prices for the paper trades, the stocks in Latest Scan and the live lines of Full Results.
 async function pollPrices() {
   if (priceBusy || running || modeNow() !== "live" || document.visibilityState !== "visible" || Date.now() < nextPoll) return;
   const trades = tradesPayload?.mode === "live" ? tradesPayload.trades : [];
@@ -1170,7 +1179,7 @@ async function loadTrades() {
   }
   renderAll();
   if (pinsKey() !== pinsShown) renderResults(); // rebuilt only when needed: a button may be in use
-  refreshCells(["trade"]);
+  refreshCells(["trade", "order"]);
   renderPicks();
 }
 
@@ -1486,10 +1495,10 @@ function renderToday() {
   const listed = todays.filter((t) => matches(query, t));
   const tbody = $("today-rows");
   if (todays.length > 0 && listed.length === 0) {
-    tbody.replaceChildren(emptyRow(6, "No paper trade matches this search."));
+    tbody.replaceChildren(emptyRow(6, "No trade matches this search."));
   } else if (todays.length === 0) {
     tbody.replaceChildren(el("tr", {}, el("td", { colSpan: 6, className: "empty",
-      textContent: tradesError ? "Trade history is not available right now." : "No paper trades for the latest scan yet." })));
+      textContent: tradesError ? "Trade history is not available right now." : "No trades yet. Press Buy on a buy setup to start one." })));
   } else {
     tbody.replaceChildren(...listed.map((t) => {
       const pnl = CLOSED.has(t.status) ? pnlOf(t) : null;
@@ -1583,10 +1592,10 @@ function renderLogs() {
 
   const tbody = $("logs-rows");
   if (shown.length === 0) {
-    let text = "No paper trades match these filters.";
+    let text = "No trades match these filters.";
     if (tradesError) text = "Trade history is not available right now.";
     else if (!tradesPayload) text = "Loading…";
-    else if (all.length === 0) text = modeNow() === "mock" ? "No sample paper trades yet." : "No paper trades yet. Press Start paper trade on a buy setup and it is logged here.";
+    else if (all.length === 0) text = modeNow() === "mock" ? "No demo trades yet." : "No trades yet. Press Buy on a buy setup and it is logged here.";
     tbody.replaceChildren(emptyRow(14, text));
     return;
   }

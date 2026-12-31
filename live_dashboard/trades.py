@@ -1,6 +1,6 @@
 """Buy setups followed as paper trades on the day of their scan. No order is ever placed.
 
-A trade starts only when a person presses Start paper trade on a scan row: a scan never starts
+A trade starts only when a person presses Buy on a scan row: a scan never starts
 one by itself. A trade moves only on live prices stamped after that. Exits are booked at the
 signal's own target and stop. Days the dashboard missed are settled from the daily bar: NSE's, or
 without the history server, one made from the prices Tickertape recorded that day.

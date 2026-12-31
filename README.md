@@ -231,7 +231,7 @@ uv run --extra graph finlab-quant daily-scan
 
 This opens a local page at <http://localhost:8000>. It lists stocks with material news in the last 24
 hours, with prices, fundamentals and technicals. It is separate from trading and places no orders.
-Tick **Replay / Dry-Run Mock Mode** to try it with made-up data and no connections.
+Tick **Demo Mode** to try it with made-up data and no connections.
 
 **Prices you can trust.** Each price comes from NSE's live quote, else Tickertape's, and the page says
 which, with its time and age. During market hours a quote must be from today and at most 5 minutes old;
@@ -245,14 +245,14 @@ noted on the row. A failed re-price keeps the old price and says so.
 of the checks passed, failed or could not be run: news, fundamentals, technicals, the 200-day average
 and the price levels. Any failure means "No buy setup".
 
-**Scan results log.** Every scan is kept by date in `var/daily_scan/results/` (an automatic one only when
+**Scan History.** Every scan is kept by date in `var/daily_scan/results/` (an automatic one only when
 it finds a new or changed stock), and Developer → Full Results and the Logs tab show them with the prices as they were then. A day's scans are joined into one list without
 repeats: a stock is added again only when its price, buy status, signal, verdict or levels changed.
 
-A stock with a paper trade today stays on top of Overview at the levels it was started with, even when a
+A stock with a paper trade today stays on top of Latest Scan at the levels it was started with, even when a
 later scan no longer finds it.
 
-**Live prices.** While the page is in view, every stock in Results and every unfinished paper trade is
+**Live prices.** While the page is in view, every stock in Latest Scan and every unfinished paper trade is
 re-priced every 15 seconds in market hours, every 5 minutes outside them. Paper trade entries and
 exits are booked by the server's own check, every `SCAN_TRACK_SECONDS`.
 
@@ -301,9 +301,9 @@ the shared settings, feeds, calendar, indicators and risk rules in `src/finlab_q
 | `checkup.py` | `scan-check`: how long each connection and a scan take |
 | `server.py`, `web/` | FastAPI server, live log stream and the page |
 
-1. **Agent 1** reads the chosen index from the Neo4j company graph and matches the last 24 hours of
+1. **News Scan** (Agent 1) reads the chosen index from the Neo4j company graph and matches the last 24 hours of
    filings and news to it. It drops routine notices and keeps material good or bad news.
-2. **Agent 2** adds figures from the MCP servers and judges them by fixed rules. It uses no LLM.
+2. **Stock Checks** (Agent 2) adds figures from the MCP servers and judges them by fixed rules. It uses no LLM.
 
 | Source | Counts as | Matched to a company by |
 | --- | --- | --- |
@@ -354,7 +354,7 @@ Buy, target and stop prices appear only for good news with a "Good" verdict and 
 use the last completed daily close and its average daily range (ATR): buy from 0.25 ATR below to 0.10
 above, stop 1.5 ATR below that zone, target at twice the risk. They are rules, not forecasts.
 
-**Paper trades.** A scan never starts one. Press **Start paper trade** on a buy setup in Results, and it is
+**Paper trades.** A scan never starts one. Press **Buy** in the last column of a buy setup in Latest Scan, and it is
 followed on that day at the levels you saw; no order is placed. Each stock can be started once a day.
 It is entered when a live price stamped after your click is inside the buy zone, and is
 dropped if the stop is reached first or the day ends. It ends at the target or the stop, booked at

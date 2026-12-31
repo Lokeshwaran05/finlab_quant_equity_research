@@ -5,26 +5,27 @@ from __future__ import annotations
 from .models import ScanResult, ScanRow
 
 COLUMNS = (
-    "NSE Ticker",
-    "Catalyst Signal",
-    "Curr Mkt Price (₹)",
-    "Buy Price (₹) / When to Buy",
-    "Target Price (₹)",
+    "Stock",
+    "News Signal",
+    "Price (₹)",
+    "Buy Zone (₹)",
+    "Target (₹)",
     "Stop Loss (₹)",
-    "P/E (Lower is Better)",
-    "Sector P/E (Benchmark)",
-    "ROCE % (Higher is Better)",
-    "Debt/Equity (Lower is Better)",
-    "ROE % (Higher is Better)",
-    "Technicals Summary",
-    "Fundamental Verdict",
-    "Why Stock is Performing Good/Bad",
-    "Verified Source",
+    "P/E ↓",
+    "Sector P/E",
+    "ROCE % ↑",
+    "Debt/Equity ↓",
+    "ROE % ↑",
+    "Technicals",
+    "Fundamentals",
+    "Reason",
+    "Source",
 )
 NOT_USED = {"BANK": "banks", "NBFC": "NBFCs", "OTHER_FINANCIAL": "financials"}
 DISCLAIMER = (
     "Buy, target and stop prices are fixed rules based on daily price swings (ATR), not forecasts "
-    "or investment advice. They apply until the next scan."
+    "or investment advice. They apply until the next scan. In the headings, ↓ means lower is "
+    "better and ↑ higher is better."
 )
 
 
