@@ -27,7 +27,11 @@ _BASE_PRICES = {
     "BAJFINANCE": 900.0,
     "SUNPHARMA": 1_700.0,
     "TATASTEEL": 150.0,
+    "MARUTI": 12_000.0,
+    "HEROMOTOCO": 5_000.0,
 }
+# Today's trades follow the buy setups that the mock scan finds, as live ones follow a live scan.
+TODAY_SETUPS = ("INFY", "MARUTI", "TATASTEEL")
 _NEWS = (
     "Order win from a new client",
     "Credit rating upgrade",
@@ -133,7 +137,8 @@ def mock_trades(
         rng = random.Random(today.toordinal())  # noqa: S311
         scanned_at = min(datetime.combine(today, time(8, 55), IST), now)
         entry = session.start(today) + timedelta(minutes=12)
-        for number, stock in enumerate(rng.sample(STOCKS, 3)):
+        setups = [stock for stock in STOCKS if stock.symbol in TODAY_SETUPS]
+        for number, stock in enumerate(setups):
             if trade := _waiting(rng, stock, today, scanned_at, settings):
                 opened = number == 0 and now >= entry
                 trades.append(_entered(rng, trade, entry) if opened else trade)

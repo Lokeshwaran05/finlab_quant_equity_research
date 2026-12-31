@@ -42,6 +42,7 @@
     <div class="tablist" role="tablist" aria-label="Dashboard sections">
       <button type="button" role="tab" id="tab-overview" class="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
       <button type="button" role="tab" id="tab-developer" class="tab tab-end" aria-selected="false" aria-controls="panel-developer" tabindex="-1">Developer</button>
+      <button type="button" role="tab" id="tab-logs" class="tab" aria-selected="false" aria-controls="panel-logs" tabindex="-1">Logs</button>
     </div>
   </div>
 
@@ -406,6 +407,57 @@
         <div id="log" class="log" tabindex="0" role="log" aria-live="off" aria-label="Live log, newest at the bottom"></div>
       </section>
     </div>
+  </div>
+
+  <!-- ============ LOGS (every paper trade) ============ -->
+  <div id="panel-logs" class="tabpanel" role="tabpanel" aria-labelledby="tab-logs" hidden>
+    <section class="card block" aria-labelledby="logs-title">
+      <div class="block-head">
+        <h2 id="logs-title">Paper trade log</h2>
+        <p id="logs-count" class="muted logs-count" aria-live="polite"></p>
+      </div>
+      <div class="logs-filters" role="search" aria-label="Filter paper trades">
+        <label class="logs-field">
+          <span class="logs-label">Search stock</span>
+          <input type="search" id="logs-search" list="logs-symbols" placeholder="Symbol or company" autocomplete="off" spellcheck="false">
+          <datalist id="logs-symbols"></datalist>
+        </label>
+        <label class="logs-field">
+          <span class="logs-label">Date</span>
+          <select id="logs-date-select">
+            <option value="">All dates</option>
+          </select>
+        </label>
+        <label class="logs-field">
+          <span class="logs-label">Pick a date</span>
+          <input type="date" id="logs-date">
+        </label>
+        <button type="button" id="logs-clear" class="pill pill-btn logs-clear">Clear</button>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Paper trade log, scroll horizontally for all columns">
+        <table class="simple logs-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Entry time</th>
+              <th scope="col" class="num">Entry (₹)</th>
+              <th scope="col" class="num">Exit time</th>
+              <th scope="col" class="num">Exit (₹)</th>
+              <th scope="col">Exit reason</th>
+              <th scope="col" class="num">Qty</th>
+              <th scope="col" class="num">Gross P&amp;L</th>
+              <th scope="col" class="num">Charges</th>
+              <th scope="col" class="num">Net P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="logs-rows">
+            <tr><td colspan="12" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <footer class="note">

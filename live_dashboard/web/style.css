@@ -300,6 +300,22 @@ html[data-theme="dark"] .cal-day.h-n3 { color: #0f1115; }
 .level-error { color: var(--neg-ink); }
 .level-success { color: var(--pos-ink); }
 
+/* ---------- Logs (paper trade log) ---------- */
+.logs-count { margin: 0; font-size: 13px; }
+.logs-count b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.logs-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-bottom: 14px; }
+.logs-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.logs-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.logs-field input, .logs-field select {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--text); font-size: 14px; max-width: 100%; min-width: 0;
+}
+.logs-field input[type="search"] { width: 240px; }
+.logs-field input:focus-visible, .logs-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.logs-clear { justify-content: center; }
+table.simple.logs-table { min-width: 1100px; }
+td.nowrap { white-space: nowrap; }
+
 /* agent panels */
 .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .panel { min-width: 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
@@ -340,6 +356,8 @@ html[data-theme="dark"] .cal-day.h-n3 { color: #0f1115; }
   #index, .pill select { max-width: 100%; width: 100%; min-width: 0; }
   .pill { flex-wrap: wrap; }
   #run.primary { width: 100%; justify-content: center; }
+  .logs-filters { flex-direction: column; align-items: stretch; }
+  .logs-field input[type="search"], .logs-field input, .logs-field select { width: 100%; }
 }
 @media (max-width: 480px) {
   .cal-grid { grid-template-columns: minmax(0, 1fr); }

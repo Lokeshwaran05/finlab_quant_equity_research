@@ -986,6 +986,7 @@ function renderAll() {
   const v = buildView();
   renderOverview(v);
   renderDeveloper(v);
+  renderLogs();
   updateBanner();
 }
 
@@ -1212,9 +1213,100 @@ function chip(label, n) {
   return el("span", { className: "chip" }, `${label} `, el("b", { textContent: count(n) }));
 }
 
+// ---- Logs tab: every paper trade of the mode on screen, any status ----
+
+const EXIT_REASON_TEXT = { target: "Target", stop: "Stop", close: "Market close" };
+let logsDate = "";        // YYYY-MM-DD, or "" for all dates
+
+// Newest scan date first, then the latest entry (or scan time when never entered).
+function logsOrder(a, b) {
+  if (a.scan_date !== b.scan_date) return a.scan_date < b.scan_date ? 1 : -1;
+  const ta = timeOf(a.entry_time ?? a.scanned_at);
+  const tb = timeOf(b.entry_time ?? b.scanned_at);
+  return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
+}
+
+const priceText = (n) => (isNum(n) ? fmtNum(n, 2) : "–");
+
+function renderLogs() {
+  const all = tradesPayload?.trades ?? [];
+  const dates = [...new Set(all.map((t) => t.scan_date))].sort().reverse();
+
+  // Date dropdown: keep the current choice even when it has no trades, so it matches the calendar.
+  const select = $("logs-date-select");
+  const options = [el("option", { value: "", textContent: "All dates" }),
+    ...dates.map((d) => el("option", { value: d, textContent: dayLabel(d) }))];
+  if (logsDate && !dates.includes(logsDate)) {
+    options.push(el("option", { value: logsDate, textContent: `${dayLabel(logsDate)} (no trades)` }));
+  }
+  select.replaceChildren(...options);
+  select.value = logsDate;
+
+  const cal = $("logs-date");
+  cal.min = dates.length ? dates[dates.length - 1] : "";
+  cal.max = dates.length ? dates[0] : "";
+  if (cal.value !== logsDate) cal.value = logsDate;
+
+  const symbols = [...new Set(all.map((t) => t.symbol))].sort();
+  $("logs-symbols").replaceChildren(...symbols.map((s) => el("option", { value: s })));
+
+  const query = $("logs-search").value.trim().toLowerCase();
+  const shown = all
+    .filter((t) => !logsDate || t.scan_date === logsDate)
+    .filter((t) => !query || t.symbol.toLowerCase().includes(query) || (t.name ?? "").toLowerCase().includes(query))
+    .sort(logsOrder);
+
+  const closed = shown.filter((t) => CLOSED.has(t.status) && isNum(t.net_pnl));
+  const net = sum(closed.map((t) => t.net_pnl));
+  const countEl = $("logs-count");
+  countEl.replaceChildren(
+    `${count(shown.length)} of ${count(all.length)} ${plural(all.length, "trade", "trades")}`,
+    closed.length ? " · net P&L of closed " : "",
+    closed.length ? el("b", { className: sgnClass(net), textContent: signed(net) }) : "");
+
+  const tbody = $("logs-rows");
+  if (shown.length === 0) {
+    let text = "No paper trades match these filters.";
+    if (tradesError) text = "Trade history is not available right now.";
+    else if (!tradesPayload) text = "Loading…";
+    else if (all.length === 0) text = modeNow() === "mock" ? "No sample paper trades yet." : "No paper trades yet. Each live scan's buy setups are logged here.";
+    tbody.replaceChildren(emptyRow(12, text));
+    return;
+  }
+  tbody.replaceChildren(...shown.map((t) => tr([
+    td(dayLabel(t.scan_date), { cls: "nowrap" }),
+    el("td", {}, el("strong", { textContent: t.symbol }), el("small", { className: "sub", textContent: t.name ?? "" })),
+    td(badge(t.status, STATUS_TONE[t.status])),
+    td(clockOf(t.entry_time), { num: true }),
+    td(priceText(t.entry_price), { num: true }),
+    td(clockOf(t.exit_time), { num: true }),
+    td(priceText(t.exit_price), { num: true }),
+    td(t.exit_reason ? (EXIT_REASON_TEXT[t.exit_reason] ?? t.exit_reason) : "–"),
+    td(isNum(t.quantity) ? count(t.quantity) : "–", { num: true }),
+    td(signed(t.gross_pnl), { num: true, cls: sgnClass(t.gross_pnl) }),
+    td(money(t.charges), { num: true }),
+    td(signed(t.net_pnl), { num: true, cls: sgnClass(t.net_pnl) }),
+  ])));
+}
+
+function setLogsDate(ymd) {
+  logsDate = /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? ymd : "";
+  renderLogs();
+}
+
+function wireLogs() {
+  $("logs-search").addEventListener("input", renderLogs);
+  $("logs-date-select").addEventListener("change", (e) => setLogsDate(e.target.value));
+  $("logs-date").addEventListener("change", (e) => setLogsDate(e.target.value));
+  $("logs-clear").addEventListener("click", () => {
+    $("logs-search").value = "";
+    setLogsDate("");
+  });
+}
+
 // ---- Developer tab ----
 
-const td = (content, opts = {}) => el("td", { className: [opts.num ? "num" : "", opts.cls ?? ""].join(" ").trim() }, content);
+const td =(content, opts = {}) => el("td", { className: [opts.num ? "num" : "", opts.cls ?? ""].join(" ").trim() }, content);
 const tr = (cells, total = false) => el("tr", { className: total ? "total" : "" }, ...cells);
 function emptyRow(colSpan, text) {
   return el("tr", {}, el("td", { colSpan, className: "empty", textContent: text }));
@@ -1544,6 +1636,7 @@ async function init() {
   }
   wireTabs(document.querySelector(".tablist"), null);
   wireTabs(document.querySelector("#panel-developer .subtabs"), null);
+  wireLogs();
   $("log").addEventListener("scroll", () => {
     const log = $("log");
     follow = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;

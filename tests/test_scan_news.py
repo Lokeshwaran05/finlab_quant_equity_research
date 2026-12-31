@@ -20,7 +20,7 @@ from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument
 from live_dashboard import catalysts as C
 from live_dashboard import tickertape_auth
-from live_dashboard.mcp_tools import Server, ToolError, _McpTools
+from live_dashboard.mcp_tools import Server, ToolError, _McpTools, call_subject
 from live_dashboard.models import ScanError, TrackedStock
 from live_dashboard.rules import score_filing, sector_news
 from live_dashboard.tickertape import parse_sids, read_news, resolve_sids
@@ -457,3 +457,13 @@ async def test_a_wider_grant_is_not_kept(tmp_path: Path) -> None:
             settings, SERVER, open_url=fake.browser, http_client_factory=fake.client
         )
     assert await tickertape_auth.stored_auth(settings, SERVER) is None
+
+
+def test_call_subject_names_what_a_call_asks_about() -> None:
+    assert call_subject({"symbol": "INFY"}) == "INFY"
+    assert call_subject({"indexName": "Nifty IT"}) == "Nifty IT"
+    tickers = {"identifiers": [{"ticker": t} for t in ("A", "B", "C", "D", "E")]}
+    assert call_subject(tickers) == "A, B, C +2 more"
+    assert call_subject({"sids": ["INFY"], "match": "{}"}) == "INFY"
+    assert call_subject({"type": "news", "news": {"sids": ["TCS", "WIP"]}}) == "TCS, WIP"
+    assert call_subject({}) == ""

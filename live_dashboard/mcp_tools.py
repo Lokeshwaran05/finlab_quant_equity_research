@@ -89,8 +89,7 @@ class _McpTools:
             raise ToolError(f"{tool} is not an allowed {server} tool")
         if not self.available(server):
             raise ToolError(f"the {server} MCP server is not connected")
-        subject = arguments.get("symbol") or arguments.get("indexName") or ""
-        label = f"{tool}({subject})"
+        label = f"{tool}({call_subject(arguments)})"
         data: dict[str, Any] = {"server": server, "tool": tool, "arguments": arguments}
 
         async def fetch() -> Any:
@@ -149,6 +148,27 @@ async def _request(client: Client, tool: str, arguments: dict[str, Any]) -> Any:
             raise
     async with asyncio.timeout(CALL_TIMEOUT):
         return await client.call_tool(tool, arguments)
+
+
+def call_subject(arguments: dict[str, Any]) -> str:
+    """What a call asks about, for its log line: a symbol, an index, tickers or Tickertape ids."""
+    named = arguments.get("symbol") or arguments.get("indexName")
+    if named:
+        return str(named)
+    identifiers = arguments.get("identifiers")
+    if isinstance(identifiers, list):
+        tickers = [str(i.get("ticker")) for i in identifiers if isinstance(i, dict)]
+        return _few(tickers)
+    news = arguments.get("news")
+    sids = news.get("sids") if isinstance(news, dict) else arguments.get("sids")
+    if isinstance(sids, list):
+        return _few([str(sid) for sid in sids])
+    return ""
+
+
+def _few(names: list[str]) -> str:
+    shown = ", ".join(names[:LOGGED_ITEMS])
+    return f"{shown} +{len(names) - LOGGED_ITEMS} more" if len(names) > LOGGED_ITEMS else shown
 
 
 def _unwrap(exc: BaseException) -> BaseException:

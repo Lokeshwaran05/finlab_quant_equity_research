@@ -18,6 +18,7 @@ from finlab_quant.config import Settings
 from finlab_quant.market_calendar import IST
 from live_dashboard import server
 from live_dashboard.mock import mock_sources
+from live_dashboard.mock_trades import TODAY_SETUPS, mock_trades
 from live_dashboard.models import ScanError, ScanResult, TrackedStock
 from live_dashboard.pipeline import Mode, Sources, run_scan
 from live_dashboard.report import COLUMNS, to_markdown
@@ -84,6 +85,13 @@ async def test_mock_scan_shows_every_case(settings: Settings) -> None:
     kinds = [kind for kind, _, _ in events]
     assert {"graph", "feed", "agent1", "handoff", "mcp", "agent2", "result"} <= set(kinds)
     assert not [event for event in events if event[2] == "error"]
+
+
+async def test_todays_sample_trades_are_the_mock_scans_setups(settings: Settings) -> None:
+    result, _ = await mock_scan(settings)
+    setups = {row.symbol for row in result.rows if row.levels is not None}
+    today = {t.symbol for t in mock_trades(settings, NOW) if t.scan_date == NOW.date()}
+    assert today == setups == set(TODAY_SETUPS)
 
 
 async def test_mock_scan_works_on_any_day(settings: Settings) -> None:

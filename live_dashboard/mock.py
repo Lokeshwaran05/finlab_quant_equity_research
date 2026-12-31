@@ -24,6 +24,7 @@ from .mcp_tools import (
     Server,
     ToolError,
     Tools,
+    call_subject,
 )
 from .models import Emit, TrackedStock
 from .pipeline import Sources
@@ -91,6 +92,11 @@ _FUNDAMENTALS: dict[str, dict[str, float]] = {
     "BAJFINANCE": {"pe": 17.0, "roe": 19.0, "debt_to_equity": 3.8},
     "SUNPHARMA": {},  # shows what a missing answer looks like
     "TATASTEEL": {"pe": 11.0, "roce": 16.0, "debt_to_equity": 0.8, "roe": 15.5},
+    # The news stocks show the other verdicts: good numbers, mixed ones and weak ones.
+    "TCS": {"pe": 24.0, "roce": 55.0, "debt_to_equity": 0.1, "roe": 45.0, "promoter_pledge": 0.0},
+    "WIPRO": {"pe": 19.0, "roce": 13.0, "debt_to_equity": 0.9, "roe": 12.0},
+    "MARUTI": {"pe": 26.0, "roce": 21.0, "debt_to_equity": 0.0, "roe": 16.0},
+    "HEROMOTOCO": {"pe": 38.0, "roce": 8.0, "debt_to_equity": 1.8, "roe": 9.0},
 }
 _SECTOR_PE = {
     "Nifty IT": 20.0,
@@ -178,13 +184,12 @@ class MockTools:
             reply = self._reply(tool, arguments)
         except KeyError:
             raise ToolError(f"{tool} has no sample data") from None
-        target = arguments.get("symbol") or arguments.get("indexName")
         shown = reply
         if isinstance(reply, dict) and isinstance(reply.get("data"), list):
             shown = {**reply, "data": reply["data"][:3], "items": len(reply["data"])}
         self._emit(
             "mcp",
-            f"{tool}({target}) → ok (sample)",
+            f"{tool}({call_subject(arguments)}) → ok (sample)",
             {"server": server, "tool": tool, "arguments": arguments, "reply": shown},
         )
         return reply
