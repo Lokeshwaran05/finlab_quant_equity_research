@@ -9,7 +9,7 @@ here; those belong in `.env`.
 | --- | --- | --- | --- | --- |
 | **NSE_live_mcp** | Live NSE prices, indices, movers | 18 | Connected, tested | Daily scan |
 | **NSE_IND_History_mcp** | Daily NSE history, index valuation, corporate actions | 25 | Connected, tested | See the note below |
-| **Tickertape** | Company news, stock fundamentals, live prices | 4 used | Signed in | Daily scan |
+| **Tickertape** | Company news, stock fundamentals, live prices, daily closes | 5 used | Signed in | Daily scan |
 | Notion | Notes, databases, calendar | 68 | Connected | No |
 | Claude Docs | Shared documents | 8 | Connected | No |
 | claude-artifacts | Published web pages | 43 | Connected | No |
@@ -95,8 +95,8 @@ End-of-day data. When checked, it held 7,223 symbols from 2021-12-30 to 2026-12-
 | Data | Source | Available |
 | --- | --- | --- |
 | Live price | `cm_get_stock_quote`, else `in_stock_overview_read` (Tickertape) | Yes |
-| Sector P/E | `get_index_valuation` on the sector index | Yes |
-| Technicals | `src/finlab_quant/indicators.py`, with prices from `get_stock_history` | Yes |
+| Sector P/E | `get_index_valuation` on the sector index, else Tickertape's sector average (`indpe`) | Yes |
+| Technicals | `src/finlab_quant/indicators.py`, with prices from `get_stock_history`, else Tickertape daily closes (`in_stock_chart_read`) | Yes |
 | Tracked stocks, sectors, groups | Neo4j, through the Python driver | Yes, when Neo4j is running |
 | Filings and results | RSS feeds in `src/finlab_quant/feeds.py` | Yes; not an MCP server |
 | Stock P/E, ROCE, ROE, Debt/Equity | `in_screen_stocks_read` (Tickertape) | Yes, after sign-in |
@@ -110,9 +110,15 @@ End-of-day data. When checked, it held 7,223 symbols from 2021-12-30 to 2026-12-
 The app uses `https://mcp.tickertape.in/mcp`. Set it as `TICKERTAPE_MCP_URL`, then run
 `finlab-quant tickertape-login` once: it opens the browser and asks for the `market_data` scope only.
 The scan calls `in_resolve_sid_read`, `in_screen_stocks_read`, `in_market_news_read` and
-`in_stock_overview_read` (live price when NSE_LIVE_MCP_URL is not set or fails), and refuses
+`in_stock_overview_read` (live price when NSE_LIVE_MCP_URL is not set or fails) and
+`in_stock_chart_read` (a year of daily closes when NSE_MCP_URL is not set), and refuses
 every other Tickertape tool, including all trade, portfolio and watchlist tools. The connector in a
 Claude session is separate from this sign-in.
+
+Tickertape's daily closes have no open, high or low, so each bar is taken to be its close. The
+average range is then the close-to-close move, a little smaller than the true range, which makes
+stops a little tighter than with NSE history. Rows built this way say "from Tickertape daily
+closes" in their technicals, and the scan's warnings say so too.
 
 ## Built into the Claude desktop app
 

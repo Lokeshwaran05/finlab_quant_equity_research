@@ -2,6 +2,10 @@
 
 The history server's prices are not adjusted for splits and bonuses, so they are adjusted here.
 When that cannot be done safely there are no technicals, rather than wrong ones.
+
+Without the history server, Tickertape's daily closes stand in. They have no open, high or low,
+so each bar is its close: the average range is then the close-to-close move, a little smaller
+than the true one, and the technicals say they come from closes only.
 """
 
 from __future__ import annotations
@@ -30,8 +34,9 @@ from finlab_quant.risk import compute_bounds
 from finlab_quant.schemas import InstrumentSnapshot, Sector
 from finlab_quant.sectors import SECTOR_PROFILES
 
-from .mcp_tools import ToolError, Tools
+from .mcp_tools import TICKERTAPE_CHART, ToolError, Tools
 from .models import BuyStatus, Technicals, TradeLevels, Trend
+from .tickertape import sid_of
 
 MIN_SESSIONS = 120
 MAX_CHUNKS = 12
@@ -40,6 +45,8 @@ MAX_DAILY_MOVE = 0.40  # a larger one-day move is taken to be an unadjusted corp
 SERIES = ("EQ", "BE")
 # Actions filed as "OTHER" that leave the price series comparable. Anything else is refused.
 HARMLESS_ACTIONS = ("annual general meeting", "agm", "egm", "buy back", "buyback", "interest")
+CLOSES_ONLY = "closes_only"  # a flag in a frame's attrs: bars built from daily closes alone
+CLOSES_NOTE = "from Tickertape daily closes"
 
 SECTOR_KEYS: dict[str, Sector] = {
     "Information Technology": "NIFTY_IT",
@@ -55,10 +62,12 @@ SECTOR_KEYS: dict[str, Sector] = {
 async def daily_bars(tools: Tools, symbol: str, as_of: datetime) -> pd.DataFrame:
     """Adjusted daily bars of the sessions before ``as_of``'s date, indexed by IST date."""
     today = as_of.astimezone(IST).date()
-    frame = await _history(tools, symbol, today)
+    from_history = tools.available("history") or not tools.available("tickertape")
+    frame = await (_history if from_history else _tickertape_closes)(tools, symbol, today)
     if today - frame.index[-1].date() > MAX_AGE:
         raise ToolError(f"price history is stale: it ends on {frame.index[-1].date()}")
-    await _adjust(tools, symbol, frame, today)
+    if from_history:
+        await _adjust(tools, symbol, frame, today)
     jumps = (frame["close"].pct_change().abs() > MAX_DAILY_MOVE).to_numpy()
     if jumps.any():
         day = frame.index[jumps][0].date()
@@ -94,6 +103,39 @@ async def _history(tools: Tools, symbol: str, today: date) -> pd.DataFrame:
     days = sorted(rows)
     index = pd.DatetimeIndex([pd.Timestamp(day, tz=IST) for day in days])
     return pd.DataFrame([rows[day] for day in days], index=index, columns=list(BAR_COLUMNS))
+
+
+async def _tickertape_closes(tools: Tools, symbol: str, today: date) -> pd.DataFrame:
+    """A year of Tickertape's daily closes, each a bar whose open, high and low equal it."""
+    sid = await sid_of(tools, symbol)
+    reply = await tools.call(
+        "tickertape",
+        TICKERTAPE_CHART,
+        {"type": "historical", "historical": {"sids": [sid], "duration": "1y"}},
+    )
+    rows: dict[date, tuple[float, float]] = {}
+    try:
+        chart = next(c for c in reply if isinstance(c, dict) and c.get("sid") == sid)
+        lines = str(chart["points"]).splitlines()
+        header = [line for line in lines if line and not line.startswith("#")]
+        columns = header[0].split(",")
+        at, price, volume = columns.index("ts"), columns.index("lp"), columns.index("v")
+        for line in header[1:]:
+            cells = line.split(",")
+            day = date.fromisoformat(cells[at][:10])  # midnight UTC stamps name the session
+            close, traded = float(cells[price]), float(cells[volume])
+            if day < today and math.isfinite(close) and close > 0 and math.isfinite(traded):
+                rows[day] = (close, traded)
+    except (StopIteration, KeyError, TypeError, ValueError, IndexError):
+        raise ToolError("Tickertape's price history is malformed") from None
+    if not rows:
+        raise ToolError("no price history")
+    days = sorted(rows)
+    index = pd.DatetimeIndex([pd.Timestamp(day, tz=IST) for day in days])
+    bars = [(c, c, c, c, v) for c, v in (rows[day] for day in days)]
+    frame = pd.DataFrame(bars, index=index, columns=list(BAR_COLUMNS))
+    frame.attrs[CLOSES_ONLY] = True
+    return frame
 
 
 async def _adjust(tools: Tools, symbol: str, frame: pd.DataFrame, today: date) -> None:
@@ -180,10 +222,11 @@ def read_technicals(bars: pd.DataFrame, sector: str | None) -> Technicals:
     strength = signal_strength(signals)
     trend: Trend = strength.direction
     phrases = [p for name, r in readings.items() if (p := _phrase(name, r))]
+    note = f" ({CLOSES_NOTE})" if bars.attrs.get(CLOSES_ONLY) else ""
     return Technicals(
         trend=trend,
         score=composite(signals),
-        summary=f"{trend}: {', '.join(phrases)}",
+        summary=f"{trend}: {', '.join(phrases)}{note}",
         atr=average_range,
         last_close=float(data.close[-1]),
         last_session=bars.index[-1].date().isoformat(),

@@ -33,6 +33,7 @@ from .tickertape import tickertape_quote
 T = TypeVar("T")
 
 MAX_VALUATION_AGE = timedelta(days=7)
+TICKERTAPE_SECTOR = "Tickertape sector average"
 BROAD_INDEX = "Nifty 500"  # used when no sector index is close; the row shows which was used
 KIND_INDEX = {
     "BANK": "Nifty Bank",
@@ -108,6 +109,10 @@ async def _sector_pe(tools: Tools, index: str, as_of: datetime) -> float:
     return pe
 
 
+async def _no_value() -> None:
+    return None
+
+
 async def _technicals(tools: Tools, stock: TrackedStock, as_of: datetime) -> Technicals:
     return read_technicals(await daily_bars(tools, stock.symbol, as_of), stock.sector)
 
@@ -179,13 +184,24 @@ async def run_agent2(
     if note := _exception_note(stock):
         emit("agent2", note)
     index = KIND_INDEX.get(stock.kind) or SECTOR_INDEX.get(stock.sector or "", BROAD_INDEX)
+    # Without the history server, Tickertape's sector average stands in for the index P/E.
+    nse_valuation = tools.available("history") or not tools.available("tickertape")
     quote, technicals, fundamentals, sector_pe = await asyncio.gather(
         _attempt(live_quote(tools, symbol), "live price", symbol, emit),
         _attempt(_technicals(tools, stock, as_of), "technicals", symbol, emit),
         _attempt(read_fundamentals(tools, symbol, settings), "fundamentals", symbol, emit),
-        _attempt(_sector_pe(tools, index, as_of), "sector P/E", symbol, emit),
+        _attempt(_sector_pe(tools, index, as_of), "sector P/E", symbol, emit)
+        if nse_valuation
+        else _no_value(),
     )
     fundamentals = fundamentals or Fundamentals()
+    sector_index: str | None = index
+    if sector_pe is None and not nse_valuation:
+        average = fundamentals.sector_pe
+        sector_pe = average if average is not None and average > 0 else None
+        sector_index = TICKERTAPE_SECTOR if sector_pe is not None else None
+        if sector_pe is None:
+            emit("agent2", f"{symbol}: no sector P/E: Tickertape gave none", level="warning")
     view = judge(stock.kind, fundamentals, sector_pe)
     price, price_time = quote or (None, None)
 
@@ -219,7 +235,7 @@ async def run_agent2(
         levels=levels,
         fundamentals=fundamentals,
         sector_pe=sector_pe,
-        sector_index=index,
+        sector_index=sector_index,
         technicals=technicals,
         view=view,
         why=_why(stock, catalyst, view),

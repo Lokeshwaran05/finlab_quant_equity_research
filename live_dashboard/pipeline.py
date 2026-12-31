@@ -158,14 +158,21 @@ async def run_scan(
     async def agent2(state: _State, tools: Tools) -> _State:
         stocks = {s["symbol"]: from_plain(TrackedStock, s) for s in state["stocks"]}
         warnings = list(state["warnings"])
+        # Tickertape stands in for NSE's live prices and, less exactly, for its history.
+        tickertape = tools.available("tickertape")
         missing = [
             what
             for server, what in SERVER_DATA
-            if not tools.available(server)
-            and not (server == "live" and tools.available("tickertape"))  # it has prices too
+            if not tools.available(server) and not (tickertape and server in ("live", "history"))
         ]
         if missing:
             warnings.append(f"Not connected, so shown as n/a: {'; '.join(missing)}.")
+        if tickertape and not tools.available("history"):
+            warnings.append(
+                "Technicals use Tickertape's daily closes and sector P/E its sector average, "
+                "because NSE_MCP_URL isn't set: the closes have no highs or lows, so stops are "
+                "a little tighter than with full daily bars."
+            )
         started = time.perf_counter()
         slots = asyncio.Semaphore(settings.max_concurrent_agents)
 

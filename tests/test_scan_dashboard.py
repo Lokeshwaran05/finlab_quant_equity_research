@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import re
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import date, datetime
 from pathlib import Path
@@ -17,9 +19,10 @@ import pytest
 from finlab_quant.config import Settings
 from finlab_quant.market_calendar import IST
 from live_dashboard import server
-from live_dashboard.mock import mock_sources
+from live_dashboard.mcp_tools import Server, Tools
+from live_dashboard.mock import MockTools, mock_sources
 from live_dashboard.mock_trades import TODAY_SETUPS, mock_trades
-from live_dashboard.models import ScanError, ScanResult, TrackedStock
+from live_dashboard.models import Emit, ScanError, ScanResult, TrackedStock
 from live_dashboard.pipeline import Mode, Sources, run_scan
 from live_dashboard.report import COLUMNS, to_markdown
 
@@ -92,6 +95,25 @@ async def test_todays_sample_trades_are_the_mock_scans_setups(settings: Settings
     setups = {row.symbol for row in result.rows if row.levels is not None}
     today = {t.symbol for t in mock_trades(settings, NOW) if t.scan_date == NOW.date()}
     assert today == setups == set(TODAY_SETUPS)
+
+
+async def test_without_nse_history_the_warning_names_the_tickertape_stand_in(
+    settings: Settings,
+) -> None:
+    sources = mock_sources(settings, NOW, delay=0)
+
+    class NoHistory(MockTools):
+        def available(self, server: Server) -> bool:
+            return server != "history"
+
+    @asynccontextmanager
+    async def tools(emit: Emit) -> AsyncGenerator[Tools]:
+        yield NoHistory(NOW, emit, 0)
+
+    sources = dataclasses.replace(sources, open_tools=tools)
+    result = await run_scan("r2", "mock", "Nifty 50", sources, lambda *_a, **_k: None, NOW)
+    assert not [w for w in result.warnings if w.startswith("Not connected")]
+    assert any("Tickertape's daily closes" in w for w in result.warnings)
 
 
 async def test_mock_scan_works_on_any_day(settings: Settings) -> None:

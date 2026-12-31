@@ -290,7 +290,7 @@ stocks with no news of their own, at most 10 per sector (alphabetically).
 | --- | --- | --- |
 | `NEO4J_PASSWORD` | Stocks to scan | A live scan cannot run |
 | `NSE_LIVE_MCP_URL` | Current price | n/a |
-| `NSE_MCP_URL` | Technicals, sector P/E, price levels | n/a |
+| `NSE_MCP_URL` | Technicals, sector P/E, price levels | Tickertape daily closes and sector average, if signed in; else n/a |
 | `TICKERTAPE_MCP_URL` and a sign-in | Tickertape news and fundamentals | n/a, and no buy setups |
 | `SCAN_WATCH_SECONDS`, `SCAN_REFRESH_MINUTES` | How often the live window renews | 60 and 5 |
 | `SCAN_OFFICIAL_FEEDS`, `SCAN_NEWS_FEEDS` | Releases and newspapers | Built-in lists |

@@ -19,6 +19,7 @@ SCREENER_FIELDS = {
     "debt_to_equity": "dbtEqt",
     "roe": "roe",
     "promoter_pledge": "promShrPled",
+    "sector_pe": "indpe",
 }
 LABELS = {
     "pe": "P/E",

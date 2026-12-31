@@ -77,6 +77,7 @@ class Fundamentals(StrictModel):
     promoter_pledge: Finite | None = None
     gnpa: Finite | None = None
     nim: Finite | None = None
+    sector_pe: Finite | None = None  # Tickertape's sector average, used without NSE history
     source: str | None = None
 
 

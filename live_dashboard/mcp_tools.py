@@ -34,6 +34,7 @@ TICKERTAPE_RESOLVE = "in_resolve_sid_read"
 TICKERTAPE_SCREEN = "in_screen_stocks_read"
 TICKERTAPE_NEWS = "in_market_news_read"
 TICKERTAPE_QUOTE = "in_stock_overview_read"
+TICKERTAPE_CHART = "in_stock_chart_read"
 
 Server = Literal["live", "history", "tickertape"]
 
@@ -42,7 +43,7 @@ ALLOWED_TOOLS: dict[Server, frozenset[str]] = {
     "live": frozenset({"cm_get_stock_quote"}),
     "history": frozenset({"get_stock_history", "get_corporate_actions", "get_index_valuation"}),
     "tickertape": frozenset(
-        {TICKERTAPE_RESOLVE, TICKERTAPE_SCREEN, TICKERTAPE_NEWS, TICKERTAPE_QUOTE}
+        {TICKERTAPE_RESOLVE, TICKERTAPE_SCREEN, TICKERTAPE_NEWS, TICKERTAPE_QUOTE, TICKERTAPE_CHART}
     ),
 }
 # Seconds a reply may be reused. Prices and news are missing on purpose: always fetched.
@@ -52,6 +53,7 @@ REMEMBER_SECONDS = {
     "get_index_valuation": 1800.0,
     TICKERTAPE_SCREEN: 1800.0,
     TICKERTAPE_RESOLVE: 86_400.0,
+    TICKERTAPE_CHART: 1800.0,  # daily closes of sessions that are over
 }
 Connect = Callable[[], AbstractAsyncContextManager[Client]]
 
@@ -159,8 +161,8 @@ def call_subject(arguments: dict[str, Any]) -> str:
     if isinstance(identifiers, list):
         tickers = [str(i.get("ticker")) for i in identifiers if isinstance(i, dict)]
         return _few(tickers)
-    news = arguments.get("news")
-    sids = news.get("sids") if isinstance(news, dict) else arguments.get("sids")
+    nested = arguments.get("news") or arguments.get("historical")
+    sids = nested.get("sids") if isinstance(nested, dict) else arguments.get("sids")
     if isinstance(sids, list):
         return _few([str(sid) for sid in sids])
     return ""

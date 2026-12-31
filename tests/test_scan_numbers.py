@@ -133,6 +133,10 @@ class FakeTools:
             return {"text": SID_LINE}
         if tool == "in_screen_stocks_read":
             return {"results": [{"sid": "INFY", "ticker": "INFY", "metrics": self.ratios}]}
+        if tool == "in_stock_chart_read":
+            lines = [f"{r['date']}T00:00:00.000Z,{r['close']},{r['volume']}" for r in self.rows]
+            points = "\n".join(["# showing most recent points", "ts,lp,v", *lines])
+            return [{"points": points, "sid": arguments["historical"]["sids"][0], "h": 1, "l": 0}]
         raise ToolError(f"unexpected tool {tool}")
 
 
@@ -278,7 +282,7 @@ async def test_tickertape_figures_are_read_and_never_invented() -> None:
             "in_screen_stocks_read",
             {
                 "sids": ["INFY"],
-                "project": ["ttmPe", "roce", "dbtEqt", "roe", "promShrPled"],
+                "project": ["ttmPe", "roce", "dbtEqt", "roe", "promShrPled", "indpe"],
                 "match": "{}",
             },
         ),
@@ -506,3 +510,48 @@ async def test_tickertape_gives_the_price_without_nse(live: bool) -> None:
 async def test_no_price_server_is_an_error() -> None:
     with pytest.raises(ToolError, match="neither"):
         await live_quote(QuoteTools(live=False, tickertape=False), "TCS")
+
+
+# ----------------------------------------------------------------------------- Tickertape history
+
+
+async def test_tickertape_closes_stand_in_for_nse_history() -> None:
+    tools = FakeTools(down=("history",), ratios={**RATIOS, "indpe": 20.0})
+    rows = [*history(), {**history()[-1], "date": TODAY.isoformat(), "close": 999.0}]
+    tools.rows = rows
+    bars = await daily_bars(tools, "INFY", NOW)
+    assert bars.index[-1].date() < TODAY  # today's unfinished session is left out
+    assert (bars["open"] == bars["close"]).all()
+    assert (bars["high"] == bars["low"]).all()
+    result = await row(tools)
+    assert result.technicals is not None
+    assert result.technicals.summary.endswith("(from Tickertape daily closes)")
+    assert (result.sector_pe, result.sector_index) == (20.0, "Tickertape sector average")
+    assert result.view.verdict == "Good"
+    assert result.levels is not None
+    chart = [a for tool, a in tools.calls if tool == "in_stock_chart_read"]
+    assert chart[0] == {"type": "historical", "historical": {"sids": ["INFY"], "duration": "1y"}}
+    used = {tool for tool, _ in tools.calls}
+    assert not used & {"get_stock_history", "get_corporate_actions", "get_index_valuation"}
+
+
+async def test_nse_history_is_preferred_when_connected() -> None:
+    tools = FakeTools(ratios={**RATIOS, "indpe": 99.0})
+    result = await row(tools)
+    assert (result.sector_pe, result.sector_index) == (20.0, "Nifty IT")
+    assert "in_stock_chart_read" not in {tool for tool, _ in tools.calls}
+    assert result.technicals is not None
+    assert "Tickertape" not in result.technicals.summary
+
+
+async def test_malformed_tickertape_history_is_refused() -> None:
+    tools = FakeTools(down=("history",))
+
+    async def broken(server: Server, tool: str, arguments: dict[str, Any]) -> Any:
+        if tool == "in_stock_chart_read":
+            return [{"sid": "INFY", "points": "when,price\n2026-12-29,abc"}]
+        return await FakeTools.call(tools, server, tool, arguments)
+
+    tools.call = broken  # type: ignore[method-assign]
+    with pytest.raises(ToolError, match="malformed"):
+        await daily_bars(tools, "INFY", NOW)

@@ -27,7 +27,6 @@ MAX_FAILED_LOOKUPS = 60  # stops the search for unknown symbols from running awa
 MAX_TAGGED = 3  # an item tagging more tracked stocks than this is a round-up
 _WRAPS = frozenset({"market_overview", "post_market", "live_market"})
 _SID = re.compile(r"\.?[A-Z0-9_&-]{1,20}")
-_KNOWN_SIDS: dict[str, str] = {}  # Tickertape ids do not change, so lookups are kept
 
 
 def parse_sids(reply: Any) -> dict[str, str]:
@@ -69,12 +68,11 @@ async def resolve_sids(tools: Tools, symbols: Sequence[str]) -> dict[str, str]:
 
 
 async def sid_of(tools: Tools, symbol: str) -> str:
-    if symbol not in _KNOWN_SIDS:
-        found = await resolve_sids(tools, [symbol])
-        if symbol not in found:
-            raise ToolError(f"Tickertape does not know {symbol}")
-        _KNOWN_SIDS[symbol] = found[symbol]
-    return _KNOWN_SIDS[symbol]
+    """No cache here: the connection remembers lookups, and mock ids must not reach live calls."""
+    found = await resolve_sids(tools, [symbol])
+    if symbol not in found:
+        raise ToolError(f"Tickertape does not know {symbol}")
+    return found[symbol]
 
 
 async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, str]:
