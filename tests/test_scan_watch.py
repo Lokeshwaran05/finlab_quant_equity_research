@@ -266,9 +266,11 @@ async def test_the_live_window_records_no_paper_trades(
         ready = (await http.get("/api/state")).json()
         assert ready["running"] is False
         assert ready["latest"]["live"]["rows"] == shown["rows"]
-        # The same scan, started by a person, is followed.
-        await http.post("/api/scan", json={"mode": "live", "index": "Nifty 50"})
-        await until(lambda: TradeBook(settings).path.exists())
+        # The same scan, started by a person, leaves a report, but no trade until they ask for one.
+        started = await http.post("/api/scan", json={"mode": "live", "index": "Nifty 50"})
+        await http.get(f"/api/runs/{started.json()['run_id']}/events")
+        assert (settings.state_dir / "daily_scan" / "reports").exists()
+        assert not TradeBook(settings).path.exists()
         await stream.aclose()
 
 
@@ -291,7 +293,7 @@ async def test_a_person_takes_over_or_replaces_an_automatic_scan(
             assert started.status_code == 202
             log = (await http.get(f"/api/runs/{started.json()['run_id']}/events")).text
             assert "event: result" in log
-            assert ("followed as paper trades" in log) is trades
+            assert ("press Start paper trade" in log) is trades
             await stream.aclose()
 
 

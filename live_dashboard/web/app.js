@@ -1,13 +1,14 @@
 "use strict";
 
-const PRICE_POLL_MS = 60000;
+const PRICE_POLL_MS = 15000;
+const CLOSED_POLL_MS = 300000; // outside market hours prices do not move
 const TRADES_POLL_MS = 60000;
 const MAX_LOG_LINES = 1000;
 const MOCK_KEY = "dailyScan.mock";
 const THEME_KEY = "dailyScan.theme";
 const EMPTY_NO_SCAN = "No scan yet. Press Run Daily Scan Now.";
 const EMPTY_NO_NEWS = "No tracked stock had material news in the last 24 hours.";
-const NO_TRADES_LIVE = "No closed paper trades yet. The buy setups of each live scan you start are followed during market hours while this page's server runs.";
+const NO_TRADES_LIVE = "No closed paper trades yet. Press Start paper trade on a buy setup in Results: it is followed during market hours while this page's server runs.";
 const NO_TRADES_MOCK = "No closed sample trades yet.";
 const NO_BANK_ROCE = new Set(["BANK", "NBFC", "OTHER_FINANCIAL"]);
 const DEBT_NOT_USED = {
@@ -23,7 +24,12 @@ const BUY_TONE = {
   "Below buy zone": "warn",
   "Data incomplete": "warn",
   Expired: "warn",
+  "Market closed": "neutral",
 };
+const MAX_QUOTES = 200; // the server's limits for one request
+const MAX_RUNS = 20;
+const AGING_SECONDS = 120; // amber after this
+const STALE_SECONDS = 300; // red after this, as the server refuses older quotes in market hours
 const VERDICT_TONE = { Good: "good", Weak: "bad", Mixed: "neutral", Incomplete: "warn" };
 const SIGNAL_TONE = { Positive: "good", Negative: "bad" };
 const TREND_TONE = { Bullish: "good", Bearish: "bad", Neutral: "neutral" };
@@ -292,8 +298,11 @@ let runSource = null;    // open EventSource for the active run
 let lastSeq = 0;
 let follow = true;       // auto-scroll the log unless the user scrolled up
 let priceBusy = false;
-const rowEls = new Map(); // symbol -> <tr> in the Overview suggestions table
-const fullRowEls = new Map(); // symbol -> <tr> in Developer → Full Results
+let resultRows = [];      // Overview -> Results: { tr, make } for the cells kept live
+let fullRows = [];        // the same for the live lines of Developer -> Full Results
+let emptyNote = "Loading…"; // what Results says when it has no rows
+const seenRows = new Map(); // symbol -> its newest scan row of today, for pinned stocks
+const lastQuotes = new Map(); // symbol -> its newest live price
 
 let tradesPayload = null; // GET /api/trades for the mode on screen
 let tradesError = null;
@@ -457,10 +466,137 @@ function buyCell(row) {
     badge(row.buy_status, BUY_TONE[row.buy_status]));
 }
 
+// The price's IST time as a Date: the server writes IST without an offset.
+function priceDate(row) {
+  if (!row.price_time) return null;
+  const at = new Date(`${row.price_time.replace(" ", "T")}+05:30`);
+  return Number.isNaN(at.getTime()) ? null : at;
+}
+
+function istDay(date) {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+// How fresh a shown price is: fresh, aging (amber) or stale (red, or from a previous day).
+function freshness(row, now = new Date()) {
+  if (displayed?.mode === "mock") return "fresh"; // sample prices are not live
+  const at = priceDate(row);
+  if (!at) return "stale";
+  if (row.market_closed) return istDay(at) === istDay(now) ? "closed" : "closed-old";
+  const age = (now - at) / 1000;
+  if (istDay(at) !== istDay(now) || age > STALE_SECONDS) return "stale";
+  return age > AGING_SECONDS ? "aging" : "fresh";
+}
+
+function ageText(seconds) {
+  if (seconds < 60) return `${Math.max(0, Math.round(seconds))} s ago`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
+  return `${Math.round(seconds / 3600)} h ago`;
+}
+
 function priceCell(row) {
+  if (row.price == null) return el("span", { className: "na", textContent: "n/a" });
+  if (row.frozen) { // a saved scan: the price as it was then, with no freshness colour
+    const source = row.price_source ? `${row.price_source} · ` : "";
+    const closed = row.market_closed ? ", market closed" : "";
+    return el("div", { className: "cell-stack" }, el("div", { textContent: fmtNum(row.price, 2) }),
+      el("small", { className: "sub", textContent: `${source}${row.price_time ?? ""}${closed}` }),
+      row.price_note ? el("small", { className: "sub price-note", textContent: row.price_note }) : "");
+  }
+  const at = priceDate(row);
+  const state = freshness(row);
+  const source = row.price_source ? `${row.price_source} · ` : "";
+  let when;
+  if (!at) when = row.price_time ?? "time unknown";
+  else if (row.market_closed) {
+    const stamp = at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+    when = `Last traded ${stamp}, market closed`;
+  } else when = `${row.price_time.slice(11)} · ${ageText((Date.now() - at) / 1000)}`;
+  const tip = { fresh: "Fresh: under 2 minutes old", aging: "Over 2 minutes old", stale: "Stale: over 5 minutes old or from an earlier day",
+    closed: "The market is closed: the last trade of today's session", "closed-old": "The market is closed: the last trade of an earlier session" }[state];
   return el("div", { className: "cell-stack" },
-    row.price == null ? el("span", { className: "na", textContent: "n/a" }) : el("div", { textContent: fmtNum(row.price, 2) }),
-    el("small", { className: "sub", textContent: row.price_time ?? "" }));
+    el("div", { className: `price-${state}`, textContent: fmtNum(row.price, 2), title: tip }),
+    el("small", { className: `sub price-${state}`, textContent: source + when, title: tip }),
+    row.price_note ? el("small", { className: "sub price-note", textContent: row.price_note }) : "");
+}
+
+// A cell that is refreshed in place, so that a new price never takes a button from under a click.
+function liveCell(name, content, className = "") {
+  const cell = el("td", { className }, content);
+  cell.dataset.cell = name;
+  return cell;
+}
+
+const liveCells = (row) => ({ price: () => priceCell(row), buy: () => buyCell(row), trade: () => tradeCell(row) });
+
+function refreshCells(names) {
+  for (const { tr, make } of [...resultRows, ...fullRows]) {
+    for (const name of names) if (make[name]) tr.querySelector(`[data-cell="${name}"]`)?.replaceChildren(make[name]());
+  }
+}
+
+function loggedCell(row) {
+  return el("td", { className: "nowrap" }, el("div", { className: "cell-stack" },
+    el("div", { textContent: `${dayLabel(row.logged_date)}, ${row.logged_time.slice(0, 5)}` }),
+    el("small", { className: "sub", textContent: `${row.logged_index}${row.logged_automatic ? " · automatic" : ""}` }),
+    row.logged_change ? badge(row.logged_change, row.logged_change === "New" ? "good" : "neutral") : ""));
+}
+
+// ---- Search ----
+
+const matches = (query, item) => !query || item.symbol.toLowerCase().includes(query) || (item.name ?? "").toLowerCase().includes(query);
+const queryOf = (id) => $(id).value.trim().toLowerCase();
+
+function later(fn, ms) {
+  let timer = 0;
+  return () => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+}
+
+// ---- Starting a paper trade: only ever by a person's click ----
+
+const startingTrades = new Set();
+
+const runOf = (row) => row.logged_run_id ?? displayed?.run_id;
+const dayOf = (row) => row.logged_date ?? (displayed ? istDay(new Date(timeOf(displayed.as_of))) : "");
+
+function tradeOf(row) {
+  if (tradesPayload?.mode !== "live" || modeNow() !== "live") return null;
+  return tradesPayload.trades.find((t) => t.id === `${dayOf(row)}:${row.symbol}`) ?? null;
+}
+
+const tradeBadge = (trade) => badge(`Paper trade: ${trade.status}`, STATUS_TONE[trade.status]);
+
+function tradeCell(row) {
+  const note = (text) => el("span", { className: "na", textContent: text });
+  const trade = row.logged_latest === false ? null : tradeOf(row);
+  if (trade) return tradeBadge(trade);
+  if (!row.levels || !(row.levels.quantity > 0)) return note("–");
+  if (modeNow() === "mock") return note("Live scans only");
+  if (row.frozen) return note("–");
+  if (row.buy_status === "Expired" || row.buy_status === "Setup failed") return note(row.buy_status);
+  const busy = startingTrades.has(row.symbol);
+  const button = el("button", { type: "button", className: "trade-start", disabled: busy,
+    textContent: busy ? "Starting…" : "Start paper trade",
+    title: `Follow ${row.symbol} as a paper trade of ${count(row.levels.quantity)} shares. No order is placed.` });
+  button.setAttribute("aria-label", `Start paper trade for ${row.symbol}`);
+  button.addEventListener("click", () => startTrade(row));
+  return button;
+}
+
+async function startTrade(row) {
+  if (startingTrades.has(row.symbol)) return;
+  startingTrades.add(row.symbol);
+  refreshCells(["trade"]);
+  try {
+    await api("/api/trades", { method: "POST", body: JSON.stringify({ run_id: runOf(row), symbol: row.symbol }) });
+    setStatus(`Paper trade started for ${row.symbol}. It stays on top of Results and is in Logs.`);
+  } catch (err) {
+    showError(`${row.symbol}: ${err.message}`);
+  } finally {
+    await loadTrades();
+    startingTrades.delete(row.symbol);
+    refreshCells(["trade"]);
+  }
 }
 
 function levelCell(row, value) {
@@ -470,7 +606,22 @@ function levelCell(row, value) {
     el("small", { className: "sub", textContent: `${fmtPct(((value - top) / top) * 100)} from buy top` }));
 }
 
-function buildRow(row, compact = false) {
+const CHECK_MARK = { Passed: ["✓", "q-good"], Failed: ["✗", "q-bad"], "Not checked": ["–", "na"] };
+
+// The conditions of a buy setup, as the scan applied them: any failure means "No buy setup".
+function checksCell(row) {
+  const checks = row.setup_checks ?? [];
+  if (checks.length === 0) return el("span", { className: "na", textContent: "Not recorded (older scan)" });
+  return el("ul", { className: "setup-checks" }, ...checks.map((c) => {
+    const [mark, tone] = CHECK_MARK[c.result] ?? ["?", "na"];
+    return el("li", { title: `${c.name}: ${c.result}` },
+      el("span", { className: tone, textContent: `${mark} ${c.name}` }),
+      el("small", { className: "sub", textContent: c.detail }));
+  }));
+}
+
+// layout: "compact" for Overview, "full" for Developer, "log" for the Logs tab.
+function buildRow(row, layout) {
   const f = row.fundamentals;
   const checks = new Map(row.view.checks.map((c) => [c.metric, c]));
   const kind = row.kind;
@@ -516,13 +667,16 @@ function buildRow(row, compact = false) {
     el("td", {}, el("div", { className: "cell-stack" },
       badge(row.catalyst.signal, SIGNAL_TONE[row.catalyst.signal]),
       el("small", { className: "sub", textContent: row.catalyst.summary }))),
-    el("td", { className: "num" }, priceCell(row)),
-    el("td", {}, buyCell(row)),
+    liveCell("price", priceCell(row), "num"),
+    liveCell("buy", buyCell(row)),
     el("td", { className: "num" }, row.levels ? levelCell(row, row.levels.target) : el("span", { className: "na", textContent: "–" })),
     el("td", { className: "num" }, row.levels ? levelCell(row, row.levels.stop) : el("span", { className: "na", textContent: "–" })),
   ];
-  if (compact) return el("tr", {}, ...head, el("td", {}, verdict));
-  return el("tr", {}, ...head,
+  if (layout !== "log") head.push(liveCell("trade", tradeCell(row)));
+  if (layout === "compact") return el("tr", {}, ...head, el("td", {}, verdict));
+  if (layout === "full") head.splice(2, 0, el("td", {}, checksCell(row)));
+  head.unshift(loggedCell(row));
+  const numbers = [
     el("td", { className: "num" }, metric(f.pe, checks.get("P/E"), f.pe == null ? "" : fmtNum(f.pe, 1))),
     el("td", { className: "num" }, el("div", { className: "cell-stack" },
       row.sector_pe == null ? el("span", { className: "na", textContent: "n/a" }) : el("div", { textContent: fmtNum(row.sector_pe, 1) }),
@@ -530,26 +684,137 @@ function buildRow(row, compact = false) {
     el("td", { className: "num" }, roceCell),
     el("td", { className: "num" }, debtCell),
     el("td", { className: "num" }, metric(f.roe, checks.get("ROE"), f.roe == null ? "" : `${fmtNum(f.roe, 1)}%`)),
+  ];
+  // The Logs copy keeps the prices and numbers only; the reasons stay in Full Results.
+  if (layout === "log") return el("tr", {}, ...head, ...numbers, el("td", {}, verdict));
+  return el("tr", {}, ...head, ...numbers,
     el("td", {}, technicals),
     el("td", {}, verdict),
     el("td", {}, el("span", { textContent: row.why || "–" })),
     el("td", {}, sourceCell(row)));
 }
 
+// ---- Overview -> Results: stocks with a paper trade today stay on top, whatever the latest scan found ----
+
+const PIN_ORDER = ["Open", "Waiting"]; // then the finished ones
+
+function pinnedTrades() {
+  if (modeNow() !== "live" || tradesPayload?.mode !== "live") return [];
+  const rank = (t) => (PIN_ORDER.indexOf(t.status) + PIN_ORDER.length + 1) % (PIN_ORDER.length + 1);
+  const today = istDay(new Date());
+  return tradesPayload.trades.filter((t) => t.scan_date === today)
+    .sort((x, y) => rank(x) - rank(y) || x.symbol.localeCompare(y.symbol));
+}
+
+// The newest price known for a pinned stock, from a live quote, a scan or the trade's own check.
+function pinnedPrice(trade) {
+  const row = seenRows.get(trade.symbol);
+  const found = [lastQuotes.get(trade.symbol), row,
+    isNum(trade.last_price) && trade.last_seen ? { price: trade.last_price, price_time: istStamp(trade.last_seen) } : null];
+  return found.filter((p) => p?.price != null && p.price_time)
+    .sort((x, y) => (x.price_time < y.price_time ? 1 : -1))[0] ?? { price: null };
+}
+
+const zoneOf = (levels) => `${fmtNum(levels.buy_low, 2)} – ${fmtNum(levels.buy_high, 2)}`;
+
+// Shown at the levels the trade was started with, not those of a later scan.
+function pinnedRow(id) {
+  const now = () => tradesPayload?.trades?.find((t) => t.id === id);
+  const trade = now();
+  const row = seenRows.get(trade.symbol);
+  const make = { price: () => priceCell(pinnedPrice(now() ?? trade)), trade: () => tradeBadge(now() ?? trade) };
+  const tr = el("tr", { className: "pinned" },
+    el("td", {}, el("strong", { textContent: trade.symbol }), el("small", { className: "sub", textContent: trade.name })),
+    el("td", {}, el("div", { className: "cell-stack" },
+      row ? badge(row.catalyst.signal, SIGNAL_TONE[row.catalyst.signal]) : "",
+      el("small", { className: "sub", textContent: trade.signal_summary }))),
+    liveCell("price", make.price(), "num"),
+    el("td", { textContent: zoneOf(trade.levels) }),
+    el("td", { className: "num" }, levelCell(trade, trade.levels.target)),
+    el("td", { className: "num" }, levelCell(trade, trade.levels.stop)),
+    liveCell("trade", make.trade()),
+    el("td", {}, row ? badge(row.view.verdict, VERDICT_TONE[row.view.verdict]) : el("span", { className: "na", textContent: "–" })));
+  return { tr, make };
+}
+
+let pinsShown = "";
+const pinsKey = () => pinnedTrades().map((t) => `${t.id} ${t.status}`).join("|");
+
+function renderResults() {
+  const query = queryOf("overview-search");
+  const pins = pinnedTrades();
+  const pinned = new Set(pins.map((t) => t.symbol));
+  const rest = (displayed?.rows ?? []).filter((r) => !pinned.has(r.symbol) && matches(query, r));
+  resultRows = [
+    ...pins.filter((t) => matches(query, t)).map((t) => pinnedRow(t.id)),
+    ...rest.map((row) => ({ tr: buildRow(row, "compact"), make: liveCells(row) })),
+  ];
+  pinsShown = pinsKey();
+  $("rows").replaceChildren(...(resultRows.length ? resultRows.map((r) => r.tr)
+    : [emptyRow(8, query && (displayed?.rows.length || pins.length) ? "No stock matches this search." : emptyNote)]));
+}
+
 function tableMessage(text) {
-  rowEls.clear();
-  fullRowEls.clear();
-  $("rows").replaceChildren(el("tr", {}, el("td", { colSpan: 7, className: "empty", textContent: text })));
-  $("rows-full").replaceChildren(el("tr", {}, el("td", { colSpan: 15, className: "empty", textContent: text })));
+  emptyNote = text;
+  renderResults();
+}
+
+// ---- Developer -> Full Results: every kept scan, newest first ----
+
+const FULL_COLUMNS = 18;
+const FULL_STEP = 300;
+let fullLimit = FULL_STEP;
+let fullSeq = 0;
+
+async function loadFull() {
+  const seq = ++fullSeq;
+  const mode = modeNow();
+  const params = new URLSearchParams({ mode, limit: String(fullLimit), q: $("full-search").value.trim() });
+  if ($("full-date").value) params.set("day", $("full-date").value);
+  try {
+    const body = await api(`/api/log?${params}`);
+    if (seq !== fullSeq) return;
+    renderFull(body, mode);
+  } catch (err) {
+    if (seq !== fullSeq) return;
+    fullRows = [];
+    $("rows-full").replaceChildren(emptyRow(FULL_COLUMNS, err.message));
+  }
+}
+
+function renderFull(body, mode) {
+  const today = istDay(new Date());
+  const built = body.entries.map((entry) => {
+    // A stock's newest line of today stays live; the older lines keep the price of their scan.
+    const live = mode === "live" && entry.logged_latest && entry.logged_date === today;
+    const row = { ...entry, frozen: !live };
+    if (live) {
+      applyQuote(row);
+      if (!seenRows.has(row.symbol)) seenRows.set(row.symbol, row);
+    }
+    return { tr: buildRow(row, "full"), make: liveCells(row), row, live };
+  });
+  fullRows = built.filter((r) => r.live);
+  setText("result-meta-full", `${count(built.length)} of ${count(body.total)} ${plural(body.total, "entry", "entries")} from ${count(body.scans)} ${plural(body.scans, "scan", "scans")}`);
+  $("full-more").hidden = built.length >= body.total;
+  const filtered = $("full-search").value.trim() || $("full-date").value;
+  $("rows-full").replaceChildren(...(built.length ? built.map((r) => r.tr)
+    : [emptyRow(FULL_COLUMNS, filtered ? "No saved result matches these filters." : EMPTY_NO_SCAN)]));
+  if (pinnedTrades().length) renderResults(); // a pinned stock may have found its scan row
+}
+
+function resetFull() {
+  fullLimit = FULL_STEP;
+  loadFull();
 }
 
 function showResult(result) {
+  const another = displayed?.run_id !== result.run_id;
   displayed = result;
   scanTime = timeOf(result.as_of);
   setText("last-scan", `${fmtDateTime(result.finished_at)} · ${result.index} · ${result.mode}`);
   const meta = `${result.rows.length} ${plural(result.rows.length, "stock", "stocks")} · ${result.index} · as of ${fmtDateTime(result.as_of)}`;
   setText("result-meta", meta);
-  setText("result-meta-full", meta);
   const warnings = result.mode === "live" ? result.warnings : [];
   $("warnings").replaceChildren(...warnings.map((w) => el("li", { textContent: w })));
   $("warnings").hidden = warnings.length === 0;
@@ -558,31 +823,23 @@ function showResult(result) {
     setAgent("agent1", "done");
     setAgent("agent2", "done");
   }
-  if (result.rows.length === 0) {
-    tableMessage(EMPTY_NO_NEWS);
-  } else {
-    rowEls.clear();
-    fullRowEls.clear();
-    $("rows").replaceChildren(...result.rows.map((row) => {
-      const tr = buildRow(row, true);
-      rowEls.set(row.symbol, tr);
-      return tr;
-    }));
-    $("rows-full").replaceChildren(...result.rows.map((row) => {
-      const tr = buildRow(row);
-      fullRowEls.set(row.symbol, tr);
-      return tr;
-    }));
+  if (result.mode === "live") {
+    const today = istDay(new Date(scanTime)) === istDay(new Date());
+    for (const row of result.rows) {
+      applyQuote(row); // the page may already have a newer price than this refresh
+      if (today) seenRows.set(row.symbol, row);
+    }
   }
+  tableMessage(EMPTY_NO_NEWS);
   renderPicks();
   updateBanner();
+  if (another) loadScanLog();
 }
 
 function showEmpty() {
   displayed = null;
   setText("last-scan", "No scan yet");
   setText("result-meta", "");
-  setText("result-meta-full", "");
   $("warnings").hidden = true;
   setPanelCounts(null);
   if (!running) {
@@ -645,6 +902,7 @@ function attach(runId) {
     if (!result) return;
     latest[result.mode] = result;
     if (modeNow() === result.mode) showResult(result);
+    loadScanLog(); // the scan is now in the results log
     setAgent("agent1", "done");
     setAgent("agent2", "done");
   });
@@ -803,13 +1061,24 @@ function renderLiveStatus() {
 const PICK_ORDER = ["In buy zone", "Wait for pullback", "Below buy zone", "Setup failed", "Data incomplete", "Expired"];
 
 function renderPicks() {
-  const rows = (displayed?.rows ?? []).filter((r) => r.levels)
+  const query = queryOf("overview-search");
+  const pins = pinnedTrades().filter(isUnsettled);
+  const pinned = new Set(pins.map((t) => t.symbol));
+  const rows = (displayed?.rows ?? []).filter((r) => r.levels && !pinned.has(r.symbol) && matches(query, r))
     .sort((a, b) => PICK_ORDER.indexOf(a.buy_status) - PICK_ORDER.indexOf(b.buy_status));
-  if (rows.length === 0) {
-    const text = displayed ? "No stock has a buy setup right now." : EMPTY_NO_SCAN;
+  const kept = pins.filter((t) => matches(query, t));
+  if (rows.length + kept.length === 0) {
+    const text = query ? "No stock matches this search." : displayed ? "No stock has a buy setup right now." : EMPTY_NO_SCAN;
     $("live-rows").replaceChildren(el("tr", {}, el("td", { colSpan: 7, className: "empty", textContent: text })));
   } else {
-    $("live-rows").replaceChildren(...rows.map((r) => el("tr", {},
+    $("live-rows").replaceChildren(...kept.map((t) => el("tr", { className: "pinned" },
+      el("td", {}, el("strong", { textContent: t.symbol })),
+      el("td", {}, tradeBadge(t)),
+      el("td", { className: "num" }, priceCell(pinnedPrice(t))),
+      el("td", { className: "num", textContent: zoneOf(t.levels) }),
+      el("td", { className: "num", textContent: fmtNum(t.levels.target, 2) }),
+      el("td", { className: "num", textContent: fmtNum(t.levels.stop, 2) }),
+      el("td", { textContent: t.signal_summary }))), ...rows.map((r) => el("tr", {},
       el("td", {}, el("strong", { textContent: r.symbol })),
       el("td", {}, badge(r.buy_status, BUY_TONE[r.buy_status])),
       el("td", { className: "num" }, priceCell(r)),
@@ -826,33 +1095,60 @@ function renderPicks() {
 
 // ---- Price refresh ----
 
+const isUnsettled = (t) => t.status === "Waiting" || t.status === "Open";
+const istStamp = (iso) => new Date(iso).toLocaleString("sv-SE", { timeZone: "Asia/Kolkata" });
+const sameLevels = (a, b) => ["buy_low", "buy_high", "target", "stop"].every((k) => a?.[k] === b?.[k]);
+let nextPoll = 0;
+
+// Times are IST text in one format, so they compare as text. A price never goes back in time.
+function applyQuote(row) {
+  const quote = lastQuotes.get(row.symbol);
+  if (!quote || (row.price_time && quote.price_time < row.price_time)) return;
+  const { buy_status: status, levels, ...price } = quote;
+  Object.assign(row, price);
+  if (status && row.levels && sameLevels(row.levels, levels)) row.buy_status = status;
+}
+
+// Live prices for the paper trades, the stocks in Results and the live lines of Full Results.
 async function pollPrices() {
-  if (liveSource || priceBusy || running || !displayed || displayed.mode !== "live" || document.visibilityState !== "visible") return;
-  if (!displayed.rows.some((r) => r.levels)) return;
-  const shown = displayed;
+  if (priceBusy || running || modeNow() !== "live" || document.visibilityState !== "visible" || Date.now() < nextPoll) return;
+  const trades = tradesPayload?.mode === "live" ? tradesPayload.trades : [];
+  const shown = displayed?.mode === "live" ? displayed.rows : [];
+  const full = fullRows.map((r) => r.row);
+  const symbols = [...new Set([...pinnedTrades(), ...trades.filter(isUnsettled), ...shown, ...full].map((r) => r.symbol))].slice(0, MAX_QUOTES);
+  if (symbols.length === 0) return;
+  const runs = [...new Set([...(shown.length ? [displayed.run_id] : []), ...full.map(runOf)])].slice(0, MAX_RUNS);
   priceBusy = true;
   try {
-    const body = await api("/api/prices", { method: "POST", body: "{}" });
-    if (displayed !== shown) return;
-    for (const update of body.rows ?? []) {
-      const row = shown.rows.find((r) => r.symbol === update.symbol);
-      if (!row) continue;
-      row.price = update.price;
-      row.price_time = update.price_time;
-      row.buy_status = update.buy_status;
-      for (const [els, compact] of [[rowEls, true], [fullRowEls, false]]) {
-        const old = els.get(row.symbol);
-        if (!old) continue;
-        const fresh = buildRow(row, compact);
-        old.replaceWith(fresh);
-        els.set(row.symbol, fresh);
-      }
+    const body = await api("/api/quotes", { method: "POST", body: JSON.stringify({ symbols, run_ids: runs }) });
+    if (modeNow() !== "live") return;
+    nextPoll = body.market_open ? 0 : Date.now() + CLOSED_POLL_MS;
+    for (const [symbol, quote] of Object.entries(body.quotes)) {
+      const before = lastQuotes.get(symbol);
+      if (!before || before.price_time <= quote.price_time) lastQuotes.set(symbol, quote);
     }
-    renderPicks();
+    for (const row of [...(displayed?.mode === "live" ? displayed.rows : []), ...fullRows.map((r) => r.row)]) applyQuote(row);
+    applyQuotesToTrades();
+    renderAll();
   } catch {
-    /* keep the last prices shown; the next tick retries */
+    /* keep the last prices shown, with their age; the next tick retries */
   } finally {
     priceBusy = false;
+    refreshCells(["price", "buy"]);
+    renderPicks();
+  }
+}
+
+// Display only: entries and exits are booked by the server from its own checks.
+function applyQuotesToTrades() {
+  if (tradesPayload?.mode !== "live") return;
+  for (const trade of tradesPayload.trades) {
+    const quote = lastQuotes.get(trade.symbol);
+    const at = quote && priceDate(quote);
+    if (!at || !isUnsettled(trade) || at < new Date(timeOf(trade.scanned_at))) continue;
+    if (trade.last_seen && at <= new Date(timeOf(trade.last_seen))) continue;
+    trade.last_price = quote.price;
+    trade.last_seen = `${quote.price_time.replace(" ", "T")}+05:30`; // IST, as the server writes it
   }
 }
 
@@ -866,12 +1162,16 @@ async function loadTrades() {
     if (seq !== tradesSeq) return;
     tradesPayload = body;
     tradesError = null;
+    applyQuotesToTrades();
   } catch (err) {
     if (seq !== tradesSeq) return;
     tradesPayload = null;
     tradesError = err.status === 404 ? "Trade history is not available on this server yet." : err.message;
   }
   renderAll();
+  if (pinsKey() !== pinsShown) renderResults(); // rebuilt only when needed: a button may be in use
+  refreshCells(["trade"]);
+  renderPicks();
 }
 
 async function refreshTradesToday() {
@@ -1182,12 +1482,16 @@ function renderToday() {
     chip("Open", counts.open),
     chip("Closed", counts.closed));
 
+  const query = queryOf("overview-search");
+  const listed = todays.filter((t) => matches(query, t));
   const tbody = $("today-rows");
-  if (todays.length === 0) {
+  if (todays.length > 0 && listed.length === 0) {
+    tbody.replaceChildren(emptyRow(6, "No paper trade matches this search."));
+  } else if (todays.length === 0) {
     tbody.replaceChildren(el("tr", {}, el("td", { colSpan: 6, className: "empty",
       textContent: tradesError ? "Trade history is not available right now." : "No paper trades for the latest scan yet." })));
   } else {
-    tbody.replaceChildren(...todays.map((t) => {
+    tbody.replaceChildren(...listed.map((t) => {
       const pnl = CLOSED.has(t.status) ? pnlOf(t) : null;
       return el("tr", {},
         el("td", {}, el("strong", { textContent: t.symbol }), el("small", { className: "sub", textContent: t.name })),
@@ -1282,7 +1586,7 @@ function renderLogs() {
     let text = "No paper trades match these filters.";
     if (tradesError) text = "Trade history is not available right now.";
     else if (!tradesPayload) text = "Loading…";
-    else if (all.length === 0) text = modeNow() === "mock" ? "No sample paper trades yet." : "No paper trades yet. Each live scan's buy setups are logged here.";
+    else if (all.length === 0) text = modeNow() === "mock" ? "No sample paper trades yet." : "No paper trades yet. Press Start paper trade on a buy setup and it is logged here.";
     tbody.replaceChildren(emptyRow(14, text));
     return;
   }
@@ -1309,7 +1613,111 @@ function setLogsDate(ymd) {
   renderLogs();
 }
 
+// ---- Logs tab: saved scans, by date ----
+
+let scanLog = null;          // { mode, scans: [...] } from /api/results
+let scanLogDate = "";        // YYYY-MM-DD shown
+let scanLogId = "";          // the scan shown
+const scanLogCache = new Map();
+
+async function loadScanLog() {
+  const mode = modeNow();
+  try {
+    const body = await api(`/api/results?mode=${mode}`);
+    scanLog = { mode, scans: body.scans ?? [], error: null };
+  } catch (err) {
+    scanLog = { mode, scans: [], error: err.message };
+  }
+  renderScanLog();
+  const days = [...new Set(scanLog.scans.map((s) => s.date))];
+  const chosen = $("full-date").value;
+  $("full-date").replaceChildren(el("option", { value: "", textContent: "All dates" }), ...days.map((d) => el("option", { value: d, textContent: dayLabel(d) })));
+  $("full-date").value = days.includes(chosen) ? chosen : "";
+  loadFull();
+}
+
+const LOG_COLUMNS = 13;
+const ALL_SCANS = "all"; // the day's scans merged, without repeats
+
+async function renderScanLog() {
+  const tbody = $("scanlog-rows");
+  if (!scanLog || scanLog.mode !== modeNow()) {
+    tbody.replaceChildren(emptyRow(LOG_COLUMNS, "Loading…"));
+    return;
+  }
+  const scans = scanLog.scans;
+  const dates = [...new Set(scans.map((s) => s.date))]; // newest first, as sent
+  if (!dates.includes(scanLogDate)) scanLogDate = dates[0] ?? "";
+  $("scanlog-date").replaceChildren(...dates.map((d) => el("option", { value: d, textContent: dayLabel(d) })));
+  $("scanlog-date").value = scanLogDate;
+  const cal = $("scanlog-cal");
+  cal.min = dates.length ? dates[dates.length - 1] : "";
+  cal.max = dates[0] ?? "";
+  cal.value = scanLogDate;
+
+  const ofDay = scans.filter((s) => s.date === scanLogDate);
+  if (!ofDay.some((s) => s.id === scanLogId)) scanLogId = ofDay.length ? ALL_SCANS : "";
+  const all = ofDay.length ? [el("option", { value: ALL_SCANS, textContent: `All ${count(ofDay.length)} ${plural(ofDay.length, "scan", "scans")}, no repeats` })] : [];
+  $("scanlog-scan").replaceChildren(...all, ...ofDay.map((s) => el("option", { value: s.id,
+    textContent: `${s.time.slice(0, 5)} · ${s.index}${s.automatic ? " (automatic)" : ""} · ${count(s.rows)} ${plural(s.rows, "stock", "stocks")} · ${count(s.setups)} ${plural(s.setups, "setup", "setups")}` })));
+  $("scanlog-scan").value = scanLogId;
+  setText("scanlog-count", `${count(scans.length)} saved ${plural(scans.length, "scan", "scans")} on ${count(dates.length)} ${plural(dates.length, "day", "days")}`);
+
+  if (scanLog.error) return tbody.replaceChildren(emptyRow(LOG_COLUMNS, `Saved scans are not available: ${scanLog.error}`));
+  if (!scanLogId) return tbody.replaceChildren(emptyRow(LOG_COLUMNS, "No saved scans yet. Each scan you start is kept here."));
+  const id = scanLogId;
+  if (id === ALL_SCANS) return renderDayLog(scanLogDate, scanLog.mode);
+  let result = scanLogCache.get(id);
+  if (!result) {
+    tbody.replaceChildren(emptyRow(LOG_COLUMNS, "Loading…"));
+    try {
+      result = await api(`/api/results/${encodeURIComponent(id)}`);
+    } catch (err) {
+      if (scanLogId === id) tbody.replaceChildren(emptyRow(LOG_COLUMNS, err.message));
+      return;
+    }
+    scanLogCache.set(id, result);
+  }
+  if (scanLogId !== id) return; // another scan was chosen meanwhile
+  const rows = result.rows ?? [];
+  if (rows.length === 0) return tbody.replaceChildren(emptyRow(LOG_COLUMNS, "This scan found no stock with material news."));
+  const meta = ofDay.find((s) => s.id === id);
+  tbody.replaceChildren(...rows.map((row) => buildRow({ ...row, frozen: true, logged_date: meta.date, logged_time: meta.time, logged_index: meta.index, logged_automatic: meta.automatic }, "log")));
+}
+
+// The day's scans as one log: a stock again only when its price, status, signal or levels changed.
+async function renderDayLog(day, mode) {
+  const tbody = $("scanlog-rows");
+  const current = () => scanLogId === ALL_SCANS && scanLogDate === day && modeNow() === mode;
+  try {
+    const body = await api(`/api/log?mode=${mode}&day=${day}&limit=5000`);
+    if (!current()) return;
+    const n = body.total;
+    setText("scanlog-count", `${count(n)} ${plural(n, "entry", "entries")} from ${count(body.scans)} ${plural(body.scans, "scan", "scans")} · ${count(body.repeats)} unchanged ${plural(body.repeats, "repeat", "repeats")} left out`);
+    if (n === 0) return tbody.replaceChildren(emptyRow(LOG_COLUMNS, "These scans found no stock with material news."));
+    tbody.replaceChildren(...body.entries.map((row) => buildRow({ ...row, frozen: true }, "log")));
+  } catch (err) {
+    if (current()) tbody.replaceChildren(emptyRow(LOG_COLUMNS, err.message));
+  }
+}
+
+function setScanLogDate(ymd) {
+  scanLogDate = /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? ymd : "";
+  scanLogId = "";
+  renderScanLog();
+}
+
 function wireLogs() {
+  $("scanlog-date").addEventListener("change", (e) => setScanLogDate(e.target.value));
+  $("scanlog-cal").addEventListener("change", (e) => setScanLogDate(e.target.value));
+  $("scanlog-scan").addEventListener("change", (e) => { scanLogId = e.target.value; renderScanLog(); });
+  $("tab-logs").addEventListener("click", loadScanLog);
+  $("full-search").addEventListener("input", later(resetFull, 250));
+  $("full-date").addEventListener("change", resetFull);
+  $("full-more").addEventListener("click", () => { fullLimit += FULL_STEP; loadFull(); });
+  $("overview-search").addEventListener("input", () => { renderResults(); renderPicks(); renderToday(); });
+  $("mock").addEventListener("change", loadScanLog);
+  loadScanLog();
   $("logs-search").addEventListener("input", renderLogs);
   $("logs-date-select").addEventListener("change", (e) => setLogsDate(e.target.value));
   $("logs-date").addEventListener("change", (e) => setLogsDate(e.target.value));
@@ -1687,7 +2095,8 @@ async function init() {
     showLatest();
   }
   syncLive();
-  loadTrades();
+  await loadTrades();
+  pollPrices();
 }
 
 init();

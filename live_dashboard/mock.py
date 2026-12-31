@@ -148,7 +148,7 @@ def _filings(now: datetime) -> list[RawDocument]:
 def _history(symbol: str, today: date) -> list[dict[str, Any]]:
     """Seeded daily bars that end the day before ``today`` at the sample's last close."""
     last, drift, _ = _PRICES[symbol]
-    days = pd.bdate_range(end=today - timedelta(days=1), periods=190)
+    days = pd.bdate_range(end=today - timedelta(days=1), periods=260)
     rng = np.random.default_rng(sum(map(ord, symbol)))
     noise = rng.normal(0, 0.005, len(days))
     path = np.exp(np.cumsum(drift + noise - noise.mean()))
@@ -172,6 +172,8 @@ def _history(symbol: str, today: date) -> list[dict[str, Any]]:
 
 
 class MockTools:
+    replay = True  # sample prices are treated as live whatever the time of day
+
     def __init__(self, now: datetime, emit: Emit, delay: float) -> None:
         self._now, self._emit, self._delay = now, emit, delay
 

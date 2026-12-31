@@ -15,10 +15,10 @@ from finlab_quant.config import Settings
 from finlab_quant.market_calendar import IST, MarketCalendar
 from live_dashboard import server
 from live_dashboard.mcp_tools import Server, ToolError
-from live_dashboard.mock import mock_sources
+from live_dashboard.mock import MockTools, mock_sources
 from live_dashboard.mock_trades import mock_trades
 from live_dashboard.models import Emit, PaperTrade, ScanResult, TradeLevels
-from live_dashboard.pipeline import Mode, Sources, run_scan
+from live_dashboard.pipeline import Mode, Sources, keep_in_history, results_log, run_scan
 from live_dashboard.technicals import trade_levels
 from live_dashboard.trades import (
     CLOSED,
@@ -26,10 +26,11 @@ from live_dashboard.trades import (
     Session,
     Tracker,
     TradeBook,
+    TradeRefused,
     apply_price,
     close_trade,
     settle_past,
-    trades_from,
+    trade_from,
 )
 
 TODAY = date(2026, 12, 30)  # a Wednesday
@@ -94,22 +95,31 @@ def test_quantity_comes_from_the_risk_settings(settings: Settings) -> None:
 
 async def test_recording_rules(settings: Settings) -> None:
     result = await live_result(settings)
-    trades = trades_from(result)
     eligible = [r for r in result.rows if r.levels]
-    assert eligible
-    assert len(trades) == len(eligible) < len(result.rows)
+    assert 0 < len(eligible) < len(result.rows)
+    clicked = at("11:05")
+    trades = [trade_from(result, r.symbol, clicked) for r in eligible]
     first = trades[0]
     assert (first.id, first.status) == (f"2026-12-30:{first.symbol}", "Waiting")
-    assert first.scanned_at == result.finished_at
+    assert first.scanned_at == clicked  # earlier prices do not count
     assert first.quantity == first.levels.quantity > 0
-    assert trades_from(result.model_copy(update={"mode": "mock"})) == []
+
+    def refused(changed: ScanResult, symbol: str, when: datetime, why: str) -> None:
+        with pytest.raises(TradeRefused, match=why):
+            trade_from(changed, symbol, when)
+
+    plain = next(r.symbol for r in result.rows if r.levels is None)
+    refused(result, plain, clicked, "no buy setup")
+    refused(result, "NOPE", clicked, "not in the latest")
+    refused(result, first.symbol, clicked + timedelta(days=1), "only on the day")
+    refused(result.model_copy(update={"mode": "mock"}), first.symbol, clicked, "sample")
     empty = tuple(
         r.model_copy(update={"levels": r.levels.model_copy(update={"quantity": 0})})
         if r.levels
         else r
         for r in result.rows
     )
-    assert trades_from(result.model_copy(update={"rows": empty})) == []
+    refused(result.model_copy(update={"rows": empty}), first.symbol, clicked, "no buy setup")
 
     book = TradeBook(settings)
     assert await book.add(trades) == len(trades)
@@ -475,7 +485,16 @@ async def client(
     def sources(mode: Mode, now: datetime) -> Sources:
         return mock_sources(settings, now, delay=0)
 
-    app = server.create_app(settings, make_sources=sources, index_names=lambda _: ["Nifty 50"])
+    @asynccontextmanager
+    async def quote_tools() -> AsyncGenerator[MockTools]:
+        yield MockTools(at("11:00"), lambda *_a, **_k: None, 0)
+
+    app = server.create_app(
+        settings,
+        make_sources=sources,
+        index_names=lambda _: ["Nifty 50"],
+        quote_tools=quote_tools,
+    )
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://localhost:8000") as http:
         yield http
@@ -505,16 +524,104 @@ async def test_api_shape_for_live_and_mock(client: httpx.AsyncClient, settings: 
     assert not TradeBook(settings).path.exists()
 
 
-async def test_only_live_scans_are_recorded(client: httpx.AsyncClient, settings: Settings) -> None:
-    assert "paper trades" not in await scan(client, "mock")
-    assert not TradeBook(settings).path.exists()
-    # The same sample sources, run as a live scan.
-    events = await scan(client, "live")
+async def test_a_trade_starts_only_when_a_person_asks(
+    client: httpx.AsyncClient, settings: Settings
+) -> None:
+    assert "Start paper trade" not in await scan(client, "mock")
+    events = await scan(client, "live")  # the same sample sources, run as a live scan
+    assert "press Start paper trade" in events
+    assert not TradeBook(settings).path.exists()  # the scan itself starts nothing
+
+    shown = (await client.get("/api/state")).json()["latest"]["live"]
+    symbol = next(r["symbol"] for r in shown["rows"] if r["levels"])
+    ask = {"run_id": shown["run_id"], "symbol": symbol}
+    started = await client.post("/api/trades", json=ask)
+    assert (started.status_code, started.json()["status"]) == (201, "Waiting")
     live = (await client.get("/api/trades")).json()["trades"]
-    assert {t["mode"] for t in live} == {"live"}
-    assert f"{len(live)} buy setups will be followed as paper trades" in events
-    assert '"kind":"trade"' in events
+    assert [(t["symbol"], t["mode"]) for t in live] == [(symbol, "live")]
     state = (await client.get("/api/state")).json()
-    assert state["trades_today"] == {"waiting": len(live), "open": 0, "closed": 0}
-    assert {"running", "run_id", "run_mode", "indices", "latest", "live_ready"} <= set(state)
-    assert "paper trades" not in await scan(client, "live")  # already followed today
+    assert state["trades_today"] == {"waiting": 1, "open": 0, "closed": 0}
+
+    again = await client.post("/api/trades", json=ask)
+    assert again.status_code == 409
+    assert "already followed" in again.json()["error"]
+    old = await client.post("/api/trades", json={**ask, "run_id": "gone"})
+    assert old.status_code == 409
+    assert "no longer available" in old.json()["error"]
+    elsewhere = await client.post("/api/trades", json=ask, headers={"origin": "http://evil.test"})
+    assert elsewhere.status_code == 403
+    assert len(TradeBook(settings).load()) == 1
+
+
+async def test_no_trade_starts_after_the_close(
+    client: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await scan(client, "live")
+    shown = (await client.get("/api/state")).json()["latest"]["live"]
+    symbol = next(r["symbol"] for r in shown["rows"] if r["levels"])
+    monkeypatch.setattr(server, "now_ist", lambda: at("15:31"))
+    late = await client.post("/api/trades", json={"run_id": shown["run_id"], "symbol": symbol})
+    assert late.status_code == 409
+    assert "closed for the day" in late.json()["error"]
+    assert not TradeBook(settings).path.exists()
+
+
+async def test_quotes_for_every_stock_on_the_page(client: httpx.AsyncClient) -> None:
+    await scan(client, "live")
+    shown = (await client.get("/api/state")).json()["latest"]["live"]
+    symbols = [r["symbol"] for r in shown["rows"]]
+    ask = {"symbols": [*symbols, "NOPE"], "run_ids": ["gone", shown["run_id"]]}
+    body = (await client.post("/api/quotes", json=ask)).json()
+    assert set(body["quotes"]) == set(symbols)
+    assert set(body["errors"]) == {"NOPE"}
+    assert body["market_open"] is True
+    setups = {r["symbol"] for r in shown["rows"] if r["levels"]}
+    assert {s for s, q in body["quotes"].items() if "buy_status" in q} == setups
+    assert (await client.post("/api/quotes", json={"symbols": []})).status_code == 422
+
+
+async def test_the_day_log_adds_only_new_or_changed_stocks(settings: Settings) -> None:
+    first = await live_result(settings)
+    keep_in_history(first, settings)
+    moved, *others = first.rows
+    assert moved.price is not None
+    changed = moved.model_copy(update={"price": moved.price + 1})
+    # The second scan finds one stock at a new price; its new price time alone is no change.
+    same = [r.model_copy(update={"price_time": "2026-12-30 11:29:00"}) for r in others]
+    later = {"as_of": at("11:30"), "run_id": "r2", "index": "Nifty 500"}
+    keep_in_history(first.model_copy(update={**later, "rows": (changed, *same)}), settings)
+
+    log = results_log(settings, "live", TODAY)
+    assert (log["scans"], log["repeats"]) == (2, len(others))
+    assert log["total"] == len(log["entries"]) == len(first.rows) + 1
+    newest, *before = log["entries"]
+    assert (newest["symbol"], newest["price"]) == (moved.symbol, moved.price + 1)
+    assert (newest["logged_change"], newest["logged_index"]) == ("Changed", "Nifty 500")
+    assert (newest["logged_date"], newest["logged_time"]) == ("2026-12-30", "11:30:00")
+    old = next(e for e in before if e["symbol"] == moved.symbol)
+    assert (old["logged_change"], old["logged_latest"], newest["logged_latest"]) == (
+        "New", False, True)  # fmt: skip
+    found = results_log(settings, "live", query=f" {moved.symbol.lower()} ", limit=1)
+    assert (found["total"], len(found["entries"])) == (2, 1)
+    yesterday = results_log(settings, "live", TODAY - timedelta(days=1))
+    assert yesterday["entries"] == []
+
+
+async def test_an_automatic_scan_is_kept_only_when_it_adds_something(settings: Settings) -> None:
+    first = await live_result(settings)
+    keep_in_history(first, settings)
+    row, *others = first.rows
+    assert row.price is not None
+
+    def automatic(clock: str, **change: Any) -> None:
+        rows = (row.model_copy(update=change), *others)
+        update = {"as_of": at(clock), "run_id": clock, "automatic": True, "rows": rows}
+        keep_in_history(first.model_copy(update=update), settings)
+
+    automatic("11:30", price=row.price + 1)  # a moved price alone
+    assert results_log(settings, "live")["scans"] == 1
+    automatic("11:35", buy_status="Expired")
+    log = results_log(settings, "live")
+    assert (log["scans"], log["total"]) == (2, len(first.rows) + 1)
+    assert (log["entries"][0]["symbol"], log["entries"][0]["logged_automatic"]) == (
+        row.symbol, True)  # fmt: skip

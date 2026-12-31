@@ -6,17 +6,18 @@ import asyncio
 import json
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from mcp import Client
 from mcp.server import MCPServer
 
 from finlab_quant.config import Settings
 from finlab_quant.market_calendar import IST
-from live_dashboard import mcp_tools
+from live_dashboard import mcp_tools, screener
 from live_dashboard.fundamentals import judge, read_fundamentals
 from live_dashboard.mcp_tools import Server, ToolError, open_tools
 from live_dashboard.models import (
@@ -24,11 +25,16 @@ from live_dashboard.models import (
     Fundamentals,
     ScanRow,
     SourceRef,
+    Technicals,
     TrackedStock,
     TradeLevels,
 )
-from live_dashboard.screener import live_quote, refresh_status, run_agent2
+from live_dashboard.quotes import cross_check, live_quote
+from live_dashboard.screener import refresh_status, run_agent2
 from live_dashboard.technicals import (
+    _momentum,
+    _volume_balance,
+    below_long_average,
     buy_status,
     daily_bars,
     read_technicals,
@@ -124,7 +130,7 @@ class FakeTools:
             stock = {
                 "symbol": arguments["symbol"],
                 "lastTradedPrice": self.price,
-                "latestTimestamp": "2026-12-30 11:19:31",
+                "latestTimestamp": "2026-12-30 11:28:31",
             }
             return {"stock": stock}
         if tool == "get_index_valuation":
@@ -223,6 +229,124 @@ async def test_technicals_and_levels(sector: str) -> None:
     assert levels.stop < levels.buy_low < technicals.last_close < levels.buy_high < levels.target
 
 
+async def test_the_200_day_average_volume_and_momentum_join_the_signals() -> None:
+    bars = await daily_bars(FakeTools(history(sessions=260)), "INFY", NOW)
+    technicals = read_technicals(bars, "Information Technology")
+    closes = bars["close"].to_numpy()
+    assert technicals.values["SMA_200"] == pytest.approx(closes[-200:].mean())
+    assert technicals.values["MOMENTUM_63"] == pytest.approx(closes[-1] / closes[-64] - 1)
+    assert "VOLUME_BALANCE_20" in technicals.values
+    assert "above the 200-day average" in technicals.summary
+    assert "3-month return +" in technicals.summary
+    assert technicals.strength is not None
+    assert technicals.strength.total == 7  # the sector's four, plus the three checks
+    assert not below_long_average(technicals)
+
+
+async def test_without_200_sessions_there_is_no_long_average() -> None:
+    technicals = read_technicals(await daily_bars(FakeTools(), "INFY", NOW), None)
+    assert "SMA_200" not in technicals.values
+    assert "no 200-day average: under 200 sessions" in technicals.summary
+    assert technicals.strength is not None
+    assert technicals.strength.total == 6
+    assert not below_long_average(technicals)
+
+
+def test_volume_counts_for_the_side_it_traded_on() -> None:
+    close = np.array([100.0 + n for n in range(21)])
+    heavy_up = np.ones(21)
+    assert _volume_balance(close, heavy_up).signal == pytest.approx(1.0)
+    falling = close[::-1].copy()
+    assert _volume_balance(falling, heavy_up).signal == pytest.approx(-1.0)
+    mixed = np.array([100.0, *([101.0, 100.0] * 10)])
+    volume = np.array([1.0, *([3.0, 1.0] * 10)])  # rises on three times the volume of falls
+    assert _volume_balance(mixed, volume).values["VOLUME_BALANCE_20"] == pytest.approx(0.5)
+
+
+def test_momentum_is_the_three_month_return() -> None:
+    close = np.array([100.0] * 10 + [100.0 + n * 0.1 for n in range(64)])
+    reading = _momentum(close)
+    assert reading.values["MOMENTUM_63"] == pytest.approx(close[-1] / close[-64] - 1)
+    assert reading.signal == pytest.approx(reading.values["MOMENTUM_63"] / 0.15)
+    assert _momentum(np.array([100.0] * 10 + [130.0] * 64 + [200.0])).signal == 1.0
+
+
+async def test_a_close_below_the_200_day_average_gets_no_buy_setup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    below = Technicals(
+        trend="Bullish",
+        score=0.6,
+        summary="Bullish: 2.0% below the 200-day average",
+        atr=2.0,
+        last_close=98.0,
+        last_session=str(TODAY - timedelta(days=1)),
+        values={"SMA_200": 100.0},
+    )
+    monkeypatch.setattr(screener, "read_technicals", lambda *_: below)
+    result = await row(FakeTools(price=98.0))
+    assert result.buy_status == "No buy setup"
+    assert result.levels is None
+    above = below.model_copy(update={"values": {"SMA_200": 90.0}})
+    monkeypatch.setattr(screener, "read_technicals", lambda *_: above)
+    assert (await row(FakeTools(price=98.0))).levels is not None
+
+
+def results(row: ScanRow) -> dict[str, str]:
+    return {c.name: c.result for c in row.setup_checks}
+
+
+async def test_a_setup_lists_every_check_it_passed() -> None:
+    result = await row(FakeTools())
+    assert result.levels is not None
+    assert results(result) == {
+        "News": "Passed",
+        "Fundamentals": "Passed",
+        "Technicals": "Passed",
+        "200-day average": "Not checked",  # the fake history has 130 sessions
+        "Price levels": "Passed",
+    }
+    assert result.setup_checks[0].detail == "Positive catalyst"
+    assert result.setup_checks[3].detail == "under 200 sessions of history"
+
+
+async def test_no_buy_setup_says_which_checks_failed() -> None:
+    result = await row(FakeTools(ratios={**RATIOS, "roce": 3.0, "roe": 4.0}), signal="Negative")
+    assert result.buy_status == "No buy setup"
+    checks = results(result)
+    assert (checks["News"], checks["Fundamentals"], checks["Technicals"]) == (
+        "Failed",
+        "Failed",
+        "Passed",
+    )
+    assert result.setup_checks[-1].detail == "a check above failed"
+    assert checks["Price levels"] == "Not checked"
+
+
+async def test_missing_data_is_not_checked_rather_than_failed() -> None:
+    result = await row(FakeTools(down=("history", "tickertape")))
+    assert result.buy_status == "Data incomplete"
+    checks = results(result)
+    assert "Failed" not in checks.values()
+    assert checks["Technicals"] == checks["Price levels"] == "Not checked"
+
+
+async def test_the_200_day_check_fails_with_its_gap(monkeypatch: pytest.MonkeyPatch) -> None:
+    below = Technicals(
+        trend="Bullish",
+        score=0.6,
+        summary="Bullish",
+        atr=2.0,
+        last_close=98.0,
+        last_session=str(TODAY - timedelta(days=1)),
+        values={"SMA_200": 100.0},
+    )
+    monkeypatch.setattr(screener, "read_technicals", lambda *_: below)
+    result = await row(FakeTools(price=98.0))
+    check = next(c for c in result.setup_checks if c.name == "200-day average")
+    assert (check.result, check.detail) == ("Failed", "close 2.0% below it")
+
+
 def test_no_levels_when_the_stop_would_not_be_positive() -> None:
     assert trade_levels(10.0, 20.0, settings()) is None
 
@@ -303,7 +427,7 @@ async def test_a_good_stock_gets_levels() -> None:
     assert result.view.verdict == "Good"
     assert result.levels is not None
     assert result.price == 138.0
-    assert result.price_time == "2026-12-30 11:19:31"
+    assert result.price_time == "2026-12-30 11:28:31"
     assert result.sector_index == "Nifty IT"
     assert result.buy_status == buy_status(138.0, result.levels)
     assert result.why.startswith("Good: Profit rose 20%.")
@@ -464,11 +588,22 @@ async def test_timeout_is_retried_once(
 
 
 class QuoteTools:
-    """NSE live and Tickertape, either of which can be switched off."""
+    """NSE live and Tickertape, either of which can be switched off, with quotes of set times."""
 
-    def __init__(self, *, live: bool, tickertape: bool, live_fails: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        live: bool,
+        tickertape: bool,
+        live_fails: bool = False,
+        nse_stamp: str = "2026-12-30 11:28:31",
+        tickertape_at: str = "2026-12-30T05:57:00.000Z",  # 11:27 IST
+        tickertape_price: float = 1503.0,
+    ) -> None:
         self.on = {"live": live, "tickertape": tickertape, "history": False}
         self.live_fails = live_fails
+        self.nse_stamp, self.tickertape_at = nse_stamp, tickertape_at
+        self.tickertape_price = tickertape_price
         self.calls: list[str] = []
 
     def available(self, server: Server) -> bool:
@@ -479,37 +614,101 @@ class QuoteTools:
         if tool == "cm_get_stock_quote":
             if self.live_fails:
                 raise ToolError("timed out")
-            stamp = "2026-12-30 11:19:31"
-            return {
-                "stock": {
-                    "symbol": arguments["symbol"],
-                    "lastTradedPrice": 1500.0,
-                    "latestTimestamp": stamp,
-                }
-            }
+            stock = {"symbol": arguments["symbol"], "lastTradedPrice": 1500.0}
+            return {"stock": {**stock, "latestTimestamp": self.nse_stamp}}
         if tool == "in_resolve_sid_read":
             return {"text": "id:TCS|isin:INE467B01029|nseTicker:TCS|name:TCS"}
         if tool == "in_stock_overview_read":
             assert arguments == {"sids": ["TCS"]}
-            return {"quotes": [{"sid": "TCS", "price": 3288.5, "date": "2026-12-30T10:28:28.000Z"}]}
+            quote = {"sid": "TCS", "price": self.tickertape_price, "date": self.tickertape_at}
+            return {"quotes": [quote]}
         raise AssertionError(tool)
 
 
 async def test_nse_gives_the_live_price_when_connected() -> None:
     tools = QuoteTools(live=True, tickertape=True)
-    assert await live_quote(tools, "TCS") == (1500.0, "2026-12-30 11:19:31")
+    quote = await live_quote(tools, "TCS", NOW)
+    assert (quote.price, quote.stamp, quote.source, quote.market_open) == (
+        1500.0,
+        "2026-12-30 11:28:31",
+        "NSE",
+        True,
+    )
+    assert quote.fields(NOW)["price_age_seconds"] == 89
     assert "in_stock_overview_read" not in tools.calls
 
 
 @pytest.mark.parametrize("live", [False, True])
 async def test_tickertape_gives_the_price_without_nse(live: bool) -> None:
-    tools = QuoteTools(live=live, tickertape=True, live_fails=live)
-    assert await live_quote(tools, "TCS") == (3288.5, "2026-12-30 15:58:28")  # IST
+    quote = await live_quote(QuoteTools(live=live, tickertape=True, live_fails=live), "TCS", NOW)
+    assert (quote.price, quote.stamp, quote.source) == (1503.0, "2026-12-30 11:27:00", "Tickertape")
+
+
+@pytest.mark.parametrize(
+    ("stamp", "why"),
+    [
+        ("2026-12-30 11:19:31", "10 min old"),  # older than five minutes in market hours
+        ("2026-12-29 15:29:59", "from 29 Dec, not today"),  # yesterday's last trade
+        ("2026-12-30 11:45:00", "ahead of the clock"),
+    ],
+)
+async def test_a_stale_nse_quote_falls_back_to_tickertape(stamp: str, why: str) -> None:
+    quote = await live_quote(QuoteTools(live=True, tickertape=True, nse_stamp=stamp), "TCS", NOW)
+    assert quote.source == "Tickertape"
+    with pytest.raises(ToolError, match=why):
+        await live_quote(QuoteTools(live=True, tickertape=False, nse_stamp=stamp), "TCS", NOW)
+
+
+async def test_with_both_quotes_stale_there_is_no_price() -> None:
+    tools = QuoteTools(
+        live=True,
+        tickertape=True,
+        nse_stamp="2026-12-29 15:29:59",
+        tickertape_at="2026-12-29T09:59:59.000Z",
+    )
+    with pytest.raises(ToolError, match=r"NSE: .*; Tickertape: .*not today"):
+        await live_quote(tools, "TCS", NOW)
+
+
+async def test_after_the_close_the_last_trade_is_used_and_labelled() -> None:
+    evening = NOW.replace(hour=19)
+    tools = QuoteTools(live=True, tickertape=False, nse_stamp="2026-12-30 15:29:59")
+    quote = await live_quote(tools, "TCS", evening)
+    assert not quote.market_open
+    assert quote.fields(evening)["market_closed"] is True
+    old = QuoteTools(live=True, tickertape=False, nse_stamp="2026-12-20 15:29:59")
+    with pytest.raises(ToolError, match="from 20 Dec"):
+        await live_quote(old, "TCS", evening)
+
+
+async def test_a_closed_market_gives_no_live_buy_status() -> None:
+    evening = NOW.replace(hour=19)
+    tools = FakeTools()
+    result = await run_agent2(stock(), catalyst(), tools, settings(), evening, Log())
+    assert result.levels is not None
+    assert (result.buy_status, result.market_closed) == ("Market closed", True)
+    assert result.price_source == "NSE"
+
+
+async def test_sources_that_disagree_by_over_1_percent_are_noted() -> None:
+    near = QuoteTools(live=True, tickertape=True, tickertape_price=1505.0)
+    assert await cross_check(near, "TCS", await live_quote(near, "TCS", NOW), NOW) is None
+    far = QuoteTools(live=True, tickertape=True, tickertape_price=1530.0)
+    note = await cross_check(far, "TCS", await live_quote(far, "TCS", NOW), NOW)
+    assert note == "Tickertape shows ₹1,530.00, 2.0% above"
+
+
+async def test_a_failed_re_price_says_so() -> None:
+    result = await row(FakeTools())
+    down = await refresh_status(result, FakeTools(down=("live", "tickertape")), NOW, TODAY)
+    assert down.price == result.price
+    assert down.price_note is not None
+    assert down.price_note.startswith("re-price failed at 11:30")
 
 
 async def test_no_price_server_is_an_error() -> None:
     with pytest.raises(ToolError, match="neither"):
-        await live_quote(QuoteTools(live=False, tickertape=False), "TCS")
+        await live_quote(QuoteTools(live=False, tickertape=False), "TCS", NOW)
 
 
 # ----------------------------------------------------------------------------- Tickertape history
@@ -542,6 +741,39 @@ async def test_nse_history_is_preferred_when_connected() -> None:
     assert "in_stock_chart_read" not in {tool for tool, _ in tools.calls}
     assert result.technicals is not None
     assert "Tickertape" not in result.technicals.summary
+
+
+async def test_tickertape_closes_before_its_latest_200_are_asked_for_by_range() -> None:
+    rows = history(sessions=300)
+    tools = FakeTools(rows, down=("history",))
+
+    async def capped(server: Server, tool: str, arguments: dict[str, Any]) -> Any:
+        if tool != "in_stock_chart_read":
+            return await FakeTools.call(tools, server, tool, arguments)
+        tools.calls.append((tool, arguments))
+        asked = arguments["historical"]
+        if "start" in asked:
+            start, end = (datetime.fromtimestamp(asked[k] / 1000, UTC) for k in ("start", "end"))
+            chosen = [
+                r for r in rows if start.date() <= date.fromisoformat(r["date"]) <= end.date()
+            ]
+            hourly = [f"{chosen[0]['date']}T05:00:00.000Z,1.0,1"]  # an hourly point, not a close
+        else:
+            chosen, hourly = rows[-200:], []
+        lines = [f"{r['date']}T00:00:00.000Z,{r['close']},{r['volume']}" for r in chosen]
+        return [{"sid": "INFY", "points": "\n".join(["ts,lp,v", *lines, *hourly])}]
+
+    tools.call = capped  # type: ignore[method-assign]
+    bars = await daily_bars(tools, "INFY", NOW)
+    charts = [a["historical"] for tool, a in tools.calls if tool == "in_stock_chart_read"]
+    assert len(charts) == 2
+    assert "duration" in charts[0]
+    assert {"start", "end"} <= charts[1].keys()
+    assert len(bars) > 200
+    assert bars.index.is_unique
+    assert bars["close"].min() > 1.0  # the hourly point was left out
+    technicals = read_technicals(bars, None)
+    assert "SMA_200" in technicals.values
 
 
 async def test_malformed_tickertape_history_is_refused() -> None:

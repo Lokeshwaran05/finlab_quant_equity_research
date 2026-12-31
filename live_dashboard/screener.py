@@ -10,7 +10,7 @@ from typing import TypeVar
 
 from finlab_quant.config import Settings
 from finlab_quant.indicators import InsufficientDataError
-from finlab_quant.market_calendar import IST
+from finlab_quant.market_calendar import IST, MarketCalendar
 
 from .fundamentals import judge, read_fundamentals
 from .mcp_tools import ToolError, Tools
@@ -23,12 +23,19 @@ from .models import (
     FundamentalView,
     Quality,
     ScanRow,
+    SetupCheck,
     Technicals,
     TrackedStock,
     TradeLevels,
 )
-from .technicals import buy_status, daily_bars, read_technicals, trade_levels
-from .tickertape import tickertape_quote
+from .quotes import Quote, cross_check, live_quote
+from .technicals import (
+    below_long_average,
+    buy_status,
+    daily_bars,
+    read_technicals,
+    trade_levels,
+)
 
 T = TypeVar("T")
 
@@ -59,34 +66,6 @@ SECTOR_INDEX = {
     "Services": "Nifty Commercial & Transport Services",
     "Telecommunication": "Nifty Telecommunications",
 }
-
-
-async def live_quote(tools: Tools, symbol: str) -> tuple[float, str | None]:
-    """Last traded price and its IST time, from NSE, else from Tickertape. Yesterday's close is
-    never substituted."""
-    if tools.available("live"):
-        try:
-            return await _nse_quote(tools, symbol)
-        except ToolError:
-            if not tools.available("tickertape"):
-                raise
-    if tools.available("tickertape"):
-        price, stamp = await tickertape_quote(tools, symbol)
-        return price, stamp
-    raise ToolError("neither the live MCP server nor Tickertape is connected")
-
-
-async def _nse_quote(tools: Tools, symbol: str) -> tuple[float, str | None]:
-    reply = await tools.call("live", "cm_get_stock_quote", {"symbol": symbol})
-    try:
-        stock = reply["stock"]
-        price = float(stock["lastTradedPrice"])
-        if stock["symbol"] != symbol or not (math.isfinite(price) and price > 0):
-            raise ToolError("the quote has no usable price")
-        stamp = stock.get("latestTimestamp")
-    except (KeyError, TypeError, ValueError, AttributeError):
-        raise ToolError("the quote is malformed") from None
-    return price, str(stamp) if stamp else None
 
 
 async def _sector_pe(tools: Tools, index: str, as_of: datetime) -> float:
@@ -187,7 +166,7 @@ async def run_agent2(
     # Without the history server, Tickertape's sector average stands in for the index P/E.
     nse_valuation = tools.available("history") or not tools.available("tickertape")
     quote, technicals, fundamentals, sector_pe = await asyncio.gather(
-        _attempt(live_quote(tools, symbol), "live price", symbol, emit),
+        _attempt(live_quote(tools, symbol, as_of, _calendar(settings)), "live price", symbol, emit),
         _attempt(_technicals(tools, stock, as_of), "technicals", symbol, emit),
         _attempt(read_fundamentals(tools, symbol, settings), "fundamentals", symbol, emit),
         _attempt(_sector_pe(tools, index, as_of), "sector P/E", symbol, emit)
@@ -203,20 +182,23 @@ async def run_agent2(
         if sector_pe is None:
             emit("agent2", f"{symbol}: no sector P/E: Tickertape gave none", level="warning")
     view = judge(stock.kind, fundamentals, sector_pe)
-    price, price_time = quote or (None, None)
+    price = quote.price if quote else None
+    note = await cross_check(tools, symbol, quote, as_of) if quote else None
+    if note:
+        emit("agent2", f"{symbol}: prices disagree: {note}", level="warning")
 
     levels: TradeLevels | None = None
     status: BuyStatus = "No buy setup"
-    ruled_out = (
-        catalyst.signal == "Negative"
-        or view.verdict in ("Weak", "Mixed")
-        or (technicals is not None and technicals.trend != "Bullish")
-    )
-    if not ruled_out:
-        if view.verdict == "Incomplete" or price is None or technicals is None:
+    checks = _setup_checks(catalyst, view, technicals)
+    failed = [c.name for c in checks if c.result == "Failed"]
+    if failed:
+        emit("agent2", f"{symbol}: no buy setup: failed {', '.join(failed)}")
+    else:
+        if view.verdict == "Incomplete" or quote is None or technicals is None:
             status = "Data incomplete"
         elif levels := trade_levels(technicals.last_close, technicals.atr, settings):
-            status = buy_status(price, levels)
+            status = buy_status_for(quote, levels)
+    checks.append(_levels_check(failed, status, price, levels))
 
     emit(
         "agent2",
@@ -229,8 +211,8 @@ async def run_agent2(
         sector=stock.sector,
         kind=stock.kind,
         catalyst=catalyst,
-        price=price,
-        price_time=price_time,
+        **(quote.fields(as_of) if quote else {}),
+        price_note=note,
         buy_status=status,
         levels=levels,
         fundamentals=fundamentals,
@@ -240,7 +222,70 @@ async def run_agent2(
         view=view,
         why=_why(stock, catalyst, view),
         peers=stock.peers,
+        setup_checks=tuple(checks),
     )
+
+
+def _setup_checks(
+    catalyst: Catalyst, view: FundamentalView, technicals: Technicals | None
+) -> list[SetupCheck]:
+    """The conditions of a buy setup, in the order they are applied. Any failure rules it out."""
+    news = SetupCheck(
+        name="News",
+        result="Failed" if catalyst.signal == "Negative" else "Passed",
+        detail=f"{catalyst.signal} catalyst",
+    )
+    if view.verdict == "Incomplete":
+        missing = f": missing {', '.join(view.missing)}" if view.missing else ""
+        numbers = SetupCheck(
+            name="Fundamentals", result="Not checked", detail=f"Incomplete{missing}"
+        )
+    else:
+        numbers = SetupCheck(
+            name="Fundamentals",
+            result="Passed" if view.verdict == "Good" else "Failed",
+            detail=view.verdict,
+        )
+    if technicals is None:
+        no_history = "no usable price history"
+        trend = SetupCheck(name="Technicals", result="Not checked", detail=no_history)
+        average = SetupCheck(name="200-day average", result="Not checked", detail=no_history)
+        return [news, numbers, trend, average]
+    strength = technicals.strength.text if technicals.strength else technicals.trend
+    trend = SetupCheck(
+        name="Technicals",
+        result="Passed" if technicals.trend == "Bullish" else "Failed",
+        detail=strength,
+    )
+    level = technicals.values.get("SMA_200")
+    if level is None:
+        average = SetupCheck(
+            name="200-day average", result="Not checked", detail="under 200 sessions of history"
+        )
+    else:
+        gap = technicals.last_close / level - 1.0
+        average = SetupCheck(
+            name="200-day average",
+            result="Failed" if below_long_average(technicals) else "Passed",
+            detail=f"close {abs(gap):.1%} {'below' if gap < 0 else 'above'} it",
+        )
+    return [news, numbers, trend, average]
+
+
+def _levels_check(
+    failed: list[str], status: BuyStatus, price: float | None, levels: TradeLevels | None
+) -> SetupCheck:
+    """Whether buy, target and stop prices could be set: only tried when nothing failed."""
+    name = "Price levels"
+    if failed:
+        return SetupCheck(name=name, result="Not checked", detail="a check above failed")
+    if price is None:
+        return SetupCheck(name=name, result="Not checked", detail="no live price")
+    if status == "Data incomplete":
+        return SetupCheck(name=name, result="Not checked", detail="a check above has no data")
+    if levels is None:
+        return SetupCheck(name=name, result="Failed", detail="the stop would not be above zero")
+    return SetupCheck(name=name, result="Passed", detail="buy zone, target and stop set")
 
 
 async def refresh_status(row: ScanRow, tools: Tools, now: datetime, scanned_on: date) -> ScanRow:
@@ -250,13 +295,22 @@ async def refresh_status(row: ScanRow, tools: Tools, now: datetime, scanned_on: 
     if now.astimezone(IST).date() != scanned_on:
         return row.model_copy(update={"buy_status": "Expired"})
     try:
-        price, price_time = await live_quote(tools, row.symbol)
-    except ToolError:  # keep the old price and its time, but claim nothing about it
-        return row.model_copy(update={"buy_status": "Data incomplete"})
-    return row.model_copy(
-        update={
-            "price": price,
-            "price_time": price_time,
-            "buy_status": buy_status(price, row.levels),
-        }
-    )
+        quote = await live_quote(tools, row.symbol, now)
+    except ToolError as exc:  # keep the old price and its time, but claim nothing about it
+        note = f"re-price failed at {now.astimezone(IST):%H:%M}: {exc}"
+        return row.model_copy(update={"buy_status": "Data incomplete", "price_note": note})
+    update = {
+        **quote.fields(now),
+        "price_note": None,
+        "buy_status": buy_status_for(quote, row.levels),
+    }
+    return row.model_copy(update=update)
+
+
+def buy_status_for(quote: Quote, levels: TradeLevels) -> BuyStatus:
+    """A closed market's last trade gives no live buy status."""
+    return buy_status(quote.price, levels) if quote.market_open else "Market closed"
+
+
+def _calendar(settings: Settings) -> MarketCalendar:
+    return MarketCalendar(open_time=settings.market_open, close_time=settings.market_close)

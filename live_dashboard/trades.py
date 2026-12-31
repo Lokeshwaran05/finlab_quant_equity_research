@@ -1,8 +1,9 @@
 """Buy setups followed as paper trades on the day of their scan. No order is ever placed.
 
-A trade moves only on live prices stamped after its scan. Exits are booked at the signal's own
-target and stop. Days the dashboard missed are settled from the daily bar: NSE's, or without the
-history server, one made from the prices Tickertape recorded that day.
+A trade starts only when a person presses Start paper trade on a scan row: a scan never starts
+one by itself. A trade moves only on live prices stamped after that. Exits are booked at the
+signal's own target and stop. Days the dashboard missed are settled from the daily bar: NSE's, or
+without the history server, one made from the prices Tickertape recorded that day.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from finlab_quant.market_calendar import IST, CalendarUnavailableError, MarketCa
 
 from .mcp_tools import ToolError, Tools, open_tools
 from .models import Emit, ExitReason, PaperTrade, ScanResult, TradeStatus
-from .screener import live_quote
+from .quotes import live_quote
 from .technicals import SERIES
 from .tickertape import day_prices
 
@@ -42,29 +43,37 @@ PAST_RETRY = timedelta(minutes=15)  # between tries for a daily bar of an earlie
 # --------------------------------------------------------------------------- recording
 
 
-def trades_from(result: ScanResult) -> list[PaperTrade]:
-    """One waiting trade for every row of a live scan that has levels and a quantity."""
+class TradeRefused(ValueError):
+    """Why a row cannot be followed as a paper trade; shown to the person as it is."""
+
+
+def trade_from(result: ScanResult, symbol: str, started_at: datetime) -> PaperTrade:
+    """A waiting trade for one row of today's live scan, started now by a person."""
     if result.mode != "live":
-        return []
+        raise TradeRefused("sample scans are not followed as paper trades")
     day = result.as_of.astimezone(IST).date()
-    return [
-        PaperTrade(
-            id=f"{day.isoformat()}:{row.symbol}",
-            mode="live",
-            symbol=row.symbol,
-            name=row.name,
-            sector=row.sector,
-            kind=row.kind,
-            signal_summary=row.catalyst.summary,
-            scan_run_id=result.run_id,
-            scan_date=day,
-            scanned_at=result.finished_at,  # the levels are not visible before this
-            levels=row.levels,
-            quantity=row.levels.quantity,
-        )
-        for row in result.rows
-        if row.levels and row.levels.quantity > 0
-    ]
+    if started_at.astimezone(IST).date() != day:
+        raise TradeRefused("buy levels hold only on the day of their scan; run a new scan")
+    row = next((r for r in result.rows if r.symbol == symbol), None)
+    if row is None:
+        raise TradeRefused(f"{symbol} is not in the latest live scan")
+    if row.levels is None or row.levels.quantity <= 0:
+        raise TradeRefused(f"{symbol} has no buy setup in this scan")
+    return PaperTrade(
+        id=f"{day.isoformat()}:{row.symbol}",
+        mode="live",
+        symbol=row.symbol,
+        name=row.name,
+        sector=row.sector,
+        kind=row.kind,
+        signal_summary=row.catalyst.summary,
+        scan_run_id=result.run_id,
+        scan_date=day,
+        # Only prices after the click count: the trade did not exist before it.
+        scanned_at=started_at,
+        levels=row.levels,
+        quantity=row.levels.quantity,
+    )
 
 
 # --------------------------------------------------------------------------- storage
@@ -325,7 +334,7 @@ class Tracker:
         except CalendarUnavailableError:
             return False
 
-    def _can_trade(self, trade: PaperTrade) -> bool:
+    def can_trade(self, trade: PaperTrade) -> bool:
         """False if no session is left after the scan."""
         try:
             trading_day = self._calendar.is_trading_day(trade.scan_date)
@@ -350,7 +359,7 @@ class Tracker:
                 else:
                     past.append(trade)
                 continue
-            over = now >= self._session.end(today) or not self._can_trade(trade)
+            over = now >= self._session.end(today) or not self.can_trade(trade)
             if over and trade.status == "Waiting":
                 changed[trade.id] = trade.model_copy(update={"status": "Not entered"})
             elif over or self.market_open(now):
@@ -369,7 +378,7 @@ class Tracker:
                 unused["nse_mcp_url"] = None
             async with self._connect(self.settings.model_copy(update=unused), _discard) as tools:
                 for trade in quoting:
-                    changed[trade.id] = await self._follow(tools, trade, closing, today)
+                    changed[trade.id] = await self._follow(tools, trade, closing, now)
                 if past:
                     self._past_tried = now
                     for trade in past:
@@ -380,14 +389,16 @@ class Tracker:
             await self.book.update(changed.values())
 
     async def _follow(
-        self, tools: Tools, trade: PaperTrade, closing: bool, today: date
+        self, tools: Tools, trade: PaperTrade, closing: bool, now: datetime
     ) -> PaperTrade:
-        """A trade of today: apply the live price, and after the close, book the close."""
+        """A trade of today: apply the live price, and after the close, book the close. A stale
+        price is refused by ``live_quote``, so it never moves a trade."""
         cost = self.settings.sim_cost_bps_per_side
+        today = now.astimezone(IST).date()
         price, at = None, None
         try:
-            price, stamp = await live_quote(tools, trade.symbol)
-            at = quote_time(stamp)
+            quote = await live_quote(tools, trade.symbol, now, self._calendar)
+            price, at = quote.price, quote.at
         except ToolError as exc:
             log.warning("paper trades: no live price for %s: %s", trade.symbol, exc)
         if price is not None and at is not None:

@@ -21,7 +21,8 @@ from finlab_quant.market_calendar import IST, now_ist
 
 from .mcp_tools import ToolError, Tools
 from .models import ScanError, ScanResult, ScanRow
-from .screener import live_quote, refresh_status
+from .quotes import live_quote
+from .screener import refresh_status
 
 log = logging.getLogger(__name__)
 KEEP_ALIVE_SECONDS = 15.0
@@ -50,10 +51,11 @@ async def reprice(result: ScanResult, tools: Tools, now: datetime) -> ScanResult
         if row.levels:
             return await refresh_status(row, tools, now, result.as_of.astimezone(IST).date())
         try:
-            price, price_time = await live_quote(tools, row.symbol)
-        except ToolError:
-            return row  # the old price stays, with its own time
-        return row.model_copy(update={"price": price, "price_time": price_time})
+            quote = await live_quote(tools, row.symbol, now)
+        except ToolError as exc:  # the old price stays, with its own time, and says so
+            note = f"re-price failed at {now.astimezone(IST):%H:%M}: {exc}"
+            return row.model_copy(update={"price_note": note})
+        return row.model_copy(update={**quote.fields(now), "price_note": None})
 
     return result.model_copy(update={"rows": tuple(await asyncio.gather(*map(one, result.rows)))})
 

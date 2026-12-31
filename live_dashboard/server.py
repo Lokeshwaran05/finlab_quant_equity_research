@@ -10,8 +10,8 @@ import logging
 import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
-from contextlib import asynccontextmanager, suppress
-from datetime import datetime
+from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -24,29 +24,35 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from finlab_quant.config import Settings
-from finlab_quant.market_calendar import now_ist
+from finlab_quant.market_calendar import IST, now_ist
 from finlab_quant.schemas import to_plain
 from finlab_quant.security import configure_logging
 
 from .catalysts import FilingArchive, Screener, build_screener, collect
 from .graph import load_settings, read_index_names
-from .mcp_tools import ToolPool, open_tools
+from .mcp_tools import ToolPool, Tools
 from .mock import mock_sources
 from .mock_trades import mock_trades
-from .models import Event, EventKind, Level, ScanError, ScanResult
+from .models import Event, EventKind, Level, ScanError, ScanResult, TradeLevels
 from .pipeline import (
     Mode,
     Sources,
     filing_archive,
+    history,
+    keep_in_history,
+    kept_run,
     live_sources,
+    load_history,
     load_result,
+    results_log,
     run_scan,
     save_latest,
     save_result,
 )
+from .quotes import Quote, live_quotes
 from .report import to_markdown
-from .screener import refresh_status
-from .trades import CLOSED, Tracker, TradeBook, trades_from
+from .screener import buy_status_for
+from .trades import CLOSED, Tracker, TradeBook, TradeRefused, trade_from
 from .watch import Watch, reprice
 
 log = logging.getLogger(__name__)
@@ -56,6 +62,8 @@ KEEP_ALIVE_SECONDS = 15.0
 INDEX_NAMES_SECONDS = 600.0  # the graph changes when a script loads it, not by the minute
 MAX_RUNS = 4  # whose log can still be read
 SourceFactory = Callable[[Mode, datetime], Sources]
+QuoteTools = Callable[[], AbstractAsyncContextManager[Tools]]
+MAX_QUOTE_SYMBOLS = 200
 
 
 class ScanRequest(BaseModel):
@@ -63,6 +71,23 @@ class ScanRequest(BaseModel):
 
     mode: Mode
     index: str = Field(min_length=1, max_length=100)
+
+
+class TradeRequest(BaseModel):
+    """A person's request to follow one row of the scan they are looking at as a paper trade."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: str = Field(min_length=1, max_length=40)
+    symbol: str = Field(min_length=1, max_length=40)
+
+
+class QuotesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    symbols: list[str] = Field(min_length=1, max_length=MAX_QUOTE_SYMBOLS)
+    # Whose buy levels to judge: for each stock, the first of these scans that has it.
+    run_ids: list[str] = Field(default_factory=list, max_length=20)
 
 
 class Run:
@@ -138,6 +163,7 @@ def create_app(
     make_sources: SourceFactory | None = None,
     index_names: Callable[[Settings], list[str]] = read_index_names,
     archive: FilingArchive | None = None,
+    quote_tools: QuoteTools | None = None,
 ) -> FastAPI:
     store = archive or filing_archive(settings)
     runs: dict[str, Run] = {}
@@ -264,21 +290,11 @@ def create_app(
         names[:] = [(time.monotonic(), found)]
         return found
 
-    async def record(run: Run, result: ScanResult) -> None:
-        try:
-            added = await book.add(trades_from(result))
-        except OSError as exc:
-            log.warning("saving paper trades failed: %s", type(exc).__name__)
-            run.emit("trade", "The paper trades could not be saved", level="warning")
-            return
-        if not added:
-            return
-        setups = "buy setup" if added == 1 else "buy setups"
-        message = f"{added} {setups} will be followed as paper trades"
-        if settings.scan_track_seconds:
-            run.emit("trade", message)
-        else:
-            run.emit("trade", f"{message}, but tracking is off", level="warning")
+    def offer_trades(run: Run, result: ScanResult) -> None:
+        setups = sum(1 for row in result.rows if row.levels and row.levels.quantity > 0)
+        if setups:
+            plural = "buy setup" if setups == 1 else "buy setups"
+            run.emit("trade", f"{setups} {plural} found: press Start paper trade to follow one")
 
     @app.get("/api/state")
     async def state() -> dict[str, Any]:
@@ -310,12 +326,14 @@ def create_app(
             sources = sources_for(run.mode, now)
             result = await run_scan(run.id, run.mode, run.index, sources, run.emit, now)
             if run.automatic:
+                result = result.model_copy(update={"automatic": True})
                 save_latest(result, settings)
+                keep_in_history(result, settings)
             else:
                 path = save_result(result, settings, to_markdown(result))
                 run.emit("result", f"Report saved: {path.as_posix()}")
                 if run.mode == "live":
-                    await record(run, result)
+                    offer_trades(run, result)
             run.result = result
             if run.mode == "mock":
                 latest_mock[0] = result
@@ -362,6 +380,9 @@ def create_app(
             return await reprice(result, tools, now)
 
     latest_mock = [load_result(settings, "mock")]
+    for mode in ("live", "mock"):  # scans saved before the log existed: keep the latest one
+        if (saved := load_result(settings, mode)) is not None:
+            keep_in_history(saved, settings)
     watch = Watch(
         settings,
         scan=automatic_scan,
@@ -405,19 +426,96 @@ def create_app(
         after = int(last_event_id) if last_event_id.isdecimal() else 0
         return StreamingResponse(run.stream(after), media_type="text/event-stream")
 
-    @app.post("/api/prices")
-    async def prices() -> dict[str, Any]:
-        """New prices for the rows of the latest live scan that have buy levels."""
-        result = load_result(settings, "live")
-        rows = [row for row in result.rows if row.levels] if result else []
-        if result is None or not rows:
-            return {"rows": []}
+    @app.get("/api/results")
+    async def results(mode: Mode = "live") -> dict[str, Any]:
+        """The scans you started, newest first, for the results log."""
+        return {"scans": history(settings, mode)}
+
+    @app.get("/api/results/{scan_id}")
+    async def one_result(scan_id: str) -> Response:
+        result = load_history(settings, scan_id)
+        if result is None:
+            return JSONResponse({"error": "no such scan"}, 404)
+        return JSONResponse(to_plain(result))
+
+    def live_result(run_id: str) -> ScanResult | None:
+        """A live scan a page may be showing: one of the last few run, the latest, or a kept one
+        of today."""
+        run = runs.get(run_id)
+        for result in (run.result if run else None, load_result(settings, "live")):
+            if result is not None and result.run_id == run_id and result.mode == "live":
+                return result
+        return kept_run(settings, run_id, now_ist().date())
+
+    @app.post("/api/trades", status_code=201)
+    async def start_trade(body: TradeRequest) -> Response:
+        """Follow one buy setup, at the levels the person saw, because they asked to."""
         now = now_ist()
-        prices_only = settings.model_copy(update={"nse_mcp_url": None})  # NSE, else Tickertape
-        async with open_tools(prices_only, _discard) as tools:
-            fresh = [await refresh_status(r, tools, now, result.as_of.date()) for r in rows]
-        keys = {"symbol", "price", "price_time", "buy_status"}
-        return {"rows": [row.model_dump(mode="json", include=keys) for row in fresh]}
+        result = live_result(body.run_id)
+        if result is None:
+            return JSONResponse(
+                {"error": "this scan is no longer available: check the newest one"}, 409
+            )
+        try:
+            trade = trade_from(result, body.symbol, now)
+        except TradeRefused as exc:
+            return JSONResponse({"error": str(exc)}, 409)
+        if not tracker.can_trade(trade):
+            return JSONResponse({"error": "the market has closed for the day"}, 409)
+        try:
+            added = await book.add([trade])
+        except OSError as exc:
+            log.warning("saving a paper trade failed: %s", type(exc).__name__)
+            return JSONResponse({"error": "the paper trade could not be saved"}, 500)
+        if not added:
+            return JSONResponse(
+                {"error": f"{body.symbol} is already followed as a paper trade today"}, 409
+            )
+        log.info("paper trade started for %s", body.symbol)
+        return JSONResponse(trade.model_dump(mode="json"), 201)
+
+    open_quotes = quote_tools or (lambda: pool.open(_discard))
+
+    @app.post("/api/quotes")
+    async def quotes(body: QuotesRequest) -> dict[str, Any]:
+        """Live prices for the stocks on the page, with a fresh buy status for today's setups."""
+        now = now_ist()
+        symbols = list(dict.fromkeys(body.symbols))
+        judged: dict[str, TradeLevels | None] = {}
+        for run_id in body.run_ids:
+            result = live_result(run_id)
+            if result is not None and result.as_of.astimezone(IST).date() == now.date():
+                for scanned in result.rows:
+                    judged.setdefault(scanned.symbol, scanned.levels)
+        async with open_quotes() as tools:
+            found = await live_quotes(tools, symbols, now)
+        rows: dict[str, Any] = {}
+        failed: dict[str, str] = {}
+        for symbol, got in found.items():
+            if not isinstance(got, Quote):
+                failed[symbol] = got
+                continue
+            row: dict[str, Any] = {**got.fields(now), "price_note": None}
+            if levels := judged.get(symbol):
+                row["buy_status"] = buy_status_for(got, levels)
+                row["levels"] = levels.model_dump(mode="json")
+            rows[symbol] = row
+        return {
+            "at": now.isoformat(),
+            "market_open": tracker.market_open(now),
+            "quotes": rows,
+            "errors": failed,
+        }
+
+    @app.get("/api/log")
+    async def joined_log(
+        mode: Mode = "live",
+        day: date | None = None,
+        q: str = Query(default="", max_length=100),
+        limit: int = Query(default=300, ge=1, le=5000),
+    ) -> dict[str, Any]:
+        """All kept scans as one list, newest first, without repeats."""
+        return results_log(settings, mode, day, q, limit)
 
     app.mount("/", StaticFiles(directory=WEB, html=True))
     return app

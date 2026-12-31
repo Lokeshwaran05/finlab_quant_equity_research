@@ -119,9 +119,9 @@ async def day_prices(tools: Tools, symbol: str, day: date, today: date) -> list[
     return [price for when, price, _ in points if when.astimezone(IST).date() == day]
 
 
-async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, str]:
-    """Tickertape's last price and its time, written as IST without an offset like NSE's quotes.
-    Outside market hours this is the last trade of the latest session, with that trade's time."""
+async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, datetime]:
+    """Tickertape's last price and its time in IST. Outside market hours this is the last trade
+    of the latest session, with that trade's time."""
     sid = await sid_of(tools, symbol)
     reply = await tools.call("tickertape", TICKERTAPE_QUOTE, {"sids": [sid]})
     try:
@@ -132,7 +132,34 @@ async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, str]:
         raise ToolError("the Tickertape quote is malformed") from None
     if not (math.isfinite(price) and price > 0) or at.tzinfo is None:
         raise ToolError("the Tickertape quote has no usable price")
-    return price, at.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
+    return price, at.astimezone(IST)
+
+
+async def tickertape_quotes(
+    tools: Tools, symbols: Sequence[str]
+) -> dict[str, tuple[float, datetime] | str]:
+    """Tickertape's last price and time for many stocks in one call; a reason for any left out."""
+    found = await resolve_sids(tools, list(symbols))
+    out: dict[str, tuple[float, datetime] | str] = {
+        s: f"Tickertape does not know {s}" for s in symbols if s not in found
+    }
+    if not found:
+        return out
+    reply = await tools.call("tickertape", TICKERTAPE_QUOTE, {"sids": list(found.values())})
+    quotes = {q.get("sid"): q for q in reply.get("quotes") or () if isinstance(q, dict)}
+    for symbol, sid in found.items():
+        try:
+            quote = quotes[sid]
+            price = float(quote["price"])
+            at = datetime.fromisoformat(str(quote["date"]).replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            out[symbol] = "the Tickertape quote is malformed"
+            continue
+        if not (math.isfinite(price) and price > 0) or at.tzinfo is None:
+            out[symbol] = "the Tickertape quote has no usable price"
+            continue
+        out[symbol] = (price, at.astimezone(IST))
+    return out
 
 
 def _published(item: dict[str, Any]) -> datetime | None:

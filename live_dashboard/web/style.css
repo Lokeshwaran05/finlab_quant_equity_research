@@ -362,3 +362,21 @@ td.nowrap { white-space: nowrap; }
 @media (max-width: 480px) {
   .cal-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.setup-checks { list-style: none; margin: 0; padding: 0; min-width: 13rem; }
+.setup-checks li { display: flex; flex-direction: column; margin-bottom: 0.3rem; }
+.setup-checks li:last-child { margin-bottom: 0; }
+
+/* How fresh a price is: amber after 2 minutes, red when stale or from an earlier day. */
+.price-aging { color: var(--warn-ink); }
+.price-stale, .price-closed-old { color: var(--neg-ink); }
+.price-closed { color: var(--muted); }
+.price-note { color: var(--warn-ink); }
+
+/* ---- Start paper trade ---- */
+.trade-start { padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.trade-start:hover { filter: brightness(1.08); }
+.trade-start:disabled { opacity: .6; cursor: default; }
+tr.pinned > td { background: var(--accent-soft); }
+.search-note { margin: 0 0 8px; }
+.more { margin-top: 12px; }

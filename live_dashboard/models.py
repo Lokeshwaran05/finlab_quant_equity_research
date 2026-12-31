@@ -23,7 +23,9 @@ BuyStatus = Literal[
     "No buy setup",
     "Data incomplete",
     "Expired",
+    "Market closed",  # levels are set, but a closed market's last trade says nothing live
 ]
+QuoteSource = Literal["NSE", "Tickertape"]
 EventKind = Literal["run", "graph", "feed", "agent1", "handoff", "mcp", "agent2", "result", "trade"]
 Level = Literal["info", "warning", "error", "success"]
 
@@ -114,6 +116,17 @@ class TradeLevels(StrictModel):
     quantity: int = Field(default=0, ge=0)  # from the risk settings, for paper P&L
 
 
+CheckResult = Literal["Passed", "Failed", "Not checked"]
+
+
+class SetupCheck(StrictModel):
+    """One of the conditions a buy setup needs, and how this stock fared on it."""
+
+    name: str
+    result: CheckResult
+    detail: str
+
+
 class ScanRow(StrictModel):
     symbol: str
     name: str
@@ -121,7 +134,11 @@ class ScanRow(StrictModel):
     kind: Kind
     catalyst: Catalyst
     price: float | None = None
-    price_time: str | None = None
+    price_time: str | None = None  # the trade's own time, IST without an offset
+    price_source: QuoteSource | None = None
+    price_age_seconds: int | None = Field(default=None, ge=0)  # when it was fetched
+    market_closed: bool = False  # the price is the last trade of a session that is over
+    price_note: str | None = None  # a disagreement between sources, or a failed re-price
     buy_status: BuyStatus = "Data incomplete"
     levels: TradeLevels | None = None
     fundamentals: Fundamentals = Fundamentals()
@@ -131,6 +148,7 @@ class ScanRow(StrictModel):
     view: FundamentalView = FundamentalView(verdict="Incomplete")
     why: str = ""
     peers: tuple[str, ...] = ()
+    setup_checks: tuple[SetupCheck, ...] = ()  # empty in results saved by an older version
 
 
 class StepTime(StrictModel):
@@ -151,6 +169,7 @@ class ScanResult(StrictModel):
     filings_in_window: int
     routine_dropped: int
     rows: tuple[ScanRow, ...]
+    automatic: bool = False  # run by the live window rather than started by a person
     warnings: tuple[str, ...] = ()
     timings: tuple[StepTime, ...] = ()
 

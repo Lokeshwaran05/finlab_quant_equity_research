@@ -6,19 +6,21 @@ State between the nodes is plain JSON. Every step reports to ``emit``, which fee
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, suppress
 from dataclasses import dataclass
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from finlab_quant.config import Settings
-from finlab_quant.market_calendar import now_ist
+from finlab_quant.market_calendar import IST, now_ist
 from finlab_quant.schemas import RawDocument, from_plain, to_plain
 
 from .catalysts import FilingArchive, Screener, build_screener, collect, run_agent1
@@ -30,6 +32,8 @@ from .tickertape import read_news
 
 Mode = Literal["live", "mock"]
 SCAN_DIR = "daily_scan"
+HISTORY_DIR = "results"
+HISTORY_ID = re.compile(r"\d{4}-\d{2}-\d{2}_\d{6}_(live|mock)")
 SERVER_DATA: tuple[tuple[Server, str], ...] = (
     ("live", "live prices (NSE_LIVE_MCP_URL)"),
     ("history", "technicals and sector P/E (NSE_MCP_URL)"),
@@ -248,13 +252,166 @@ def save_latest(result: ScanResult, settings: Settings) -> None:
 
 
 def save_result(result: ScanResult, settings: Settings, report: str) -> Path:
-    """The latest result, and a dated Markdown report."""
+    """The latest result, a dated Markdown report, and a dated copy for the results log."""
     save_latest(result, settings)
+    keep_in_history(result, settings)
     folder = settings.state_dir / SCAN_DIR
     (folder / "reports").mkdir(exist_ok=True)
-    path = folder / "reports" / f"{result.as_of:%Y-%m-%d_%H%M%S}_{result.mode}.md"
+    path = folder / "reports" / f"{history_id(result)}.md"
     path.write_text(report, "utf-8")
     return path
+
+
+def history_id(result: ScanResult) -> str:
+    return f"{result.as_of:%Y-%m-%d_%H%M%S}_{result.mode}"
+
+
+def keep_in_history(result: ScanResult, settings: Settings) -> None:
+    """A copy of a scan, kept by date for the results log. Written once. An automatic scan is
+    kept only if it adds something to the day's log, not for prices that moved."""
+    folder = settings.state_dir / SCAN_DIR / HISTORY_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{history_id(result)}.json"
+    if path.exists():
+        return
+    if result.automatic:
+        last: dict[str, tuple[Any, ...]] = {}
+        day = result.as_of.astimezone(IST).date()
+        for _, kept in _kept(settings, result.mode, day):
+            _new_rows(kept, last)
+        if not _new_rows(result, last):
+            return
+    partial = path.with_suffix(".tmp")
+    partial.write_text(result.model_dump_json(), "utf-8")
+    partial.replace(path)
+
+
+@lru_cache(maxsize=512)
+def _read_kept(path: Path, _modified: int) -> ScanResult | None:
+    try:
+        return ScanResult.model_validate_json(path.read_text("utf-8"))
+    except (OSError, ValueError):  # written by an older version: left out, not shown wrong
+        return None
+
+
+def _kept(settings: Settings, mode: Mode, day: date | None = None) -> list[tuple[str, ScanResult]]:
+    """The kept scans, oldest first, with their ids."""
+    folder = settings.state_dir / SCAN_DIR / HISTORY_DIR
+    found = []
+    for path in sorted(folder.glob(f"{day.isoformat() if day else '*'}_*_{mode}.json")):
+        result = _read_kept(path, path.stat().st_mtime_ns)
+        if result is not None:
+            found.append((path.stem, result))
+    return found
+
+
+def history(settings: Settings, mode: Mode) -> list[dict[str, Any]]:
+    """The kept scans of a mode, newest first: when, which index, and how many rows and setups."""
+    found = []
+    for scan_id, result in reversed(_kept(settings, mode)):
+        at = result.as_of.astimezone(IST)
+        found.append(
+            {
+                "id": scan_id,
+                "date": at.date().isoformat(),
+                "time": f"{at:%H:%M:%S}",
+                "index": result.index,
+                "automatic": result.automatic,
+                "rows": len(result.rows),
+                "setups": sum(1 for row in result.rows if row.levels),
+            }
+        )
+    return found
+
+
+def kept_run(settings: Settings, run_id: str, day: date) -> ScanResult | None:
+    """A live scan of that day by its run id."""
+    kept = _kept(settings, "live", day)
+    return next((result for _, result in kept if result.run_id == run_id), None)
+
+
+def _what_changed(row: ScanRow) -> tuple[Any, ...]:
+    """What makes a stock worth a new line in the day's log, price first. The price's time is
+    left out, so a stock seen again at the same price, status and levels is not logged twice."""
+    levels = row.levels
+    return (
+        None if row.price is None else round(row.price, 2),
+        row.buy_status,
+        row.catalyst.signal,
+        row.view.verdict,
+        None if levels is None else (levels.buy_low, levels.buy_high, levels.target, levels.stop),
+    )
+
+
+def _new_rows(result: ScanResult, last: dict[str, tuple[Any, ...]]) -> list[tuple[ScanRow, str]]:
+    """The rows that are new or changed since ``last``, which is brought up to date. For an
+    automatic scan a moved price alone is no change: there are too many of them in a day."""
+    skip = 1 if result.automatic else 0
+    found = []
+    for row in result.rows:
+        key, before = _what_changed(row), last.get(row.symbol)
+        if before is not None and before[skip:] == key[skip:]:
+            continue
+        last[row.symbol] = key
+        found.append((row, "New" if before is None else "Changed"))
+    return found
+
+
+def results_log(
+    settings: Settings, mode: Mode, day: date | None = None, query: str = "", limit: int = 300
+) -> dict[str, Any]:
+    """The kept scans joined into one list, newest first. Within a day a stock is added the first
+    time it appears and again only when it changed. Each scan's own file stays whole."""
+    wanted = query.strip().casefold()
+    days: dict[date, dict[str, tuple[Any, ...]]] = {}
+    newest: dict[tuple[date, str], int] = {}
+    lines: list[tuple[str, ScanResult, ScanRow, str]] = []
+    kept = _kept(settings, mode, day)
+    repeats = 0
+    for scan_id, result in kept:
+        on = result.as_of.astimezone(IST).date()
+        added = _new_rows(result, days.setdefault(on, {}))
+        repeats += len(result.rows) - len(added)
+        for row, change in added:
+            newest[on, row.symbol] = len(lines)
+            lines.append((scan_id, result, row, change))
+    latest = set(newest.values())
+    found = [
+        number
+        for number in range(len(lines))
+        if wanted in lines[number][2].symbol.casefold()
+        or wanted in lines[number][2].name.casefold()
+    ]
+    # Newest scan first, and within a scan its own order (the sort is stable).
+    found.sort(key=lambda number: lines[number][0], reverse=True)
+    entries = []
+    for number in found[:limit]:
+        scan_id, result, row, change = lines[number]
+        at = result.as_of.astimezone(IST)
+        entries.append(
+            {
+                **row.model_dump(mode="json"),
+                "logged_scan": scan_id,
+                "logged_run_id": result.run_id,
+                "logged_date": at.date().isoformat(),
+                "logged_time": f"{at:%H:%M:%S}",
+                "logged_index": result.index,
+                "logged_automatic": result.automatic,
+                "logged_change": change,
+                "logged_latest": number in latest,  # the stock's newest line of that day
+            }
+        )
+    return {"scans": len(kept), "repeats": repeats, "total": len(found), "entries": entries}
+
+
+def load_history(settings: Settings, scan_id: str) -> ScanResult | None:
+    if not HISTORY_ID.fullmatch(scan_id):
+        return None  # never a path from outside the folder
+    path = settings.state_dir / SCAN_DIR / HISTORY_DIR / f"{scan_id}.json"
+    try:
+        return ScanResult.model_validate_json(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def load_result(settings: Settings, mode: Mode) -> ScanResult | None:

@@ -233,6 +233,41 @@ This opens a local page at <http://localhost:8000>. It lists stocks with materia
 hours, with prices, fundamentals and technicals. It is separate from trading and places no orders.
 Tick **Replay / Dry-Run Mock Mode** to try it with made-up data and no connections.
 
+**Prices you can trust.** Each price comes from NSE's live quote, else Tickertape's, and the page says
+which, with its time and age. During market hours a quote must be from today and at most 5 minutes old;
+an older one is refused and the next source tried, and with none left the row says "Data incomplete".
+Prices turn amber after 2 minutes and red when stale. Outside market hours the last trade is shown as
+"Last traded …, market closed" and rows with levels say "Market closed" instead of a buy status. At
+scan time each price is compared with the other source when both are connected, and a gap over 1% is
+noted on the row. A failed re-price keeps the old price and says so.
+
+**Buy setup checks.** Developer → Full Results (the first Developer tab) lists, for every stock, which
+of the checks passed, failed or could not be run: news, fundamentals, technicals, the 200-day average
+and the price levels. Any failure means "No buy setup".
+
+**Scan results log.** Every scan is kept by date in `var/daily_scan/results/` (an automatic one only when
+it finds a new or changed stock), and Developer → Full Results and the Logs tab show them with the prices as they were then. A day's scans are joined into one list without
+repeats: a stock is added again only when its price, buy status, signal, verdict or levels changed.
+
+A stock with a paper trade today stays on top of Overview at the levels it was started with, even when a
+later scan no longer finds it.
+
+**Live prices.** While the page is in view, every stock in Results and every unfinished paper trade is
+re-priced every 15 seconds in market hours, every 5 minutes outside them. Paper trade entries and
+exits are booked by the server's own check, every `SCAN_TRACK_SECONDS`.
+
+**Extra technical checks.** Besides each sector's indicators, every stock gets three more, which join
+the average signal and so raise or lower its bullish percentage:
+
+| Check | Signal | Full +1 / -1 at |
+|---|---|---|
+| 200-day simple average | how far the last close is above or below it | 5% above / below |
+| Volume | volume on up days less volume on down days, over the last 20 sessions | all on up / down days |
+| Momentum | the return over the last 63 sessions (about three months) | +15% / -15% |
+
+A stock whose last close is below its 200-day average gets no buy setup, however bullish the rest.
+A stock with fewer than 200 sessions has no such average: its summary says so and the rest decide.
+
 **Live window.** The latest scan is kept in memory, so opening the page shows its suggestions at once.
 While the page is in view, prices and buy statuses are renewed every `SCAN_WATCH_SECONDS` (60) during
 market hours, and a new scan runs every `SCAN_REFRESH_MINUTES` (5). Changes such as "INFY: Wait for
@@ -319,8 +354,9 @@ Buy, target and stop prices appear only for good news with a "Good" verdict and 
 use the last completed daily close and its average daily range (ATR): buy from 0.25 ATR below to 0.10
 above, stop 1.5 ATR below that zone, target at twice the risk. They are rules, not forecasts.
 
-**Paper trades.** Each buy setup of a live scan you start is followed on the day of the scan as a paper trade;
-no order is placed. It starts when a live price stamped after the scan is inside the buy zone, and is
+**Paper trades.** A scan never starts one. Press **Start paper trade** on a buy setup in Results, and it is
+followed on that day at the levels you saw; no order is placed. Each stock can be started once a day.
+It is entered when a live price stamped after your click is inside the buy zone, and is
 dropped if the stop is reached first or the day ends. It ends at the target or the stop, booked at
 those signal levels rather than the price seen, or else at that day's close. The quantity follows
 `RISK_PER_TRADE_PCT`, `TRADING_CAPITAL_INR` and `MAX_CAPITAL_PER_TRADE_INR`, and charges are
