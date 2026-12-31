@@ -1184,7 +1184,7 @@ function renderToday() {
 
   const tbody = $("today-rows");
   if (todays.length === 0) {
-    tbody.replaceChildren(el("tr", {}, el("td", { colSpan: 5, className: "empty",
+    tbody.replaceChildren(el("tr", {}, el("td", { colSpan: 6, className: "empty",
       textContent: tradesError ? "Trade history is not available right now." : "No paper trades for the latest scan yet." })));
   } else {
     tbody.replaceChildren(...todays.map((t) => {
@@ -1192,6 +1192,7 @@ function renderToday() {
       return el("tr", {},
         el("td", {}, el("strong", { textContent: t.symbol }), el("small", { className: "sub", textContent: t.name })),
         el("td", {}, badge(t.status, STATUS_TONE[t.status])),
+        lastCell(t),
         el("td", { className: "num" }, el("div", { textContent: isNum(t.entry_price) ? fmtNum(t.entry_price, 2) : "–" }),
           el("small", { className: "sub", textContent: clockOf(t.entry_time) })),
         el("td", { className: "num" }, el("div", { textContent: isNum(t.exit_price) ? fmtNum(t.exit_price, 2) : "–" }),
@@ -1207,6 +1208,18 @@ function renderToday() {
     : "";
   const note = tradesPayload?.capital_note ?? "";
   setText("trade-foot", [note, cost, tracking].filter(Boolean).join(" "));
+}
+
+// The newest live price the tracker applied, and when: shows where a waiting trade stands.
+function lastCell(t) {
+  return el("td", { className: "num" },
+    el("div", { textContent: isNum(t.last_price) ? fmtNum(t.last_price, 2) : "–" }),
+    el("small", { className: "sub", textContent: clockOf(t.last_seen) }));
+}
+
+function zoneText(t) {
+  const z = t.levels;
+  return z && isNum(z.buy_low) && isNum(z.buy_high) ? `${fmtNum(z.buy_low, 2)} – ${fmtNum(z.buy_high, 2)}` : "–";
 }
 
 function chip(label, n) {
@@ -1270,13 +1283,15 @@ function renderLogs() {
     if (tradesError) text = "Trade history is not available right now.";
     else if (!tradesPayload) text = "Loading…";
     else if (all.length === 0) text = modeNow() === "mock" ? "No sample paper trades yet." : "No paper trades yet. Each live scan's buy setups are logged here.";
-    tbody.replaceChildren(emptyRow(12, text));
+    tbody.replaceChildren(emptyRow(14, text));
     return;
   }
   tbody.replaceChildren(...shown.map((t) => tr([
     td(dayLabel(t.scan_date), { cls: "nowrap" }),
     el("td", {}, el("strong", { textContent: t.symbol }), el("small", { className: "sub", textContent: t.name ?? "" })),
     td(badge(t.status, STATUS_TONE[t.status])),
+    td(zoneText(t), { num: true, cls: "nowrap" }),
+    lastCell(t),
     td(clockOf(t.entry_time), { num: true }),
     td(priceText(t.entry_price), { num: true }),
     td(clockOf(t.exit_time), { num: true }),
@@ -1598,7 +1613,7 @@ function setPnlMode(mode) {
 function exportCsv() {
   const v = buildView();
   const header = ["id", "mode", "symbol", "name", "sector", "kind", "status", "scan_date", "entry_time", "entry_price",
-    "exit_time", "exit_price", "exit_reason", "quantity", "gross_pnl", "charges", "net_pnl"];
+    "exit_time", "exit_price", "exit_reason", "quantity", "gross_pnl", "charges", "net_pnl", "last_seen", "last_price"];
   const cell = (x) => {
     const s = x == null ? "" : String(x);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

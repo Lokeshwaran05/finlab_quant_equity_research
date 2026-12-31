@@ -201,5 +201,6 @@ class PaperTrade(StrictModel):
     charges: float | None = None
     net_pnl: float | None = None
     last_seen: AwareDatetime | None = None  # newest live price applied
+    last_price: float | None = None  # and that price
     # Live prices stopped for a while after entry, so a level may have been passed unseen.
     watch_gap: bool = False

@@ -36,7 +36,7 @@ from finlab_quant.sectors import SECTOR_PROFILES
 
 from .mcp_tools import TICKERTAPE_CHART, ToolError, Tools
 from .models import BuyStatus, Technicals, TradeLevels, Trend
-from .tickertape import sid_of
+from .tickertape import chart_points, sid_of
 
 MIN_SESSIONS = 120
 MAX_CHUNKS = 12
@@ -114,20 +114,10 @@ async def _tickertape_closes(tools: Tools, symbol: str, today: date) -> pd.DataF
         {"type": "historical", "historical": {"sids": [sid], "duration": "1y"}},
     )
     rows: dict[date, tuple[float, float]] = {}
-    try:
-        chart = next(c for c in reply if isinstance(c, dict) and c.get("sid") == sid)
-        lines = str(chart["points"]).splitlines()
-        header = [line for line in lines if line and not line.startswith("#")]
-        columns = header[0].split(",")
-        at, price, volume = columns.index("ts"), columns.index("lp"), columns.index("v")
-        for line in header[1:]:
-            cells = line.split(",")
-            day = date.fromisoformat(cells[at][:10])  # midnight UTC stamps name the session
-            close, traded = float(cells[price]), float(cells[volume])
-            if day < today and math.isfinite(close) and close > 0 and math.isfinite(traded):
-                rows[day] = (close, traded)
-    except (StopIteration, KeyError, TypeError, ValueError, IndexError):
-        raise ToolError("Tickertape's price history is malformed") from None
+    for when, close, traded in chart_points(reply, sid):
+        day = when.date()  # midnight UTC stamps name the session
+        if day < today:
+            rows[day] = (close, traded)
     if not rows:
         raise ToolError("no price history")
     days = sorted(rows)

@@ -111,7 +111,8 @@ The app uses `https://mcp.tickertape.in/mcp`. Set it as `TICKERTAPE_MCP_URL`, th
 `finlab-quant tickertape-login` once: it opens the browser and asks for the `market_data` scope only.
 The scan calls `in_resolve_sid_read`, `in_screen_stocks_read`, `in_market_news_read` and
 `in_stock_overview_read` (live price when NSE_LIVE_MCP_URL is not set or fails) and
-`in_stock_chart_read` (a year of daily closes when NSE_MCP_URL is not set), and refuses
+`in_stock_chart_read` (a year of daily closes when NSE_MCP_URL is not set, and today's minute
+prices or a past day's hourly prices to settle paper trades without NSE's daily bar), and refuses
 every other Tickertape tool, including all trade, portfolio and watchlist tools. The connector in a
 Claude session is separate from this sign-in.
 

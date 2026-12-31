@@ -351,6 +351,66 @@ async def test_earlier_days_are_settled_or_retried(settings: Settings) -> None:
     assert statuses(book)["B"] == "Target hit"
 
 
+def test_the_last_price_is_kept() -> None:
+    trade = move(waiting(), 104.5, "10:00")
+    assert (trade.status, trade.last_price, trade.last_seen) == ("Waiting", 104.5, at("10:00"))
+
+
+class TickertapeMarket:
+    """NSE live prices and Tickertape charts, without the history server."""
+
+    def __init__(self, minutes: dict[str, list[float]], hours: dict[str, list[float]]) -> None:
+        self.minutes, self.hours = minutes, hours
+        self.charts: list[str] = []
+
+    def available(self, server: Server) -> bool:
+        return server != "history"
+
+    async def call(self, server: Server, tool: str, arguments: dict[str, Any]) -> Any:
+        if tool == "cm_get_stock_quote":
+            raise ToolError("no quote")
+        if tool == "in_resolve_sid_read":
+            tickers = [i["ticker"] for i in arguments["identifiers"]]
+            return {"text": "\n".join(f"id:{t}|nseTicker:{t}" for t in tickers)}
+        if tool == "in_stock_chart_read":
+            kind = arguments["type"]
+            self.charts.append(kind)
+            sid = arguments[kind]["sids"][0]
+            day, step = (TODAY, "minutes") if kind == "intraday" else (date(2026, 12, 29), "hours")
+            prices = getattr(self, step).get(sid, [])
+            lines = [f"{day}T0{4 + n % 5}:00:00.000Z,{p},100" for n, p in enumerate(prices)]
+            other = [f"{day - timedelta(days=1)}T05:00:00.000Z,500,100"]  # another day: ignored
+            return [{"sid": sid, "points": "\n".join(["ts,lp,v", *other, *lines])}]
+        raise ToolError(f"unexpected {tool}")
+
+    @asynccontextmanager
+    async def connect(self, settings: Settings, emit: Emit) -> AsyncGenerator[TickertapeMarket]:
+        assert settings.tickertape_mcp_url is not None
+        yield self
+
+
+async def test_without_nse_history_tickertape_prices_settle_trades(settings: Settings) -> None:
+    configured = Settings(
+        _env_file=None,
+        state_dir=settings.state_dir,
+        nse_live_mcp_url="https://live.example/mcp",
+        tickertape_mcp_url="https://mcp.tickertape.in/mcp",
+    )
+    before = date(2026, 12, 29)
+    book = TradeBook(configured)
+    gap = opened("A", watch_gap=True, last_seen=at("11:00"))
+    await book.add([gap, opened("B", before)])
+    market = TickertapeMarket(
+        minutes={"A": [100.0, 112.0, 121.5, 115.0]}, hours={"B": [99.0, 89.0, 95.0]}
+    )
+    tracker = Tracker(configured, book, connect=market.connect)
+    await tracker.tick(at("18:00"))
+    done = {t.symbol: t for t in book.load()}
+    assert (done["A"].status, done["A"].exit_price) == ("Target hit", 120.0)
+    assert (done["B"].status, done["B"].exit_price) == ("Stop hit", 90.0)
+    assert sorted(market.charts) == ["historical", "intraday"]
+
+
 # ----------------------------------------------------------------------------- storage
 
 

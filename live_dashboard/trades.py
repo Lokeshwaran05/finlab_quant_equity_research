@@ -1,7 +1,8 @@
 """Buy setups followed as paper trades on the day of their scan. No order is ever placed.
 
 A trade moves only on live prices stamped after its scan. Exits are booked at the signal's own
-target and stop. Days the dashboard missed are settled from the daily bar.
+target and stop. Days the dashboard missed are settled from the daily bar: NSE's, or without the
+history server, one made from the prices Tickertape recorded that day.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from .mcp_tools import ToolError, Tools, open_tools
 from .models import Emit, ExitReason, PaperTrade, ScanResult, TradeStatus
 from .screener import live_quote
 from .technicals import SERIES
+from .tickertape import day_prices
 
 log = logging.getLogger(__name__)
 
@@ -186,7 +188,7 @@ def apply_price(
         or (trade.last_seen is not None and at < trade.last_seen)
     ):
         return trade
-    update: dict[str, Any] = {"last_seen": at}
+    update: dict[str, Any] = {"last_seen": at, "last_price": price}
     gap = trade.last_seen is not None and at - trade.last_seen > WATCH_GAP
     if trade.entry_time is not None and gap:
         update["watch_gap"] = True
@@ -279,6 +281,15 @@ async def day_bar(tools: Tools, symbol: str, day: date) -> DayBar | None:
     return DayBar(high, low, close)
 
 
+async def tickertape_bar(tools: Tools, symbol: str, day: date, today: date) -> DayBar | None:
+    """The day's high, low and close from Tickertape's recorded prices, for use without the
+    history server. Its points are minute or hour closes, so the range can be a little narrow."""
+    prices = await day_prices(tools, symbol, day, today)
+    if not prices:
+        return None
+    return DayBar(max(prices), min(prices), prices[-1])
+
+
 # --------------------------------------------------------------------------- tracker
 
 Connect = Callable[[Settings, Emit], AbstractAsyncContextManager[Tools]]
@@ -350,24 +361,27 @@ class Tracker:
         if quoting or past:
             closing = now >= self._session.end(today)
             unused: dict[str, Any] = {}
-            if not quoting:  # Tickertape is only asked for prices
+            if not quoting:  # live prices are not needed; Tickertape gives bars without history
                 unused["nse_live_mcp_url"] = None
-                unused["tickertape_mcp_url"] = None
+                if self.settings.nse_mcp_url is not None:
+                    unused["tickertape_mcp_url"] = None
             if not (past or closing):
                 unused["nse_mcp_url"] = None
             async with self._connect(self.settings.model_copy(update=unused), _discard) as tools:
                 for trade in quoting:
-                    changed[trade.id] = await self._follow(tools, trade, closing)
+                    changed[trade.id] = await self._follow(tools, trade, closing, today)
                 if past:
                     self._past_tried = now
                     for trade in past:
-                        bar = await self._bar(tools, trade)
+                        bar = await self._bar(tools, trade, today)
                         changed[trade.id] = settle_past(trade, bar, self._session, cost)
             self.last_check = now
         if changed:
             await self.book.update(changed.values())
 
-    async def _follow(self, tools: Tools, trade: PaperTrade, closing: bool) -> PaperTrade:
+    async def _follow(
+        self, tools: Tools, trade: PaperTrade, closing: bool, today: date
+    ) -> PaperTrade:
         """A trade of today: apply the live price, and after the close, book the close."""
         cost = self.settings.sim_cost_bps_per_side
         price, at = None, None
@@ -381,7 +395,7 @@ class Tracker:
         if not closing or trade.status != "Open":
             return trade
         end = self._session.end(trade.scan_date)
-        bar = await self._bar(tools, trade)
+        bar = await self._bar(tools, trade, today)
         if bar is not None:
             # A gap in watching means a level may have been passed: judge it as a missed day.
             return settle_past(trade, bar, self._session, cost)
@@ -397,11 +411,13 @@ class Tracker:
             return close_trade(trade, "Closed at close", "close", price, end, cost)
         return trade  # no closing price yet: try again
 
-    async def _bar(self, tools: Tools, trade: PaperTrade) -> DayBar | None:
-        if not tools.available("history"):
-            return None
+    async def _bar(self, tools: Tools, trade: PaperTrade, today: date) -> DayBar | None:
         try:
-            return await day_bar(tools, trade.symbol, trade.scan_date)
+            if tools.available("history"):
+                return await day_bar(tools, trade.symbol, trade.scan_date)
+            if tools.available("tickertape"):
+                return await tickertape_bar(tools, trade.symbol, trade.scan_date, today)
+            return None
         except ToolError as exc:
             log.warning("paper trades: no daily bar for %s: %s", trade.symbol, exc)
             return None

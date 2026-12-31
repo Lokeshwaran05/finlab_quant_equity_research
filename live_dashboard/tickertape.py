@@ -8,14 +8,21 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument
 from finlab_quant.security import sanitize
 
-from .mcp_tools import TICKERTAPE_NEWS, TICKERTAPE_QUOTE, TICKERTAPE_RESOLVE, ToolError, Tools
+from .mcp_tools import (
+    TICKERTAPE_CHART,
+    TICKERTAPE_NEWS,
+    TICKERTAPE_QUOTE,
+    TICKERTAPE_RESOLVE,
+    ToolError,
+    Tools,
+)
 from .models import Emit, TrackedStock
 
 SOURCE_PREFIX = "tickertape://"  # then the symbol, "/" and the publisher
@@ -73,6 +80,43 @@ async def sid_of(tools: Tools, symbol: str) -> str:
     if symbol not in found:
         raise ToolError(f"Tickertape does not know {symbol}")
     return found[symbol]
+
+
+def chart_points(reply: Any, sid: str) -> list[tuple[datetime, float, float]]:
+    """(UTC time, price, volume) from a chart reply's ``ts,lp,v`` text. Bad points are skipped;
+    a reply without the stock's chart is an error."""
+    try:
+        chart = next(c for c in reply if isinstance(c, dict) and c.get("sid") == sid)
+        lines = [line for line in str(chart["points"]).splitlines() if line and line[0] != "#"]
+        columns = lines[0].split(",")
+        at, price, volume = columns.index("ts"), columns.index("lp"), columns.index("v")
+    except (StopIteration, KeyError, TypeError, ValueError, IndexError):
+        raise ToolError("Tickertape's chart is malformed") from None
+    points = []
+    for line in lines[1:]:
+        cells = line.split(",")
+        try:
+            when = datetime.fromisoformat(cells[at].replace("Z", "+00:00"))
+            close, traded = float(cells[price]), float(cells[volume])
+        except (ValueError, IndexError):
+            continue
+        if when.tzinfo and math.isfinite(close) and close > 0 and math.isfinite(traded):
+            points.append((when, close, traded))
+    return points
+
+
+async def day_prices(tools: Tools, symbol: str, day: date, today: date) -> list[float]:
+    """Prices Tickertape recorded on ``day`` (IST): each minute if it is ``today``, each hour
+    within the last month. Empty if it has none."""
+    sid = await sid_of(tools, symbol)
+    arguments: dict[str, Any] = (
+        {"type": "intraday", "intraday": {"sids": [sid]}}
+        if day == today
+        else {"type": "historical", "historical": {"sids": [sid], "duration": "1m"}}
+    )
+    reply = await tools.call("tickertape", TICKERTAPE_CHART, arguments)
+    points = chart_points(reply, sid)
+    return [price for when, price, _ in points if when.astimezone(IST).date() == day]
 
 
 async def tickertape_quote(tools: Tools, symbol: str) -> tuple[float, str]:
