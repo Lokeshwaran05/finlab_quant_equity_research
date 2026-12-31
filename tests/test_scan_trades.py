@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import AsyncGenerator, AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -17,8 +18,9 @@ from live_dashboard import server
 from live_dashboard.mcp_tools import Server, ToolError
 from live_dashboard.mock import MockTools, mock_sources
 from live_dashboard.mock_trades import mock_trades
-from live_dashboard.models import Emit, PaperTrade, ScanResult, TradeLevels
-from live_dashboard.pipeline import Mode, Sources, keep_in_history, results_log, run_scan
+from live_dashboard.models import Emit, Event, PaperTrade, ScanResult, TradeLevels
+from live_dashboard.pipeline import Sources, run_scan
+from live_dashboard.store import Mode, ScanStore
 from live_dashboard.technicals import trade_levels
 from live_dashboard.trades import (
     CLOSED,
@@ -29,6 +31,7 @@ from live_dashboard.trades import (
     TradeRefused,
     apply_price,
     close_trade,
+    exit_now,
     settle_past,
     trade_from,
 )
@@ -425,19 +428,124 @@ async def test_without_nse_history_tickertape_prices_settle_trades(settings: Set
 
 
 async def test_storage_round_trip_and_damage(settings: Settings) -> None:
-    book = TradeBook(settings)
+    book, store = TradeBook(settings), ScanStore(settings)
     assert book.load() == []
     trade = close_trade(opened("A"), "Target hit", "target", 120.0, at("11:00"), 5.0)
     await book.add([trade])
-    with book.path.open("a", encoding="utf-8") as stream:
-        stream.write('{"id": "broken"\n[1]\n')
+    with closing(sqlite3.connect(store.folder / "trades.db")) as db, db:
+        db.execute("INSERT INTO trades (id, status, trade) VALUES ('broken', 'Open', '[1]')")
     assert TradeBook(settings).load() == [trade]
     await book.add([waiting("B")])
     assert [t.symbol for t in book.load()] == ["A", "B"]
-    assert '{"id": "broken"' in book.path.read_text("utf-8")  # kept for a person to mend
-    assert not list(book.path.parent.glob("*.tmp"))
     await book.update([waiting("A")])  # a settled trade is never overwritten
     assert book.load()[0] == trade
+    with closing(sqlite3.connect(store.folder / "trades.db")) as db:  # kept for a person to mend
+        assert db.execute("SELECT trade FROM trades WHERE id = 'broken'").fetchone() == ("[1]",)
+
+
+async def test_files_of_earlier_versions_are_imported_once(settings: Settings) -> None:
+    result = await live_result(settings)
+    folder = settings.state_dir / "daily_scan"
+    (folder / "results").mkdir(parents=True)
+    old = folder / "results" / "2026-12-30_110000_live.json"
+    old.write_text(result.model_dump_json(), "utf-8")
+    (folder / "results" / "2026-12-29_110000_live.json").write_text("{}", "utf-8")
+    newer = result.model_copy(update={"as_of": at("11:30"), "run_id": "r2", "index": "Nifty 500"})
+    (folder / "latest_live.json").write_text(newer.model_dump_json(), "utf-8")
+    trade = waiting("A")
+    lines = f'{trade.model_dump_json()}\n{{"id": "broken"\n'
+    (folder / "trades_live.json").write_text(lines, "utf-8")
+
+    store = ScanStore(settings)
+    assert store.latest("live") == newer
+    assert [r.run_id for r in store.latest_of_day("live", TODAY)] == ["r2", result.run_id]
+    assert store.results_log("live")["total"] == len(result.rows)
+    assert store.by_run(result.run_id, TODAY) == result
+    assert TradeBook(settings).load() == [trade]
+    assert (folder / "trades_live.json").read_text("utf-8") == lines  # the backup is untouched
+    await TradeBook(settings).update([trade.model_copy(update={"status": "Not entered"})])
+    assert ScanStore(settings).trades()[0].status == "Not entered"  # not imported again
+
+
+async def test_a_failed_save_leaves_nothing_behind(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store, result = ScanStore(settings), await live_result(settings)
+
+    def fail(*_: Any) -> None:
+        raise sqlite3.OperationalError("disk full")
+
+    monkeypatch.setattr("live_dashboard.store._set_latest", fail)
+    with pytest.raises(sqlite3.OperationalError):
+        store.save_scan(result)
+    assert (store.scans("live")["scans"], store.results_log("live")["total"]) == ([], 0)
+
+
+async def test_each_day_has_a_file_and_only_the_newest_are_loaded(settings: Settings) -> None:
+    result = await live_result(settings)
+    store = ScanStore(settings.model_copy(update={"scan_log_days": 2}))
+    days = [TODAY - timedelta(days=n) for n in range(4)]
+    for n, day in enumerate(days):
+        for clock in ("11:00", "11:30"):
+            update = {"as_of": at(clock, day), "run_id": f"r{n}-{clock}"}
+            store.save_scan(result.model_copy(update=update))
+        event = Event(seq=1, time=at("11:00", day), kind="run", level="info", message=f"day {n}")
+        store.save_run(f"r{n}", "live", "Nifty 50", [event], automatic=False, failure=None)
+    names = [f"dashboard_{day}_110000.db" for day in reversed(days)]
+    assert sorted(p.name for p in store.folder.glob("dashboard_*.db")) == names
+
+    per_day = len(result.rows)  # the second scan of each day found nothing new
+    log = store.results_log("live")
+    assert (log["scans"], log["total"], log["repeats"]) == (4, 2 * per_day, 2 * per_day)
+    assert [e["logged_date"] for e in log["entries"]] == [
+        day.isoformat() for day in days[:2] for _ in range(per_day)
+    ]
+    first = store.results_log("live", limit=per_day + 1)["entries"]
+    assert [e["logged_date"] for e in first][-2:] == [days[0].isoformat(), days[1].isoformat()]
+    listed = store.scans("live")
+    assert {s["date"] for s in listed["scans"]} == {d.isoformat() for d in days[:2]}
+    assert listed["days"] == [d.isoformat() for d in days]  # all of them can still be picked
+
+    old = days[3]
+    assert store.results_log("live", old)["total"] == per_day
+    assert len(store.scans("live", old)["scans"]) == 2
+    assert store.scan(f"{old}_110000_live") is not None
+    assert [r["id"] for r in store.runs("live", old)["runs"]] == ["r3"]
+    assert store.events("r3") == []
+    assert store.events("r3", old)[0]["message"] == "day 3"
+    assert store.runs("live")["day"] == days[0].isoformat()
+    assert store.runs("live", old - timedelta(days=1))["runs"] == []
+
+
+async def test_logs_and_every_index_of_today_survive_a_restart(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "now_ist", lambda: at("11:00"))
+
+    def app() -> httpx.AsyncClient:
+        made = server.create_app(
+            settings,
+            make_sources=lambda _, now: mock_sources(settings, now, delay=0),
+            index_names=lambda _: ["Nifty 50", "Nifty 500"],
+        )
+        transport = httpx.ASGITransport(app=made)
+        return httpx.AsyncClient(transport=transport, base_url="http://localhost:8000")
+
+    async with app() as http:
+        for index in ("Nifty 500", "Nifty 50"):
+            body = {"mode": "live", "index": index}
+            run_id = (await http.post("/api/scan", json=body)).json()["run_id"]
+            shown = (await http.get(f"/api/runs/{run_id}/events")).text
+    async with app() as http:  # a new server on the same files
+        state = (await http.get("/api/state")).json()
+        assert {r["index"] for r in state["today"]} == {"Nifty 500", "Nifty 50"}
+        logs = (await http.get("/api/logs")).json()
+        assert logs["days"] == [TODAY.isoformat()]
+        assert {r["index"] for r in logs["runs"]} == {"Nifty 500", "Nifty 50"}
+        events = (await http.get(f"/api/logs/{run_id}")).json()["events"]
+        assert [e["seq"] for e in events] == list(range(1, shown.count("event: log") + 1))
+        assert "mcp" in {e["kind"] for e in events}
+        assert (await http.get("/api/logs/none")).status_code == 404
 
 
 # ----------------------------------------------------------------------------- sample data
@@ -453,7 +561,7 @@ def test_sample_trades(settings: Settings) -> None:
     past = [t for t in trades if t.scan_date < TODAY]
     closed = [t for t in past if t.status in CLOSED]
     assert 60 <= len(closed) <= 90
-    assert {t.status for t in past} == {*CLOSED, "Not entered"}
+    assert {t.status for t in past} == {*CLOSED, "Not entered"} - {"Exited"}  # needs a person
     assert TODAY - timedelta(days=63) < min(t.scan_date for t in past)
     assert {t.status for t in trades if t.scan_date == TODAY} == {"Open", "Waiting"}
     for t in closed:
@@ -521,7 +629,7 @@ async def test_api_shape_for_live_and_mock(client: httpx.AsyncClient, settings: 
     assert dates == sorted(dates, reverse=True)
     assert set(sample["trades"][0]) == set(PaperTrade.model_fields)
     assert (await client.get("/api/trades", params={"mode": "x"})).status_code == 422
-    assert not TradeBook(settings).path.exists()
+    assert TradeBook(settings).load() == []
 
 
 async def test_a_trade_starts_only_when_a_person_asks(
@@ -530,7 +638,7 @@ async def test_a_trade_starts_only_when_a_person_asks(
     assert "press Buy" not in await scan(client, "mock")
     events = await scan(client, "live")  # the same sample sources, run as a live scan
     assert "press Buy" in events
-    assert not TradeBook(settings).path.exists()  # the scan itself starts nothing
+    assert TradeBook(settings).load() == []  # the scan itself starts nothing
 
     shown = (await client.get("/api/state")).json()["latest"]["live"]
     symbol = next(r["symbol"] for r in shown["rows"] if r["levels"])
@@ -553,6 +661,72 @@ async def test_a_trade_starts_only_when_a_person_asks(
     assert len(TradeBook(settings).load()) == 1
 
 
+async def test_a_person_can_exit_a_trade_at_any_time(
+    client: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await scan(client, "live")
+    shown = (await client.get("/api/state")).json()["latest"]["live"]
+    symbols = [r["symbol"] for r in shown["rows"] if r["levels"]][:2]
+    for symbol in symbols:
+        await client.post("/api/trades", json={"run_id": shown["run_id"], "symbol": symbol})
+    book = TradeBook(settings)
+    waiting, bought = book.load()
+    ask = {"trade_id": waiting.id}
+    dropped = await client.post("/api/trades/exit", json=ask)
+    assert (dropped.status_code, dropped.json()["status"]) == (200, "Cancelled")
+    assert dropped.json()["net_pnl"] is None
+    again = await client.post("/api/trades/exit", json=ask)
+    assert (again.status_code, "already ended" in again.json()["error"]) == (409, True)
+    assert (await client.post("/api/trades/exit", json={"trade_id": "x"})).status_code == 404
+
+    got = await client.post("/api/quotes", json={"symbols": [bought.symbol], "run_ids": []})
+    price = got.json()["quotes"][bought.symbol]["price"]
+    levels = bought.levels.model_copy(update={"stop": price * 0.9, "target": price * 1.1})
+    entry = {"status": "Open", "entry_price": price - 1, "entry_time": at("10:30")}
+    entered = bought.model_copy(update={**entry, "levels": levels, "scanned_at": at("10:29")})
+    await book.update([entered])
+    ask = {"trade_id": bought.id}
+    monkeypatch.setattr(server, "now_ist", lambda: at("15:45"))
+    late = await client.post("/api/trades/exit", json=ask)
+    assert (late.status_code, "market is closed" in late.json()["error"]) == (409, True)
+    monkeypatch.setattr(server, "now_ist", lambda: at("11:00"))
+    foreign = await client.post(
+        "/api/trades/exit", json=ask, headers={"origin": "http://evil.test"}
+    )
+    assert foreign.status_code == 403
+    ended = (await client.post("/api/trades/exit", json=ask)).json()
+    assert (ended["status"], ended["exit_reason"]) == ("Exited", "person")
+    assert ended["exit_price"] == price
+    assert ended["gross_pnl"] == pytest.approx(bought.quantity, abs=0.01)
+    assert ended["net_pnl"] == pytest.approx(ended["gross_pnl"] - ended["charges"], abs=0.01)
+    await book.update([entered])  # a check that began before the exit
+    assert book.load()[1].status == "Exited"
+    state = (await client.get("/api/state")).json()
+    assert state["trades_today"] == {"waiting": 0, "open": 0, "closed": 1}
+
+
+@pytest.mark.parametrize(
+    ("price", "clock", "status", "booked"),
+    [
+        (101.0, "11:00", "Exited", 101.0),
+        (99.0, "10:40", "Exited", 100.5),  # older than the last price seen
+        (120.0, "11:00", "Target hit", 110.0),
+        (80.0, "11:00", "Stop hit", 90.0),
+    ],
+)
+async def test_exit_uses_the_newest_price(
+    settings: Settings, price: float, clock: str, status: str, booked: float
+) -> None:
+    result = await live_result(settings)
+    symbol = next(r.symbol for r in result.rows if r.levels)
+    trade = trade_from(result, symbol, at("10:00"))
+    levels = trade.levels.model_copy(update={"stop": 90.0, "target": 110.0})
+    seen = {"entry_time": at("10:30"), "last_seen": at("10:50"), "last_price": 100.5}
+    update = {"levels": levels, "status": "Open", "entry_price": 100.0, **seen}
+    ended = exit_now(trade.model_copy(update=update), price, at(clock), Session(), 5.0)
+    assert (ended.status, ended.exit_price) == (status, booked)
+
+
 async def test_no_trade_starts_after_the_close(
     client: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -563,7 +737,7 @@ async def test_no_trade_starts_after_the_close(
     late = await client.post("/api/trades", json={"run_id": shown["run_id"], "symbol": symbol})
     assert late.status_code == 409
     assert "closed for the day" in late.json()["error"]
-    assert not TradeBook(settings).path.exists()
+    assert TradeBook(settings).load() == []
 
 
 async def test_quotes_for_every_stock_on_the_page(client: httpx.AsyncClient) -> None:
@@ -582,16 +756,16 @@ async def test_quotes_for_every_stock_on_the_page(client: httpx.AsyncClient) -> 
 
 async def test_the_day_log_adds_only_new_or_changed_stocks(settings: Settings) -> None:
     first = await live_result(settings)
-    keep_in_history(first, settings)
+    ScanStore(settings).save_scan(first)
     moved, *others = first.rows
     assert moved.price is not None
     changed = moved.model_copy(update={"price": moved.price + 1})
     # The second scan finds one stock at a new price; its new price time alone is no change.
     same = [r.model_copy(update={"price_time": "2026-12-30 11:29:00"}) for r in others]
     later = {"as_of": at("11:30"), "run_id": "r2", "index": "Nifty 500"}
-    keep_in_history(first.model_copy(update={**later, "rows": (changed, *same)}), settings)
+    ScanStore(settings).save_scan(first.model_copy(update={**later, "rows": (changed, *same)}))
 
-    log = results_log(settings, "live", TODAY)
+    log = ScanStore(settings).results_log("live", TODAY)
     assert (log["scans"], log["repeats"]) == (2, len(others))
     assert log["total"] == len(log["entries"]) == len(first.rows) + 1
     newest, *before = log["entries"]
@@ -601,27 +775,27 @@ async def test_the_day_log_adds_only_new_or_changed_stocks(settings: Settings) -
     old = next(e for e in before if e["symbol"] == moved.symbol)
     assert (old["logged_change"], old["logged_latest"], newest["logged_latest"]) == (
         "New", False, True)  # fmt: skip
-    found = results_log(settings, "live", query=f" {moved.symbol.lower()} ", limit=1)
+    found = ScanStore(settings).results_log("live", query=f" {moved.symbol.lower()} ", limit=1)
     assert (found["total"], len(found["entries"])) == (2, 1)
-    yesterday = results_log(settings, "live", TODAY - timedelta(days=1))
+    yesterday = ScanStore(settings).results_log("live", TODAY - timedelta(days=1))
     assert yesterday["entries"] == []
 
 
 async def test_an_automatic_scan_is_kept_only_when_it_adds_something(settings: Settings) -> None:
     first = await live_result(settings)
-    keep_in_history(first, settings)
+    ScanStore(settings).save_scan(first)
     row, *others = first.rows
     assert row.price is not None
 
     def automatic(clock: str, **change: Any) -> None:
         rows = (row.model_copy(update=change), *others)
         update = {"as_of": at(clock), "run_id": clock, "automatic": True, "rows": rows}
-        keep_in_history(first.model_copy(update=update), settings)
+        ScanStore(settings).save_scan(first.model_copy(update=update))
 
     automatic("11:30", price=row.price + 1)  # a moved price alone
-    assert results_log(settings, "live")["scans"] == 1
+    assert ScanStore(settings).results_log("live")["scans"] == 1
     automatic("11:35", buy_status="Expired")
-    log = results_log(settings, "live")
+    log = ScanStore(settings).results_log("live")
     assert (log["scans"], log["total"]) == (2, len(first.rows) + 1)
     assert (log["entries"][0]["symbol"], log["entries"][0]["logged_automatic"]) == (
         row.symbol, True)  # fmt: skip

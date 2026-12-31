@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sqlite3
 import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
@@ -35,26 +36,13 @@ from .mcp_tools import ToolPool, Tools
 from .mock import mock_sources
 from .mock_trades import mock_trades
 from .models import Event, EventKind, Level, ScanError, ScanResult, TradeLevels
-from .pipeline import (
-    Mode,
-    Sources,
-    filing_archive,
-    history,
-    keep_in_history,
-    kept_run,
-    live_sources,
-    load_history,
-    load_result,
-    results_log,
-    run_scan,
-    save_latest,
-    save_result,
-)
+from .pipeline import Sources, filing_archive, live_sources, run_scan, save_report
 from .quotes import Quote, live_quotes
 from .report import to_markdown
 from .screener import buy_status_for
-from .trades import CLOSED, Tracker, TradeBook, TradeRefused, trade_from
-from .watch import Watch, reprice
+from .store import Mode, ScanStore
+from .trades import CLOSED, UNSETTLED, Tracker, TradeBook, TradeRefused, trade_from
+from .watch import Watch, as_shown, reprice
 
 log = logging.getLogger(__name__)
 WEB = Path(__file__).parent / "web"
@@ -81,6 +69,14 @@ class TradeRequest(BaseModel):
 
     run_id: str = Field(min_length=1, max_length=40)
     symbol: str = Field(min_length=1, max_length=40)
+
+
+class ExitRequest(BaseModel):
+    """A person's request to end one of their paper trades now."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    trade_id: str = Field(min_length=1, max_length=60)
 
 
 class QuotesRequest(BaseModel):
@@ -167,6 +163,7 @@ def create_app(
     quote_tools: QuoteTools | None = None,
 ) -> FastAPI:
     store = archive or filing_archive(settings)
+    kept = ScanStore(settings)
     runs: dict[str, Run] = {}
     tasks: set[asyncio.Task[None]] = set()
     current: list[Run] = []
@@ -303,6 +300,8 @@ def create_app(
         indices = await known_indices()
         run = next((run for run in current if not run.automatic), None)
         latest = {"live": watch.latest(), "mock": latest_mock[0]}
+        now = now_ist()
+        today = [as_shown(r, now) for r in kept.latest_of_day("live", now.date())]
         return {
             "running": run is not None,
             "run_id": run.id if run else None,
@@ -310,6 +309,7 @@ def create_app(
             "indices": indices or [settings.scan_index],
             "default_index": settings.scan_index,
             "latest": {mode: to_plain(r) if r else None for mode, r in latest.items()},
+            "today": [to_plain(r) for r in today],  # the newest scan of every index
             "trades_today": trades_today(),
             "watch_seconds": settings.scan_watch_seconds,
             "live_ready": {
@@ -322,6 +322,19 @@ def create_app(
             },
         }
 
+    def save_log(run: Run) -> None:
+        try:
+            kept.save_run(
+                run.id,
+                run.mode,
+                run.index,
+                run.events,
+                automatic=run.automatic,
+                failure=run.failure,
+            )
+        except (OSError, sqlite3.Error) as exc:  # the scan itself is fine without its log
+            log.warning("saving a scan log failed: %s", type(exc).__name__)
+
     async def execute(run: Run) -> None:
         try:
             now = now_ist()
@@ -329,10 +342,9 @@ def create_app(
             result = await run_scan(run.id, run.mode, run.index, sources, run.emit, now)
             if run.automatic:
                 result = result.model_copy(update={"automatic": True})
-                save_latest(result, settings)
-                keep_in_history(result, settings)
-            else:
-                path = save_result(result, settings, to_markdown(result))
+            kept.save_scan(result)
+            if not run.automatic:
+                path = save_report(result, settings, to_markdown(result))
                 run.emit("result", f"Report saved: {path.as_posix()}")
                 if run.mode == "live":
                     offer_trades(run, result)
@@ -351,6 +363,7 @@ def create_app(
         finally:
             if run.result is None and run.failure is None:
                 run.failure = "The scan was stopped."
+            save_log(run)
             current.remove(run)
             run.finish()
 
@@ -381,16 +394,13 @@ def create_app(
         async with pool.open(_discard) as tools:
             return await reprice(result, tools, now)
 
-    latest_mock = [load_result(settings, "mock")]
-    for mode in ("live", "mock"):  # scans saved before the log existed: keep the latest one
-        if (saved := load_result(settings, mode)) is not None:
-            keep_in_history(saved, settings)
+    latest_mock = [kept.latest("mock")]
     watch = Watch(
         settings,
         scan=automatic_scan,
         reprice=new_prices,
         market_open=tracker.market_open,
-        saved=load_result(settings, "live"),
+        saved=kept.latest("live"),
         now=lambda: now_ist(),
     )
 
@@ -428,14 +438,26 @@ def create_app(
         after = int(last_event_id) if last_event_id.isdecimal() else 0
         return StreamingResponse(run.stream(after), media_type="text/event-stream")
 
+    @app.get("/api/logs")
+    async def scan_logs(mode: Mode = "live", day: date | None = None) -> dict[str, Any]:
+        """The saved logs of a day's scans, by default of the newest day that has any."""
+        return kept.runs(mode, day)
+
+    @app.get("/api/logs/{run_id}")
+    async def scan_log(run_id: str, day: date | None = None) -> Response:
+        found = kept.events(run_id, day)
+        if not found:
+            return JSONResponse({"error": "no such log"}, 404)
+        return JSONResponse({"events": found})
+
     @app.get("/api/results")
-    async def results(mode: Mode = "live") -> dict[str, Any]:
-        """The scans you started, newest first, for the results log."""
-        return {"scans": history(settings, mode)}
+    async def results(mode: Mode = "live", day: date | None = None) -> dict[str, Any]:
+        """The kept scans of the recent days, or of one day however old, newest first."""
+        return kept.scans(mode, day)
 
     @app.get("/api/results/{scan_id}")
     async def one_result(scan_id: str) -> Response:
-        result = load_history(settings, scan_id)
+        result = kept.scan(scan_id)
         if result is None:
             return JSONResponse({"error": "no such scan"}, 404)
         return JSONResponse(to_plain(result))
@@ -444,10 +466,9 @@ def create_app(
         """A live scan a page may be showing: one of the last few run, the latest, or a kept one
         of today."""
         run = runs.get(run_id)
-        for result in (run.result if run else None, load_result(settings, "live")):
-            if result is not None and result.run_id == run_id and result.mode == "live":
-                return result
-        return kept_run(settings, run_id, now_ist().date())
+        if run is not None and run.result is not None and run.mode == "live":
+            return run.result
+        return kept.by_run(run_id, now_ist().date())
 
     @app.post("/api/trades", status_code=201)
     async def start_trade(body: TradeRequest) -> Response:
@@ -466,7 +487,7 @@ def create_app(
             return JSONResponse({"error": "the market has closed for the day"}, 409)
         try:
             added = await book.add([trade])
-        except OSError as exc:
+        except (OSError, sqlite3.Error) as exc:
             log.warning("saving a paper trade failed: %s", type(exc).__name__)
             return JSONResponse({"error": "the paper trade could not be saved"}, 500)
         if not added:
@@ -477,6 +498,26 @@ def create_app(
         return JSONResponse(trade.model_dump(mode="json"), 201)
 
     open_quotes = quote_tools or (lambda: pool.open(_discard))
+
+    @app.post("/api/trades/exit")
+    async def exit_trade(body: ExitRequest) -> Response:
+        """End a paper trade because the person asked to: at the live price, or if it was not
+        entered yet, by dropping it."""
+        trade = next((t for t in book.load() if t.id == body.trade_id), None)
+        if trade is None:
+            return JSONResponse({"error": "this trade does not exist"}, 404)
+        if trade.status not in UNSETTLED:
+            return JSONResponse({"error": f"this trade has already ended: {trade.status}"}, 409)
+        try:
+            async with open_quotes() as tools:
+                ended = await tracker.exit(tools, trade, now_ist())
+        except TradeRefused as exc:
+            return JSONResponse({"error": str(exc)}, 409)
+        except (OSError, sqlite3.Error) as exc:
+            log.warning("saving an exit failed: %s", type(exc).__name__)
+            return JSONResponse({"error": "the exit could not be saved"}, 500)
+        log.info("paper trade ended for %s: %s", trade.symbol, ended.status)
+        return JSONResponse(ended.model_dump(mode="json"))
 
     @app.post("/api/quotes")
     async def quotes(body: QuotesRequest) -> dict[str, Any]:
@@ -516,8 +557,8 @@ def create_app(
         q: str = Query(default="", max_length=100),
         limit: int = Query(default=300, ge=1, le=5000),
     ) -> dict[str, Any]:
-        """All kept scans as one list, newest first, without repeats."""
-        return results_log(settings, mode, day, q, limit)
+        """The kept scans of the recent days, or of one day, as one list without repeats."""
+        return kept.results_log(mode, day, q, limit)
 
     app.mount("/", StaticFiles(directory=WEB, html=True))
     return app

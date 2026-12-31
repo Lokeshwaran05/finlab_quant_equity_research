@@ -206,6 +206,25 @@ def test_build_screener_without_a_model() -> None:
     assert "LLM_MODEL isn't set" in warning
 
 
+def test_build_screener_needs_a_key(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for name in (
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_PROFILE",
+        "ANTHROPIC_CONFIG_DIR",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    for name in ("HOME", "USERPROFILE", "APPDATA"):  # no sign-in either
+        monkeypatch.setenv(name, str(tmp_path))
+    settings = Settings(_env_file=None, llm_model="some-model")
+    screener, warning = C.build_screener(settings)
+    assert screener.name == "keyword rules"
+    assert "ANTHROPIC_API_KEY isn't set" in (warning or "")
+    with_key = settings.model_copy(update={"anthropic_api_key": SecretStr("test")})
+    screener, warning = C.build_screener(with_key)
+    assert (screener.name, warning) == ("some-model", None)
+
+
 # ------------------------------------------------------------------ archive and collection
 
 

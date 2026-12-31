@@ -417,10 +417,15 @@ class _ClaudeScreener:
 
 
 def build_screener(settings: Settings) -> tuple[Screener, str | None]:
-    """Claude when a model is set, otherwise keyword rules and a warning saying why."""
-    if settings.llm_provider == "anthropic" and settings.llm_model:
-        return _ClaudeScreener(ClaudeReasoner(settings)), None
-    reason = "LLM_PROVIDER is rules" if settings.llm_provider == "rules" else "LLM_MODEL isn't set"
+    """Claude when a model and a key are set, otherwise keyword rules and a warning saying why."""
+    if settings.llm_provider == "rules":
+        reason = "LLM_PROVIDER is rules"
+    elif not settings.llm_model:
+        reason = "LLM_MODEL isn't set"
+    elif (reasoner := ClaudeReasoner(settings)).has_credentials:
+        return _ClaudeScreener(reasoner), None
+    else:  # every call would fail, and a scan without catalysts looks like a day without news
+        reason = "ANTHROPIC_API_KEY isn't set"
     return SubjectRules(), f"Catalysts are judged by keyword rules because {reason}."
 
 

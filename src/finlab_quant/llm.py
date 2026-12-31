@@ -107,6 +107,12 @@ class ClaudeReasoner:
             api_key=key.get_secret_value() if key else None, timeout=settings.llm_timeout_seconds
         )
 
+    @property
+    def has_credentials(self) -> bool:
+        """Whether an API key or a sign-in was found. It says nothing about whether it works."""
+        found = (self._client.api_key, self._client.auth_token, self._client.credentials)
+        return any(found)
+
     async def screen(self, context: ScreeningContext) -> ScreenerOutput:
         documents = "\n\n".join(
             f"Document {n}, published {age:.0f} hours before the analysis:\n{text}"

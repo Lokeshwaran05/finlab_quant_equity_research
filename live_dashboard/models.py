@@ -190,9 +190,11 @@ TradeStatus = Literal[
     "Stop hit",
     "Closed at close",  # neither level reached: closed at the day's last price
     "Not entered",  # the day ended, or the stop was reached, before the price entered the zone
+    "Exited",  # a person closed it, at the live price of that moment
+    "Cancelled",  # a person dropped it before it was entered
     "Not tracked",  # the dashboard was not running, so entry and exit are unknown
 ]
-ExitReason = Literal["target", "stop", "close"]
+ExitReason = Literal["target", "stop", "close", "person"]
 
 
 class PaperTrade(StrictModel):

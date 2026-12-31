@@ -111,6 +111,8 @@ class Settings(BaseSettings):
     scan_refresh_minutes: int = Field(default=5, ge=1, le=240)
     # Live price checks for paper trades while the market is open. 0 switches tracking off.
     scan_track_seconds: int = Field(default=60, ge=0, le=900)
+    # Each day has its own file; the page loads this many of the newest. Older ones are kept.
+    scan_log_days: int = Field(default=10, ge=1, le=366)
     news_lookback_hours: int = Field(default=72, ge=1, le=24 * 120)
 
     # --- Risk ---

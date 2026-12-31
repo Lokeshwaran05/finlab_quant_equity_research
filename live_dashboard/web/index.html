@@ -179,7 +179,7 @@
               <th scope="col" class="num">Stop Loss (₹)</th>
               <th scope="col">Trade Status</th>
               <th scope="col">Fundamentals</th>
-              <th scope="col" class="order">Buy</th>
+              <th scope="col" class="order">Buy / Exit</th>
             </tr>
           </thead>
           <tbody id="rows">
@@ -333,10 +333,10 @@
           </label>
           <label class="logs-field">
             <span class="logs-label">Date</span>
-            <select id="full-date"><option value="">All dates</option></select>
+            <select id="full-date"><option value="">Recent days</option></select>
           </label>
         </div>
-        <p class="muted fine">All saved scans, newest first; only a stock's newest line of today has a live price. ↓ lower is better · ↑ higher is better.</p>
+        <p class="muted fine">Scans of the last days, newest first; only a stock's newest line of today has a live price. ↓ lower is better · ↑ higher is better.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Scan results table, scroll horizontally for all columns">
           <table>
             <thead>
@@ -359,7 +359,7 @@
                 <th scope="col">Fundamentals</th>
                 <th scope="col">Reason</th>
                 <th scope="col">Source</th>
-                <th scope="col" class="order">Buy</th>
+                <th scope="col" class="order">Buy / Exit</th>
               </tr>
             </thead>
             <tbody id="rows-full">
@@ -402,6 +402,16 @@
       </section>
       <section class="card block" aria-labelledby="log-title">
         <h2 id="log-title">Live Log</h2>
+        <div class="logs-filters" role="group" aria-label="Choose a saved log">
+          <label class="logs-field">
+            <span class="logs-label">Date</span>
+            <select id="log-date"></select>
+          </label>
+          <label class="logs-field">
+            <span class="logs-label">Scan</span>
+            <select id="log-run"></select>
+          </label>
+        </div>
         <div id="log" class="log" tabindex="0" role="log" aria-live="off" aria-label="Live log, newest at the bottom"></div>
       </section>
     </div>
@@ -478,7 +488,7 @@
           <select id="scanlog-scan"></select>
         </label>
       </div>
-      <p class="muted fine">A day's scans in one list, at the prices of each scan. ↓ lower is better · ↑ higher is better.</p>
+      <p class="muted fine">A day's scans in one list, at the prices of each scan. Pick a date to open an older day. ↓ lower is better · ↑ higher is better.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Saved scan results, scroll horizontally for all columns">
         <table>
           <thead>

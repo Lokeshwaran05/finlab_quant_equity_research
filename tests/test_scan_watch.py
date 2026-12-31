@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import AsyncGenerator, AsyncIterator, Callable
@@ -28,6 +29,7 @@ from live_dashboard.mock import MockTools, mock_sources
 from live_dashboard.models import ScanError, ScanResult
 from live_dashboard.pipeline import Mode, Sources, run_scan
 from live_dashboard.screener import run_agent2
+from live_dashboard.store import ScanStore
 from live_dashboard.trades import TradeBook
 from live_dashboard.watch import Watch, as_shown, changes, reprice
 
@@ -261,7 +263,7 @@ async def test_the_live_window_records_no_paper_trades(
         stream = (await live_endpoint(app)(index="Nifty 50")).body_iterator
         shown = await read(stream, "result")
         assert any(row["levels"] for row in shown["rows"])
-        assert not TradeBook(settings).path.exists()
+        assert TradeBook(settings).load() == []
         assert not (settings.state_dir / "daily_scan" / "reports").exists()
         ready = (await http.get("/api/state")).json()
         assert ready["running"] is False
@@ -270,7 +272,7 @@ async def test_the_live_window_records_no_paper_trades(
         started = await http.post("/api/scan", json={"mode": "live", "index": "Nifty 50"})
         await http.get(f"/api/runs/{started.json()['run_id']}/events")
         assert (settings.state_dir / "daily_scan" / "reports").exists()
-        assert not TradeBook(settings).path.exists()
+        assert TradeBook(settings).load() == []
         await stream.aclose()
 
 
@@ -282,8 +284,7 @@ async def test_a_person_takes_over_or_replaces_an_automatic_scan(
         ({"mode": "live", "index": "Nifty 50"}, True),
         ({"mode": "mock", "index": "Nifty 50"}, False),
     ):
-        TradeBook(settings).path.unlink(missing_ok=True)
-        (settings.state_dir / "daily_scan" / "latest_live.json").unlink(missing_ok=True)
+        shutil.rmtree(ScanStore(settings).folder)
         app = app_for(settings, delay=0.02)
         async with page(app) as http:
             stream = (await live_endpoint(app)(index="Nifty 50")).body_iterator

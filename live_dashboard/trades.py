@@ -1,23 +1,20 @@
 """Buy setups followed as paper trades on the day of their scan. No order is ever placed.
 
-A trade starts only when a person presses Buy on a scan row: a scan never starts
-one by itself. A trade moves only on live prices stamped after that. Exits are booked at the
-signal's own target and stop. Days the dashboard missed are settled from the daily bar: NSE's, or
-without the history server, one made from the prices Tickertape recorded that day.
+A trade starts only when a person presses Buy on a scan row: a scan never starts one by itself.
+It moves only on live prices stamped after that. Exits are booked at the signal's own target and
+stop, or at the live price when a person presses Exit. Days the dashboard missed are settled from
+the daily bar: NSE's, or without the history server, one made from the prices Tickertape recorded
+that day.
 """
 
 from __future__ import annotations
 
 import logging
 import math
-import os
-import tempfile
-from asyncio import Lock
 from collections.abc import Callable, Iterable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from pathlib import Path
 from typing import Any
 
 from finlab_quant.config import Settings
@@ -26,13 +23,14 @@ from finlab_quant.market_calendar import IST, CalendarUnavailableError, MarketCa
 from .mcp_tools import ToolError, Tools, open_tools
 from .models import Emit, ExitReason, PaperTrade, ScanResult, TradeStatus
 from .quotes import live_quote
+from .store import ScanStore
 from .technicals import SERIES
 from .tickertape import day_prices
 
 log = logging.getLogger(__name__)
 
 UNSETTLED: tuple[TradeStatus, ...] = ("Waiting", "Open")
-CLOSED: tuple[TradeStatus, ...] = ("Target hit", "Stop hit", "Closed at close")
+CLOSED: tuple[TradeStatus, ...] = ("Target hit", "Stop hit", "Closed at close", "Exited")
 # A price this close to the end of the session stands for the close.
 CLOSE_TOLERANCE = timedelta(minutes=5)
 # Longer than the slowest check (SCAN_TRACK_SECONDS is at most 15 minutes) plus a missed one.
@@ -80,61 +78,20 @@ def trade_from(result: ScanResult, symbol: str, started_at: datetime) -> PaperTr
 
 
 class TradeBook:
-    """The live trades, one JSON object per line, rewritten atomically."""
+    """The live trades, in the dashboard's database."""
 
     def __init__(self, settings: Settings) -> None:
-        self.path = settings.state_dir / "daily_scan" / "trades_live.json"
-        self._lock = Lock()
+        self._store = ScanStore(settings)
 
     def load(self) -> list[PaperTrade]:
-        return self._read()[0]
+        return self._store.trades()
 
     async def add(self, trades: Iterable[PaperTrade]) -> int:
         """Keeps the first trade per symbol and scan date. Returns how many were new."""
-        async with self._lock:
-            kept, damaged = self._read()
-            known = {trade.id for trade in kept}
-            new = [trade for trade in trades if trade.id not in known]
-            if new:
-                self._write([*kept, *new], damaged)
-            return len(new)
+        return self._store.add_trades(trades)
 
     async def update(self, changed: Iterable[PaperTrade]) -> None:
-        async with self._lock:
-            by_id = {trade.id: trade for trade in changed}
-            kept, damaged = self._read()
-            merged = [by_id.get(t.id, t) if t.status in UNSETTLED else t for t in kept]
-            if merged != kept:
-                self._write(merged, damaged)
-
-    def _read(self) -> tuple[list[PaperTrade], list[str]]:
-        """Trades, and the lines that could not be read. Other I/O errors are not hidden."""
-        try:
-            text = self.path.read_text("utf-8", errors="replace")
-        except FileNotFoundError:
-            return [], []
-        trades, damaged = [], []
-        for line in text.split("\n"):
-            if not line.strip():
-                continue
-            try:
-                trades.append(PaperTrade.model_validate_json(line))
-            except ValueError:
-                log.warning("skipped a damaged line in %s", self.path.name)
-                damaged.append(line)
-        return trades, damaged
-
-    def _write(self, trades: list[PaperTrade], damaged: list[str]) -> None:
-        # Damaged lines are written back, so that nothing is lost for good.
-        lines = [*(trade.model_dump_json() for trade in trades), *damaged]
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        handle, temporary = tempfile.mkstemp(dir=self.path.parent, suffix=".tmp")
-        try:
-            with os.fdopen(handle, "w", encoding="utf-8") as stream:
-                stream.write("".join(f"{line}\n" for line in lines))
-            os.replace(temporary, self.path)
-        finally:
-            Path(temporary).unlink(missing_ok=True)
+        self._store.update_trades(changed, UNSETTLED)
 
 
 # --------------------------------------------------------------------------- transitions
@@ -216,6 +173,19 @@ def apply_price(
     if price <= levels.stop:
         return close_trade(seen, "Stop hit", "stop", levels.stop, at, cost_bps)
     return seen
+
+
+def exit_now(
+    trade: PaperTrade, price: float, at: datetime, session: Session, cost_bps: float
+) -> PaperTrade:
+    """Close an open trade because a person asked to, at the newest price known. If that price
+    already reached the target or the stop, the trade ends there as it would have by itself."""
+    moved = apply_price(trade, price, at, session, cost_bps)
+    if moved.status != "Open":
+        return moved
+    if moved.last_seen is not None and moved.last_price is not None:
+        price, at = moved.last_price, moved.last_seen  # never a price older than one seen before
+    return close_trade(moved, "Exited", "person", price, at, cost_bps)
 
 
 @dataclass(frozen=True, slots=True)
@@ -333,6 +303,28 @@ class Tracker:
             return self._calendar.is_open(now)
         except CalendarUnavailableError:
             return False
+
+    async def exit(self, tools: Tools, trade: PaperTrade, now: datetime) -> PaperTrade:
+        """End one trade now because a person asked to. Returns it as saved: if a check settled it
+        in the meantime, that result stands."""
+        if trade.status == "Waiting":
+            ended = trade.model_copy(update={"status": "Cancelled"})
+        else:
+            if trade.scan_date != now.astimezone(IST).date() or not self.market_open(now):
+                raise TradeRefused(
+                    "the market is closed: this trade is settled by itself at its day's prices"
+                )
+            try:
+                quote = await live_quote(tools, trade.symbol, now, self._calendar)
+            except ToolError as exc:
+                log.warning("paper trades: no live price for %s: %s", trade.symbol, exc)
+                raise TradeRefused("there is no live price right now: try again shortly") from None
+            if quote.at is None:
+                raise TradeRefused("there is no live price right now: try again shortly")
+            cost = self.settings.sim_cost_bps_per_side
+            ended = exit_now(trade, quote.price, quote.at, self._session, cost)
+        await self.book.update([ended])
+        return next(t for t in self.book.load() if t.id == trade.id)
 
     def can_trade(self, trade: PaperTrade) -> bool:
         """False if no session is left after the scan."""

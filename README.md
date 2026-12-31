@@ -245,7 +245,20 @@ noted on the row. A failed re-price keeps the old price and says so.
 of the checks passed, failed or could not be run: news, fundamentals, technicals, the 200-day average
 and the price levels. Any failure means "No buy setup".
 
-**Scan History.** Every scan is kept by date in `var/daily_scan/results/` (an automatic one only when
+**Storage.** Everything is kept in SQLite files in `var/daily_scan/db/`, so it survives a restart:
+
+| File | Holds |
+| --- | --- |
+| `dashboard_2026-12-31_125210.db` | One day's scans and scan logs with their MCP calls; the name has the day and the time of its first scan |
+| `trades.db` | All paper trades, because open trades and all-time figures need every one of them |
+
+The page loads the newest `SCAN_LOG_DAYS` (10) day files. Older files are never deleted and are opened only when
+you pick their date in Logs → Scan History or Developer → Live Log. To archive a day, move its file away. The
+first start copies in what earlier versions saved as JSON files (`results/`, `latest_*.json`,
+`trades_live.json`), which then stay as a backup. To back everything up, stop the dashboard and copy the
+folder.
+
+**Scan History.** Every scan is kept by date (an automatic one only when
 it finds a new or changed stock), and Developer → Full Results and the Logs tab show them with the prices as they were then. A day's scans are joined into one list without
 repeats: a stock is added again only when its price, buy status, signal, verdict or levels changed.
 
@@ -296,6 +309,7 @@ the shared settings, feeds, calendar, indicators and risk rules in `src/finlab_q
 | `tickertape.py`, `tickertape_auth.py` | Tickertape news, figures and prices; OAuth sign-in |
 | `screener.py`, `technicals.py`, `fundamentals.py` | Agent 2: prices, ATR levels, ratio checks |
 | `pipeline.py` | The LangGraph run of both agents |
+| `store.py` | The SQLite files: one per day for scans and scan logs, one for paper trades |
 | `trades.py` | Paper-trade tracking |
 | `watch.py` | The live window: ready results and minute-by-minute renewal |
 | `checkup.py` | `scan-check`: how long each connection and a scan take |
@@ -329,7 +343,7 @@ stocks with no news of their own, at most 10 per sector (alphabetically).
 | `TICKERTAPE_MCP_URL` and a sign-in | Tickertape news and fundamentals | n/a, and no buy setups |
 | `SCAN_WATCH_SECONDS`, `SCAN_REFRESH_MINUTES` | How often the live window renews | 60 and 5 |
 | `SCAN_OFFICIAL_FEEDS`, `SCAN_NEWS_FEEDS` | Releases and newspapers | Built-in lists |
-| `LLM_MODEL` and `ANTHROPIC_API_KEY` | Claude reads filings and attachments | Keyword rules, which cannot judge size |
+| `LLM_MODEL` and `ANTHROPIC_API_KEY` | Claude reads filings and attachments | Keyword rules, which cannot judge size, if either is missing |
 
 **Tickertape sign-in.** Set `TICKERTAPE_MCP_URL=https://mcp.tickertape.in/mcp`, then run
 `uv run finlab-quant tickertape-login` and sign in in the browser. It asks for the `market_data`
@@ -358,7 +372,9 @@ above, stop 1.5 ATR below that zone, target at twice the risk. They are rules, n
 followed on that day at the levels you saw; no order is placed. Each stock can be started once a day.
 It is entered when a live price stamped after your click is inside the buy zone, and is
 dropped if the stop is reached first or the day ends. It ends at the target or the stop, booked at
-those signal levels rather than the price seen, or else at that day's close. The quantity follows
+those signal levels rather than the price seen, or else at that day's close. **Exit** in the same column
+ends it sooner: an open trade is closed at the live price ("Exited"), and one not entered yet is dropped
+without a result ("Cancelled"). An open trade needs the market open for this. The quantity follows
 `RISK_PER_TRADE_PCT`, `TRADING_CAPITAL_INR` and `MAX_CAPITAL_PER_TRADE_INR`, and charges are
 `SIM_COST_BPS_PER_SIDE` of each side. Tracking needs the dashboard running during market hours (every
 `SCAN_TRACK_SECONDS`, 0 turns it off), and a price that touches a level between two checks is missed.

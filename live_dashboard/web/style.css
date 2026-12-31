@@ -373,12 +373,14 @@ td.nowrap { white-space: nowrap; }
 .price-closed { color: var(--muted); }
 .price-note { color: var(--warn-ink); }
 
-/* ---- Buy (starts a paper trade) ---- */
+/* ---- Buy and Exit (start and end a paper trade) ---- */
 .trade-start { padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .trade-start:hover { filter: brightness(1.08); }
-.trade-start:disabled { opacity: .6; cursor: default; }
+.trade-exit { margin-top: 4px; padding: 5px 12px; border: 1px solid var(--neg-ink); border-radius: 999px; background: transparent; color: var(--neg-ink); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.trade-exit:hover { background: var(--neg-ink); color: var(--card); }
+.trade-start:disabled, .trade-exit:disabled { opacity: .6; cursor: default; }
 tr.pinned > td { background: var(--accent-soft); }
 .search-note { margin: 0 0 8px; }
 .more { margin-top: 12px; }
-/* The Buy column stays in view while a wide table is scrolled. */
+/* The Buy / Exit column stays in view while a wide table is scrolled. */
 th.order, td.order { position: sticky; right: 0; background: var(--card); text-align: center; white-space: nowrap; box-shadow: -1px 0 0 var(--line); }
