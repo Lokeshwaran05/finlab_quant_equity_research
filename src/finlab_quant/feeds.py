@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import ssl
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
 from xml.etree import ElementTree
@@ -20,6 +22,13 @@ from .security import sanitize
 
 log = logging.getLogger(__name__)
 MAX_FEED_BYTES = 5_000_000
+
+
+@lru_cache(maxsize=1)
+def tls_context() -> ssl.SSLContext:
+    """httpx's own certificate checks, set up once. Reading the root certificates takes a third of
+    a second and blocks the event loop, so a client for each feed must not repeat it."""
+    return httpx.create_ssl_context()
 
 
 @dataclass(slots=True)
@@ -41,7 +50,10 @@ class RssFeed:
 
     async def fetch(self) -> FeedResult:
         client = self._client or httpx.AsyncClient(
-            timeout=15.0, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (rss-reader)"}
+            verify=tls_context(),
+            timeout=15.0,
+            follow_redirects=True,
+            headers={"User-Agent": "Mozilla/5.0 (rss-reader)"},
         )
         result = FeedResult()
         try:

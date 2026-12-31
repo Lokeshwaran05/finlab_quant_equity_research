@@ -21,7 +21,7 @@ from finlab_quant.config import Settings
 from finlab_quant.market_calendar import now_ist
 
 from .catalysts import FilingArchive, SubjectRules, collect
-from .graph import load_settings, read_tracked
+from .graph import close_graph, load_settings, read_tracked
 from .mcp_tools import (
     TICKERTAPE_NEWS,
     TICKERTAPE_RESOLVE,
@@ -109,6 +109,7 @@ async def check(settings: Settings, index: str) -> tuple[list[Row], list[ScanRes
             failure = str(exc)
         finally:
             await pool.close()
+            close_graph()
     return rows, scans, failure
 
 

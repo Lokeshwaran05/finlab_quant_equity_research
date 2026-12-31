@@ -24,12 +24,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from finlab_quant.config import Settings
+from finlab_quant.feeds import tls_context
 from finlab_quant.market_calendar import IST, now_ist
 from finlab_quant.schemas import to_plain
 from finlab_quant.security import configure_logging
 
 from .catalysts import FilingArchive, Screener, build_screener, collect
-from .graph import load_settings, read_index_names
+from .graph import close_graph, load_settings, read_index_names
 from .mcp_tools import ToolPool, Tools
 from .mock import mock_sources
 from .mock_trades import mock_trades
@@ -214,6 +215,7 @@ def create_app(
             with suppress(asyncio.CancelledError):
                 await task
         await pool.close()
+        close_graph()
 
     app = FastAPI(
         title="Daily scan", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
@@ -294,7 +296,7 @@ def create_app(
         setups = sum(1 for row in result.rows if row.levels and row.levels.quantity > 0)
         if setups:
             plural = "buy setup" if setups == 1 else "buy setups"
-            run.emit("trade", f"{setups} {plural} found: press Start paper trade to follow one")
+            run.emit("trade", f"{setups} {plural} found: press Buy to start a simulated trade")
 
     @app.get("/api/state")
     async def state() -> dict[str, Any]:
@@ -469,7 +471,7 @@ def create_app(
             return JSONResponse({"error": "the paper trade could not be saved"}, 500)
         if not added:
             return JSONResponse(
-                {"error": f"{body.symbol} is already followed as a paper trade today"}, 409
+                {"error": f"{body.symbol} is already followed as a trade today"}, 409
             )
         log.info("paper trade started for %s", body.symbol)
         return JSONResponse(trade.model_dump(mode="json"), 201)
@@ -524,6 +526,7 @@ def create_app(
 def serve(port: int) -> None:
     settings = load_settings()
     configure_logging(settings.secret_values(), logging.WARNING)
+    tls_context()  # before the page opens, because it blocks for a moment
     print(f"Daily scan dashboard: http://localhost:{port}  (Ctrl+C stops it)", flush=True)
     uvicorn.run(
         create_app(settings),

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import ssl
 import sys
 import types
+from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,11 +16,12 @@ import pytest
 from pydantic import SecretStr
 
 from finlab_quant.config import Settings
+from finlab_quant.feeds import RssFeed, tls_context
 from finlab_quant.llm import ScreeningContext
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument, ScreenerOutput
 from live_dashboard import catalysts as C
-from live_dashboard.graph import classify, read_index_names, read_tracked
+from live_dashboard.graph import classify, close_graph, read_index_names, read_tracked
 from live_dashboard.models import ScanError, TrackedStock
 
 NOW = datetime(2026, 12, 30, 14, 0, tzinfo=IST)
@@ -339,6 +343,8 @@ class FakeNeo4j(types.ModuleType):
         for name in ("DriverError", "Neo4jError", "AuthError"):
             setattr(errors, name, type(name, (Exception,), {}))
         self.errors, self.session_options = errors, {}
+        self.opened = self.closed = 0
+        self.dropped = 0  # how many of the next queries find their connection gone
         fake = self
 
         class Session:
@@ -348,6 +354,9 @@ class FakeNeo4j(types.ModuleType):
             def __exit__(self, *_: object) -> None: ...
 
             def run(self, query: str, **_: Any) -> list[dict[str, Any]]:
+                if fake.dropped:
+                    fake.dropped -= 1
+                    raise errors.DriverError("connection lost")
                 return rows
 
         class Driver(Session):
@@ -355,9 +364,13 @@ class FakeNeo4j(types.ModuleType):
                 fake.session_options = options
                 return Session()
 
+            def close(self) -> None:
+                fake.closed += 1
+
         def driver(uri: str, auth: tuple[str, str]) -> Driver:
             if failure:
                 raise getattr(errors, failure)(f"secret {auth[1]}")
+            fake.opened += 1
             return Driver()
 
         self.GraphDatabase = types.SimpleNamespace(driver=driver)
@@ -368,6 +381,46 @@ def graph_settings(monkeypatch: pytest.MonkeyPatch, fake: FakeNeo4j) -> Settings
     monkeypatch.setitem(sys.modules, "neo4j", fake)
     monkeypatch.setitem(sys.modules, "neo4j.exceptions", fake.errors)
     return Settings(_env_file=None, neo4j_password=SecretStr("hunter2-hunter2"))
+
+
+@pytest.fixture(autouse=True)
+def _no_kept_graph_connection() -> Iterator[None]:
+    close_graph()
+    yield
+    close_graph()
+
+
+def test_graph_connection_is_kept_and_renewed_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = FakeNeo4j([{"name": "Nifty 50"}])
+    settings = graph_settings(monkeypatch, fake)
+    assert read_index_names(settings) == read_index_names(settings) == ["Nifty 50"]
+    assert (fake.opened, fake.closed) == (1, 0)
+    fake.dropped = 1  # Neo4j was restarted: the next read reconnects without an error
+    assert read_index_names(settings) == ["Nifty 50"]
+    assert (fake.opened, fake.closed) == (2, 1)
+    fake.dropped = 2  # it is still down: say so, and keep no broken connection
+    with pytest.raises(ScanError, match="cannot read"):
+        read_index_names(settings)
+    assert fake.opened == fake.closed == 3
+    fake.dropped = 1  # a new connection that fails is not tried again
+    with pytest.raises(ScanError, match="cannot read"):
+        read_index_names(settings)
+    assert fake.opened == fake.closed == 4
+
+
+async def test_feeds_share_one_verifying_tls_setup(monkeypatch: pytest.MonkeyPatch) -> None:
+    used: list[Any] = []
+
+    def client(**options: Any) -> httpx.AsyncClient:
+        used.append(options.pop("verify"))
+        return real(**options, transport=httpx.MockTransport(lambda _: httpx.Response(500)))
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", client)
+    await asyncio.gather(*(RssFeed([f"https://feed{n}.example"]).fetch() for n in range(3)))
+    assert used == [tls_context()] * 3
+    assert tls_context().verify_mode is ssl.CERT_REQUIRED
+    assert tls_context().check_hostname
 
 
 def test_read_tracked(monkeypatch: pytest.MonkeyPatch) -> None:

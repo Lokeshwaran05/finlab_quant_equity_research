@@ -19,6 +19,7 @@ import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Protocol
 from xml.etree import ElementTree
@@ -26,7 +27,7 @@ from xml.etree import ElementTree
 import httpx
 
 from finlab_quant.config import Settings
-from finlab_quant.feeds import FeedResult, RssFeed, _mentions
+from finlab_quant.feeds import FeedResult, RssFeed, _mentions, tls_context
 from finlab_quant.llm import ClaudeReasoner, ScreeningContext
 from finlab_quant.market_calendar import IST
 from finlab_quant.schemas import RawDocument, ScreenerOutput
@@ -78,6 +79,7 @@ _PIB_POSTED = re.compile(r"(\d{1,2} [A-Z]{3} \d{4}) +(\d{1,2}:\d{2}) ?([AP]M) by
 # --------------------------------------------------------------------------- sources
 
 
+@lru_cache(maxsize=8192)  # a scan asks about the same links several times
 def _host(url: str | None) -> str:
     try:
         return httpx.URL(url or "").host.lower()
@@ -260,7 +262,9 @@ async def _pib_feed(url: str, known: dict[str, datetime]) -> FeedResult:
     """PIB's feed has only titles and links, so each new release's page is read for its time."""
     result = FeedResult()
     headers = {"User-Agent": "Mozilla/5.0 (rss-reader)"}
-    async with httpx.AsyncClient(headers=headers, timeout=ATTACHMENT_TIMEOUT) as client:
+    async with httpx.AsyncClient(
+        verify=tls_context(), headers=headers, timeout=ATTACHMENT_TIMEOUT
+    ) as client:
         try:
             payload = await _download(url, client)
             if b"<!DOCTYPE" in payload or b"<!ENTITY" in payload:
@@ -516,6 +520,7 @@ def _past_ex_date(document: RawDocument) -> bool:
     return ex_date <= document.published_at.astimezone(IST).date()
 
 
+@lru_cache(maxsize=8192)  # the same titles come back in every scan of the day
 def _key(text: str) -> str:
     """A company name or title reduced to its words, with "Ltd" spelled out."""
     text = re.sub(r"[.'\u2019]", "", sanitize(text).casefold().replace("&", " and "))
@@ -644,7 +649,7 @@ async def run_agent1(
 
     slots = asyncio.Semaphore(max_concurrent)
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(verify=tls_context()) as client:
 
         async def judge(stock: TrackedStock, filings: list[RawDocument]) -> None:
             async with slots:

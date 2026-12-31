@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Collection, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Collection
 from datetime import date, datetime
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from pydantic import ValidationError
@@ -108,8 +108,41 @@ def classify(symbol: str, name: str, sector: str | None, indices: Collection[str
     return "NBFC" if _LENDER_NAME.search(name) else "OTHER_FINANCIAL"
 
 
-@contextmanager
-def _read_session(settings: Settings) -> Iterator[Any]:
+# The open driver, with the address and sign-in it was made for. Connecting takes longer than the
+# queries, so it is kept between scans.
+_kept: list[tuple[tuple[str, str, str], Any]] = []
+_kept_lock = Lock()
+
+
+def close_graph() -> None:
+    """Close the kept connection. The next read opens a new one."""
+    with _kept_lock:
+        while _kept:
+            _kept.pop()[1].close()
+
+
+def _forget(driver: Any) -> None:
+    """Close a driver that failed, unless another thread has already replaced it."""
+    with _kept_lock:
+        if _kept and _kept[0][1] is driver:
+            _kept.pop()[1].close()
+
+
+def _driver(connect: Callable[..., Any], uri: str, auth: tuple[str, str]) -> tuple[Any, bool]:
+    """The driver, and whether it was already open."""
+    key = (uri, *auth)
+    with _kept_lock:
+        if _kept and _kept[0][0] == key:
+            return _kept[0][1], True
+        while _kept:
+            _kept.pop()[1].close()
+        driver = connect(uri, auth=auth)
+        _kept.append((key, driver))
+        return driver, False
+
+
+def _read(settings: Settings, query: str, **parameters: Any) -> list[dict[str, Any]]:
+    """The rows of one read-only query."""
     try:
         from neo4j import GraphDatabase, exceptions
     except ImportError:
@@ -119,12 +152,28 @@ def _read_session(settings: Settings) -> Iterator[Any]:
     # Neo4j warns that no link has a `to` yet, which is expected.
     logging.getLogger("neo4j.notifications").setLevel(logging.ERROR)
     auth = (settings.neo4j_user, settings.neo4j_password.get_secret_value())
+
+    def rows(driver: Any) -> list[dict[str, Any]]:
+        with driver.session(
+            database=settings.neo4j_database, default_access_mode="READ"
+        ) as session:
+            return [dict(row) for row in session.run(query, **parameters)]
+
     try:
-        with (
-            GraphDatabase.driver(settings.neo4j_uri, auth=auth) as driver,
-            driver.session(database=settings.neo4j_database, default_access_mode="READ") as session,
-        ):
-            yield session
+        driver, reused = _driver(GraphDatabase.driver, settings.neo4j_uri, auth)
+        try:
+            return rows(driver)
+        except Exception:
+            _forget(driver)
+            if not reused:
+                raise
+        # Neo4j may have been restarted since the last read: try once on a new connection.
+        driver, _ = _driver(GraphDatabase.driver, settings.neo4j_uri, auth)
+        try:
+            return rows(driver)
+        except Exception:
+            _forget(driver)
+            raise
     except exceptions.AuthError:
         raise ScanError("Neo4j refused NEO4J_USER or NEO4J_PASSWORD") from None
     except (exceptions.DriverError, exceptions.Neo4jError, OSError, ValueError) as exc:
@@ -137,11 +186,7 @@ def _read_session(settings: Settings) -> Iterator[Any]:
 
 def read_tracked(settings: Settings, index: str, today: date) -> list[TrackedStock]:
     """Current members of ``index``, by symbol. Peers share a sector within that index."""
-    with _read_session(settings) as session:
-        rows = {
-            row["symbol"]: dict(row)
-            for row in session.run(_TRACKED_QUERY, index=index, today=today)
-        }
+    rows = {row["symbol"]: row for row in _read(settings, _TRACKED_QUERY, index=index, today=today)}
     if not rows:
         raise ScanError(f"the graph has no current members of an index called {index!r}")
     sectors = {symbol: min(row["sectors"], default=None) for symbol, row in rows.items()}
@@ -167,6 +212,5 @@ def read_tracked(settings: Settings, index: str, today: date) -> list[TrackedSto
 
 def read_index_names(settings: Settings) -> list[str]:
     """Indices with at least one current member."""
-    with _read_session(settings) as session:
-        today = datetime.now(IST).date()
-        return sorted(row["name"] for row in session.run(_INDICES_QUERY, today=today))
+    today = datetime.now(IST).date()
+    return sorted(row["name"] for row in _read(settings, _INDICES_QUERY, today=today))
